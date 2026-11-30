@@ -2,7 +2,7 @@
 <%# Apps: no tab bar; no title bar unless pushed %>
 <% if hotwire_native_app? %>
   <div data-controller="bridge--tab-bar" hidden></div>
-  <div data-controller="bridge--navigation-bar" hidden></div>
+  <% content_for :navigation_bar, "hide" %>
 <% end %>
 <% content_for :title, t(".title") %>
 <%

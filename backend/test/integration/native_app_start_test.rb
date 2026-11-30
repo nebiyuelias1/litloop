@@ -58,7 +58,7 @@ class NativeAppStartTest < ActionDispatch::IntegrationTest
   test "the tour asks the apps to hide the tab bar and title bar" do
     get onboarding_path, headers: NATIVE
     assert_select "[data-controller='bridge--tab-bar']:not([data-bridge--tab-bar-event-value])", 1
-    assert_select "[data-controller='bridge--navigation-bar']", 1
+    assert_select "[data-controller='bridge--navigation-bar'][data-bridge--navigation-bar-event-value='hide']", 1
 
     get onboarding_path
     assert_select "[data-controller='bridge--tab-bar']", 0
@@ -69,17 +69,20 @@ class NativeAppStartTest < ActionDispatch::IntegrationTest
     [ new_user_session_path, new_user_registration_path, new_user_password_path ].each do |path|
       get path, headers: NATIVE
       assert_select "[data-controller='bridge--tab-bar'][data-bridge--tab-bar-event-value='hide-when-pushed']", 1, path
+      assert_select "[data-controller='bridge--navigation-bar'][data-bridge--navigation-bar-event-value='show']", 1, path
     end
 
     get new_user_session_path
     assert_select "[data-controller='bridge--tab-bar']", 0
   end
 
-  test "other app pages ask the apps to show the tab bar" do
+  test "other app pages ask the apps to show the tab bar and title bar" do
     get root_path, headers: NATIVE.merge("Cookie" => "onboarded=1")
     assert_select "[data-controller='bridge--tab-bar'][data-bridge--tab-bar-event-value='show']", 1
+    assert_select "[data-controller='bridge--navigation-bar'][data-bridge--navigation-bar-event-value='show']", 1
 
     get root_path
     assert_select "[data-controller='bridge--tab-bar']", 0
+    assert_select "[data-controller='bridge--navigation-bar']", 0
   end
 end

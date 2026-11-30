@@ -123,6 +123,10 @@
   <body
     class="bg-background min-h-screen text-content flex flex-col font-sans"
     data-controller="timezone">
+    <%# Apps: every page says whether to show the title bar; the tour hides it %>
+    <% if hotwire_native_app? %>
+      <div data-controller="bridge--navigation-bar" data-bridge--navigation-bar-event-value="<%= content_for?(:navigation_bar) ? yield(:navigation_bar) : "show" %>" hidden></div>
+    <% end %>
     <%# :bare_layout drops the site chrome (onboarding, account pages) %>
     <% if content_for?(:bare_layout) %>
       <main class="flex-1 w-full">

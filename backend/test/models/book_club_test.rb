@@ -198,4 +198,13 @@ class BookClubTest < ActiveSupport::TestCase
     end
     assert_includes BookClub.visible_to(nil), book_clubs(:two)
   end
+
+  test "visible_to treats a NULL is_private as public" do
+    club = book_clubs(:two)
+    club.update_column(:is_private, nil)
+
+    assert club.private_info_visible_to?(nil)
+    assert_includes BookClub.visible_to(nil), club
+    assert_includes BookClub.visible_to(users(:three)), club
+  end
 end

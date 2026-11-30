@@ -6,14 +6,25 @@
 import HotwireNative
 import UIKit
 
-// Hides the navigation bar on the onboarding tour (bridge--navigation-bar),
-// unless the tour was pushed: then it keeps Back and swipe-back. The bar is
-// shared by the stack, so it's restored when the page disappears.
+// Navigation bar visibility per page (bridge--navigation-bar):
+//   "show"  normal pages
+//   "hide"  the onboarding tour, unless it was pushed: then it keeps Back and swipe-back
+// The bar is shared by the stack, so it's restored when the page disappears.
+// The same screen can show a new page (refresh), so the latest message wins.
 final class NavigationBarComponent: BridgeComponent {
     override class var name: String { "navigation-bar" }
 
+    /// Whether the page now in this screen asked to hide the bar.
+    private var pageHidesBar = false
+
     override func onReceive(message: Message) {
-        if shouldHide { setNavigationBarHidden(true) }
+        let wasHidden = shouldHide
+        pageHidesBar = message.event == "hide"
+        if shouldHide {
+            setNavigationBarHidden(true)
+        } else if wasHidden {
+            setNavigationBarHidden(false)
+        }
     }
 
     override func onViewWillAppear() {
@@ -25,7 +36,7 @@ final class NavigationBarComponent: BridgeComponent {
     }
 
     private var shouldHide: Bool {
-        guard receivedMessage(for: "hide") != nil,
+        guard pageHidesBar,
               let viewController,
               let stack = viewController.navigationController?.viewControllers else { return false }
         return stack.first === viewController

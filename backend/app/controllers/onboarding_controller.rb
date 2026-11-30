@@ -9,7 +9,7 @@ class OnboardingController < ApplicationController
   def show
     remember_onboarded
     @cover_books = books_with_covers.limit(5)
-    @clubs = BookClub.where(is_private: false).by_relevance.limit(3)
+    @clubs = BookClub.public_clubs.by_relevance.limit(3)
     @picks_by_language = picks_by_language
     @default_pick_language = default_pick_language
     @upcoming_read = upcoming_public_read
@@ -34,7 +34,7 @@ class OnboardingController < ApplicationController
 
   def upcoming_public_read
     BookRead.joins(:book_club)
-      .where(book_clubs: { is_private: false })
+      .merge(BookClub.public_clubs)
       .where.not(book_id: nil)
       .where("meetup_time >= ?", Time.current)
       .includes(:book, :book_club)
