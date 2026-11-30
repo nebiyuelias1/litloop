@@ -31,6 +31,7 @@ jobs:
       RAILS_ENV: test
       # Give Turbo navigations time to settle.
       CAPYBARA_MAX_WAIT: "10"
+      GOOGLE_BOOKS_API_KEY: ${{ secrets.GOOGLE_BOOKS_API_KEY }}
     defaults:
       run:
         working-directory: ./backend
