@@ -1,5 +1,24 @@
 require "test_helper"
 
+# Capybara 3.40 ends every Chrome reset with Storage.clearDataForOrigin for
+# origin "*", which ChromeDriver 158+ rejects ("* is not a valid URL"). That
+# errors every teardown and leaks sessions between tests. Clear cookies and
+# the app server's storage directly instead.
+module ChromeResetWithoutWildcardOrigin
+  private
+
+  def execute_cdp(cmd, params = {})
+    super
+  rescue Selenium::WebDriver::Error::InvalidArgumentError
+    raise unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+    super("Network.clearBrowserCookies")
+    origin = Capybara.current_session.server&.base_url
+    super(cmd, **params, origin: origin) if origin
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetWithoutWildcardOrigin)
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # Slower CI machines (e.g. the self-hosted Mac mini) can take longer than
   # Capybara's 2s default to finish a Turbo navigation. CI raises it via
@@ -14,7 +33,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       url: "http://#{ENV["SELENIUM_HOST"]}:4444"
     }
   else
-    driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ]
+    # Set CHROME_VERSION to test against a specific Chrome for Testing build
+    # (Selenium Manager downloads it); otherwise the installed Chrome is used.
+    driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ] do |options|
+      options.browser_version = ENV["CHROME_VERSION"] if ENV["CHROME_VERSION"]
+    end
   end
 
   private
@@ -32,7 +55,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     visit new_user_session_path
     fill_in "Email", with: user.email
     fill_in "Password", with: "password123"
-    click_on "Log in"
-    assert_no_button "Log in"
+    click_on "Sign in"
+    assert_no_button "Sign in"
   end
 end
