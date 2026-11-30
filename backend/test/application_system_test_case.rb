@@ -9,7 +9,15 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       url: "http://#{ENV["SELENIUM_HOST"]}:4444"
     }
   else
-    driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ]
+    # Pin Chrome so the self-hosted Mac mini's auto-updating Chrome can't
+    # break the suite. Newer Chrome rejects the `origin: "*"` that Capybara
+    # 3.40 sends to Storage.clearDataForOrigin on reset, which errors every
+    # teardown and leaks sessions between tests. Selenium Manager downloads
+    # and caches this Chrome for Testing version when the installed Chrome
+    # differs. Override with CHROME_VERSION to try a different one.
+    driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ] do |options|
+      options.browser_version = ENV.fetch("CHROME_VERSION", "158")
+    end
   end
 
   private
