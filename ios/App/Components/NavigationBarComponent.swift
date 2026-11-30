@@ -17,12 +17,14 @@ final class NavigationBarComponent: BridgeComponent {
     /// Whether the page now in this screen asked to hide the bar.
     private var pageHidesBar = false
 
+    /// Whether this screen hid the bar and hasn't restored it.
+    private var hidNavigationBar = false
+
     override func onReceive(message: Message) {
-        let wasHidden = shouldHide
         pageHidesBar = message.event == "hide"
         if shouldHide {
             setNavigationBarHidden(true)
-        } else if wasHidden {
+        } else if hidNavigationBar {
             setNavigationBarHidden(false)
         }
     }
@@ -32,7 +34,7 @@ final class NavigationBarComponent: BridgeComponent {
     }
 
     override func onViewWillDisappear() {
-        setNavigationBarHidden(false)
+        if hidNavigationBar { setNavigationBarHidden(false) }
     }
 
     private var shouldHide: Bool {
@@ -43,7 +45,9 @@ final class NavigationBarComponent: BridgeComponent {
     }
 
     private func setNavigationBarHidden(_ hidden: Bool) {
-        viewController?.navigationController?.setNavigationBarHidden(hidden, animated: true)
+        guard let navigationController = viewController?.navigationController else { return }
+        navigationController.setNavigationBarHidden(hidden, animated: true)
+        hidNavigationBar = hidden
     }
 
     private var viewController: UIViewController? {

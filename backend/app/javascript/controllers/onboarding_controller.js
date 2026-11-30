@@ -16,14 +16,24 @@ export default class extends Controller {
   connect() {
     this.current = -1
     this.progress = 0 // 0..1 around the loop, measured from the first station
+    this.targetIndex = null // ignores intermediate observer hits during programmatic smooth scroll
     this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     this.path = this.loopPathTarget
     this.length = this.path.getTotalLength()
     this.stationTargets.forEach((dot, i) => this.place(dot, STATION_START + i / 4))
 
+    this.onScrollEnd = () => this.clearPendingScroll()
+    this.trackTarget.addEventListener("scrollend", this.onScrollEnd)
+
     this.observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) this.show(this.slideTargets.indexOf(entry.target))
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.6) return
+        const index = this.slideTargets.indexOf(entry.target)
+        if (this.targetIndex !== null) {
+          if (index !== this.targetIndex) return
+          this.clearPendingScroll()
+        }
+        this.show(index)
       })
     }, { root: this.trackTarget, threshold: 0.6 })
     this.slideTargets.forEach((slide) => this.observer.observe(slide))
@@ -32,6 +42,8 @@ export default class extends Controller {
 
   disconnect() {
     this.observer?.disconnect()
+    this.trackTarget.removeEventListener("scrollend", this.onScrollEnd)
+    this.clearPendingScroll()
     clearTimeout(this.closeLoopTimer)
     cancelAnimationFrame(this.frame)
   }
@@ -56,8 +68,18 @@ export default class extends Controller {
   goTo(index) {
     const target = this.slideTargets[index]
     if (!target) return
+    this.clearPendingScroll()
+    if (!this.reducedMotion && Math.abs(this.trackTarget.scrollLeft - target.offsetLeft) >= 1) {
+      this.targetIndex = index
+      this.scrollSettleTimer = setTimeout(() => this.clearPendingScroll(), 800)
+    }
     this.trackTarget.scrollTo({ left: target.offsetLeft, behavior: this.reducedMotion ? "auto" : "smooth" })
     this.show(index)
+  }
+
+  clearPendingScroll() {
+    this.targetIndex = null
+    clearTimeout(this.scrollSettleTimer)
   }
 
   show(index) {
@@ -82,9 +104,14 @@ export default class extends Controller {
 
     // Off-screen slides stay out of the tab order. Focus inside one would be
     // lost, so move it to the track first.
-    const outgoing = this.slideTargets.find((slide, i) => i !== index && slide.contains(document.activeElement))
+    const active = document.activeElement
+    const outgoing = this.slideTargets.find((slide, i) => i !== index && slide.contains(active))
     if (outgoing) this.trackTarget.focus({ preventScroll: true })
     this.slideTargets.forEach((slide, i) => { slide.inert = i !== index })
+
+    const hidingBack = index === 0 && active === this.backTarget
+    const hidingTourOrSkip = index === last && (this.tourBarTarget.contains(active) || active === this.skipTarget)
+    const hidingFinal = index !== last && this.finalBarTarget.contains(active)
 
     // Inline style: .btn-secondary overrides `hidden`.
     this.backTarget.disabled = index === 0
@@ -92,6 +119,12 @@ export default class extends Controller {
     this.skipTarget.classList.toggle("invisible", index === last)
     this.tourBarTarget.classList.toggle("hidden", index === last)
     this.finalBarTarget.classList.toggle("hidden", index !== last)
+
+    if (hidingTourOrSkip) {
+      this.finalBarTarget.querySelector("a, button")?.focus({ preventScroll: true })
+    } else if (hidingBack || hidingFinal) {
+      this.nextTarget.focus({ preventScroll: true })
+    }
   }
 
   animateTo(target) {

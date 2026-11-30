@@ -19,6 +19,9 @@ class NavigationBarComponent(
     private val bridgeDelegate: BridgeDelegate<HotwireDestination>
 ) : BridgeComponent<HotwireDestination>(name, bridgeDelegate) {
 
+    /** Whether this screen hid the toolbar and hasn't restored it. */
+    private var hidToolbar = false
+
     /** The app bar's minimum height before we hid the toolbar; null while it's shown. */
     private var savedMinimumHeight: Int? = null
 
@@ -32,6 +35,7 @@ class NavigationBarComponent(
     private fun hideToolbar() {
         val toolbar = bridgeDelegate.destination.toolbarForNavigation() ?: return
         toolbar.isVisible = false
+        hidToolbar = true
 
         // Keep the app bar at status-bar height; empty, it would collapse.
         val appBar = toolbar.parent as? View ?: return
@@ -42,10 +46,13 @@ class NavigationBarComponent(
     }
 
     private fun showToolbar() {
-        val minimumHeight = savedMinimumHeight ?: return
+        if (!hidToolbar) return
         val toolbar = bridgeDelegate.destination.toolbarForNavigation() ?: return
         toolbar.isVisible = true
-        (toolbar.parent as? View)?.minimumHeight = minimumHeight
-        savedMinimumHeight = null
+        hidToolbar = false
+        savedMinimumHeight?.let { minimumHeight ->
+            (toolbar.parent as? View)?.minimumHeight = minimumHeight
+            savedMinimumHeight = null
+        }
     }
 }

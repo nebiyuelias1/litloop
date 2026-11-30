@@ -18,11 +18,15 @@ final class TabBarComponent: BridgeComponent {
     /// Whether a visible page has sent a message yet.
     private static var pageDecided = false
 
+    /// The latest visibility event sent by the page now in this screen.
+    private var latestEvent: String?
+
     /// Whether this page hid the bar and hasn't restored it.
     private var hidTabBar = false
 
     /// Hides the bar at launch; shows it after `fallback` seconds if no page says (e.g. offline).
     static func hideWhileLoading(_ tabBarController: UITabBarController, fallback: TimeInterval = 10) {
+        pageDecided = false
         tabBarController.setTabBarHidden(true, animated: false)
         DispatchQueue.main.asyncAfter(deadline: .now() + fallback) { [weak tabBarController] in
             guard !pageDecided else { return }
@@ -31,11 +35,12 @@ final class TabBarComponent: BridgeComponent {
     }
 
     override func onReceive(message: Message) {
+        latestEvent = message.event
         guard isInSelectedTab else { return }
         Self.pageDecided = true
 
         // A root account page shows the bar (it may be hidden from launch).
-        setTabBarHidden(message.event != "show" && shouldHide)
+        setTabBarHidden(shouldHide)
     }
 
     // Back to this page, e.g. from sign up.
@@ -49,9 +54,11 @@ final class TabBarComponent: BridgeComponent {
     }
 
     private var shouldHide: Bool {
-        if receivedMessage(for: "hide") != nil { return true }
-        if receivedMessage(for: "hide-when-pushed") != nil { return isPushed }
-        return false
+        switch latestEvent {
+        case "hide": return true
+        case "hide-when-pushed": return isPushed
+        default: return false
+        }
     }
 
     private var isPushed: Bool {

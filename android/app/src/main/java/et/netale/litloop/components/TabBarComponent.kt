@@ -19,16 +19,20 @@ class TabBarComponent(
     private val bridgeDelegate: BridgeDelegate<HotwireDestination>
 ) : BridgeComponent<HotwireDestination>(name, bridgeDelegate) {
 
+    /** The latest visibility event sent by the page now in this screen. */
+    private var latestEvent: String? = null
+
     /** Whether this page hid the bar and hasn't restored it. */
     private var hidTabBar = false
 
     override fun onReceive(message: Message) {
+        latestEvent = message.event
         // Every tab loads at launch; only the visible one counts.
         if (!isInSelectedTab()) return
         pageDecided = true
 
         // A root account page shows the bar (it may be hidden from launch).
-        setTabBarVisible(message.event == "show" || !shouldHide())
+        setTabBarVisible(!shouldHide())
     }
 
     // Back to this page, e.g. from sign up.
@@ -43,10 +47,9 @@ class TabBarComponent(
 
     private val fragment get() = bridgeDelegate.destination.fragment
 
-    private fun shouldHide(): Boolean = when {
-        receivedMessageFor("hide") != null -> true
-        receivedMessageFor("hide-when-pushed") != null ->
-            !bridgeDelegate.destination.navigator.isAtStartDestination()
+    private fun shouldHide(): Boolean = when (latestEvent) {
+        "hide" -> true
+        "hide-when-pushed" -> !bridgeDelegate.destination.navigator.isAtStartDestination()
         else -> false
     }
 
