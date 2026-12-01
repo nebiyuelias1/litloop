@@ -217,6 +217,7 @@ zh-TW:
     search_label: "搜尋書庫"
     searching: "搜尋中…"
     no_search_results: "沒有符合搜尋的書籍。請嘗試其他書名或作者。"
+    search_error: "搜尋暫時無法使用，請稍後再試。"
     by_author: "%{author} 著"
     clubs_reading:
       other: "%{count} 個讀書會在讀"

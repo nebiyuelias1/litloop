@@ -57,6 +57,7 @@ class BooksController < ApplicationController
     query = params[:query]
     @books = if query.present?
       local_results = Book.full_text_search(query).limit(10).to_a
+      Book.preload_average_ratings(local_results)
 
       if local_results.size < 5
         lookup_results = BookLookup.find_many(title: query, author: query) || []
@@ -77,14 +78,17 @@ class BooksController < ApplicationController
       format.html { render layout: false }
       format.json do
         render json: @books.map { |book|
+          # JSON clients save unpersisted books from these attributes, and Book
+          # requires an author, so they keep the stored fallback.
+          author = book.author.presence || Book::UNKNOWN_AUTHOR
           {
             id: book.id,
             title: book.title,
-            author: book.author,
+            author: author,
             cover_url: book.cover_image,
             persisted: book.persisted?,
             # Include attributes for unpersisted books so they can be saved
-            attributes: book.persisted? ? {} : book.attributes.except("id", "created_at", "updated_at")
+            attributes: book.persisted? ? {} : book.attributes.except("id", "created_at", "updated_at").merge("author" => author)
           }
         }
       end
@@ -127,7 +131,9 @@ class BooksController < ApplicationController
   def map_lookup_result_to_book(result)
     Book.new(
       title: result.title,
-      author: result.author.presence || "Unknown Author",
+      # Left blank so the results list shows the translated "unknown author";
+      # search.html.erb fills in the stored fallback when the book is saved.
+      author: result.author.presence,
       cover_image: result.cover_image,
       isbn: result.isbn,
       publisher: result.publisher,

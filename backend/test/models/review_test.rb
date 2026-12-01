@@ -42,4 +42,18 @@ class ReviewTest < ActiveSupport::TestCase
     refute review.valid?, "Review should be invalid when parent_id equals its own id"
     assert_includes review.errors[:parent_id], "cannot reference the review itself"
   end
+
+  test "reviews_count counts top-level reviews, not replies" do
+    book = books(:three)
+    book.update_column(:reviews_count, 0)
+
+    review = Review.create!(book: book, user: users(:one), body: "Loved it")
+    assert_equal 1, book.reload.reviews_count
+
+    Review.create!(book: book, user: users(:two), body: "Agreed", parent: review)
+    assert_equal 1, book.reload.reviews_count, "replies should not be counted"
+
+    review.destroy!
+    assert_equal 0, book.reload.reviews_count
+  end
 end

@@ -228,6 +228,7 @@ am:
     search_label: "ቤተ-መጻሕፍቱን ይፈልጉ"
     searching: "በመፈለግ ላይ…"
     no_search_results: "ከፍለጋዎ ጋር የሚዛመድ መጽሐፍ የለም። ሌላ ርዕስ ወይም ደራሲ ይሞክሩ።"
+    search_error: "ፍለጋው አሁን አይሰራም። እባክዎ እንደገና ይሞክሩ።"
     by_author: "በ%{author}"
     clubs_reading:
       one: "%{count} ክበብ እያነበበው ነው"

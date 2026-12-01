@@ -1,52 +1,55 @@
-<div data-controller="search" role="search" class="relative group search-hero">
-  <div class="search-container">
-    <div
-      class="
-        absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none
-      ">
-      <svg
-        aria-hidden="true"
-        class="
-          h-6 w-6 text-content-muted group-focus-within:text-primary transition-colors
-        "
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor">
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-      </svg>
-    </div>
+<%#
+  Catalogue search: a DaisyUI input (same field treatment as components/_input)
+  with a results dropdown beneath it. search_controller loads results into the
+  turbo-frame, and closes the panel on Escape, a click outside, or tabbing away.
+%>
+<div
+  class="relative"
+  role="search"
+  data-controller="search"
+  data-search-error-message-value="<%= t("library.search_error") %>"
+  data-action="click@window->search#closeOnOutsideClick keydown.esc->search#closeAndFocus focusout->search#closeOnFocusOut turbo:before-cache@document->search#close">
+  <label
+    for="book_search_query"
+    class="
+      input input-lg input-bordered flex w-full items-center gap-3 bg-surface
+      focus-within:outline-none has-[:focus-visible]:outline-none
+      focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20
+      transition-all
+    ">
+    <svg class="h-5 w-5 shrink-0 text-content-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+    </svg>
+    <span class="sr-only"><%= t("library.search_label") %></span>
     <input
+      id="book_search_query"
       type="search"
       autocomplete="off"
       enterkeyhint="search"
-      aria-label="<%= t("library.search_label") %>"
+      spellcheck="false"
+      aria-controls="search_results"
       placeholder="<%= t("search_bar_placeholder") %>"
       class="
-        search-input block w-full pr-4 bg-surface text-content
-        placeholder:text-content-muted focus:outline-none shadow-sm transition-all
-        sm:text-lg
+        grow min-w-0 bg-transparent border-none p-0 text-base text-content shadow-none
+        ring-0 outline-none placeholder:text-content-muted focus:outline-none focus:ring-0
+        [&::-webkit-search-cancel-button]:appearance-none
       "
       data-search-target="input"
-      data-action="input->search#perform">
+      data-action="input->search#perform focus->search#open click->search#open keydown.down->search#focusFirstResult:prevent">
+    <span
+      class="loading loading-spinner loading-sm shrink-0 text-primary"
+      role="status"
+      hidden
+      data-search-target="spinner">
+      <span class="sr-only"><%= t("library.searching") %></span>
+    </span>
+  </label>
 
-    <turbo-frame
-      id="search_results"
-      data-search-target="results"
-      class="absolute z-50 w-full mt-2">
-    </turbo-frame>
-
-    <div
-      data-search-target="loader"
-      class="
-        hidden absolute z-50 w-full mt-2 bg-surface border border-border rounded-2xl
-        shadow-lg p-4 text-center text-sm text-content-muted
-      "
-      role="status">
-      <%= t("library.searching") %>
-    </div>
-  </div>
+  <turbo-frame
+    id="search_results"
+    class="absolute inset-x-0 top-full z-50 mt-2 block"
+    hidden
+    data-search-target="results"
+    data-action="keydown->search#navigate">
+  </turbo-frame>
 </div>

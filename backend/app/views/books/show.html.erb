@@ -1,5 +1,5 @@
 <% content_for :title, @book.title %>
-<% author_name = @book.author.presence || t("unknown_author") %>
+<% author_name = @book.author_unknown? ? t("unknown_author") : @book.author %>
 <% book_lang = book_lang_attribute(@book) %>
 <% content_for :og_title, t(".og_title", title: @book.title, author: author_name) %>
 <% content_for :og_description, truncate(@book.description.to_s.strip, length: 160) %>
@@ -61,7 +61,7 @@
         <%= @book.title %>
       </h1>
       <p class="mt-2 sm:mt-3 text-base sm:text-lg text-content-subtle">
-        <%= t(".by_author_html", author: tag.span(author_name, class: "text-content font-medium", lang: (book_lang if @book.author.present?))) %>
+        <%= t(".by_author_html", author: tag.span(author_name, class: "text-content font-medium", lang: (book_lang unless @book.author_unknown?))) %>
       </p>
 
       <div class="mt-3 sm:mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">

@@ -50,7 +50,7 @@
               </h3>
               <% if read.book.present? %>
                 <p class="mt-0.5 truncate text-xs text-content-subtle">
-                  <%= t("by_author", author: read.book.author.presence || t("unknown_author", default: "Unknown Author")) %>
+                  <%= t("by_author", author: (read.book.author_unknown? ? t("unknown_author") : read.book.author)) %>
                 </p>
               <% end %>
 

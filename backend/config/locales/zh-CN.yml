@@ -217,6 +217,7 @@ zh-CN:
     search_label: "搜索书库"
     searching: "搜索中…"
     no_search_results: "没有符合搜索的书籍。请尝试其他书名或作者。"
+    search_error: "搜索暂时不可用，请稍后重试。"
     by_author: "%{author} 著"
     clubs_reading:
       other: "%{count} 个读书会在读"

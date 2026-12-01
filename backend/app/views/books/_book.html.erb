@@ -31,7 +31,7 @@
       <%= book.title %>
     </h3>
     <p class="text-sm text-content-subtle truncate">
-      <%= book.author.presence || t("unknown_author") %>
+      <%= book.author_unknown? ? t("unknown_author") : book.author %>
     </p>
 
     <% if average.present? || book.reviews_count.positive? || past_clubs.positive? || book.published_at.present? %>

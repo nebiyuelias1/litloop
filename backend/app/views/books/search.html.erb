@@ -1,32 +1,39 @@
 <turbo-frame id="search_results">
-  <div class="bg-surface border border-border rounded-2xl shadow-lg overflow-hidden">
+  <div class="max-h-[min(28rem,70vh)] overflow-y-auto rounded-box border border-border bg-surface p-1.5 shadow-xl">
     <% if @books.any? %>
-      <% @books.each do |book| %>
-        <% if book.persisted? %>
-          <%= link_to book_path(book), class: "block no-underline", data: { turbo_frame: '_top' } do %>
-            <%= render "books/search_result_content", book: book %>
-          <% end %>
-        <% else %>
-          <%= form_with model: book, url: books_path, method: :post, data: { turbo_frame: "_top" }, class: "block" do |f| %>
-            <%= f.hidden_field :title %>
-            <%= f.hidden_field :author %>
-            <%= f.hidden_field :description %>
-            <%= f.hidden_field :cover_image %>
-            <%= f.hidden_field :isbn %>
-            <%= f.hidden_field :publisher %>
-            <%= f.hidden_field :published_at %>
-            <%= f.hidden_field :page_count %>
-            <%= f.hidden_field :language %>
-            <%= f.hidden_field :source %>
+      <ul class="menu w-full min-w-0 flex-nowrap gap-0.5 p-0" aria-label="<%= t("library.search_label") %>">
+        <% @books.each do |book| %>
+          <li class="w-full min-w-0">
+            <% if book.persisted? %>
+              <%= link_to book_path(book), class: "flex w-full min-w-0 items-center gap-3 rounded-field px-2 py-2 hover:bg-background focus-visible:bg-background focus-visible:outline-2 focus-visible:outline-primary", data: { turbo_frame: "_top", search_result: true } do %>
+                <%= render "books/search_result_content", book: book %>
+              <% end %>
+            <% else %>
+              <%= form_with model: book, url: books_path, method: :post, data: { turbo_frame: "_top" }, class: "contents" do |f| %>
+                <%= f.hidden_field :title %>
+                <%# Book requires an author; keep the stored fallback the catalogue has always used %>
+                <%= f.hidden_field :author, value: book.author.presence || Book::UNKNOWN_AUTHOR %>
+                <%= f.hidden_field :description %>
+                <%= f.hidden_field :cover_image %>
+                <%= f.hidden_field :isbn %>
+                <%= f.hidden_field :publisher %>
+                <%= f.hidden_field :published_at %>
+                <%= f.hidden_field :page_count %>
+                <%= f.hidden_field :language %>
+                <%= f.hidden_field :source %>
 
-            <button type="submit" class="w-full text-left no-underline bg-transparent border-none p-0 cursor-pointer block">
-              <%= render "books/search_result_content", book: book %>
-            </button>
-          <% end %>
+                <button type="submit" class="flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-field px-2 py-2 text-left hover:bg-background focus-visible:bg-background focus-visible:outline-2 focus-visible:outline-primary" data-search-result>
+                  <%= render "books/search_result_content", book: book %>
+                </button>
+              <% end %>
+            <% end %>
+          </li>
         <% end %>
-      <% end %>
+      </ul>
     <% else %>
-      <div class="p-4 text-center text-sm text-content-subtle"><%= t("library.no_search_results") %></div>
+      <p class="px-3 py-6 text-center text-sm text-content-subtle">
+        <%= t("library.no_search_results") %>
+      </p>
     <% end %>
   </div>
 </turbo-frame>
