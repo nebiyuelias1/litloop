@@ -115,4 +115,28 @@ class BookTest < ActiveSupport::TestCase
     # assert_includes books.pluck(:title), "ለምትኬ"
     # assert_includes books.pluck(:author), "ደረጀ ለማ ደገፉ"
   end
+
+  test "preload_average_ratings matches the per-book query in a single query" do
+    one, two, three = books(:one), books(:two), books(:three)
+    Rating.create!(user: users(:three), book: one, score: 4)
+    expected = [ one, two, three ].map { |b| Book.find(b.id).average_rating }
+
+    loaded = Book.where(id: [ one.id, two.id, three.id ]).order(:id).to_a
+    queries = 0
+    counter = ->(*, payload) { queries += 1 unless payload[:name] == "SCHEMA" }
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record") do
+      Book.preload_average_ratings(loaded)
+      loaded.each(&:average_rating)
+    end
+
+    assert_equal 1, queries
+    assert_equal expected, loaded.sort_by { |b| [ one.id, two.id, three.id ].index(b.id) }.map(&:average_rating)
+    assert_equal 0, loaded.find { |b| b.id == three.id }.average_rating
+  end
+
+  test "author_unknown? covers blank and the stored fallback" do
+    assert Book.new(author: nil).author_unknown?
+    assert Book.new(author: Book::UNKNOWN_AUTHOR).author_unknown?
+    assert_not Book.new(author: "Chinua Achebe").author_unknown?
+  end
 end

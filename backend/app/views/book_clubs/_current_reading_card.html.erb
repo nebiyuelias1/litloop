@@ -106,7 +106,7 @@
             <%= t(
               "by_author",
               author:
-                book.author.presence || t("unknown_author", default: "Unknown Author"),
+                (book.author_unknown? ? t("unknown_author") : book.author),
             ) %>
           <% elsif poll.present? && can_see_details %>
             <%= t("voting_in_progress", default: "Voting in Progress") %>

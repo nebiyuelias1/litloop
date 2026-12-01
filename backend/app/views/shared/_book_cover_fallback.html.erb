@@ -2,7 +2,24 @@
   Book cover fallback: the open-book icon on Vellum, beneath the cover <img>.
   See shared/_cover_fallback for how it works.
   Locals:
-    - book: Book (unused by the placeholder; kept so call sites stay uniform)
+    - book: Book — its title and author fill the titled variant
     - size_class: font-size utility that sets the icon size, defaults to text-5xl
+    - titled: true sets the title and author like a plain cloth binding
+      instead of the icon (for portrait catalogue covers)
 %>
-<%= render "shared/cover_fallback", icon: "library", size_class: local_assigns[:size_class] %>
+<% if local_assigns[:titled] %>
+  <% cover_bands = [
+       "bg-surface text-primary",
+       "bg-primary text-primary-contrast",
+       "bg-accent/10 text-accent"
+     ] %>
+  <div aria-hidden="true" class="absolute inset-0 <%= cover_bands[(book.id || 0) % cover_bands.length] %>">
+    <div class="flex h-full w-full flex-col justify-between p-4 sm:p-5 text-left">
+      <span class="block h-px w-8 bg-current opacity-40"></span>
+      <span class="font-serif font-bold text-lg sm:text-xl leading-tight line-clamp-5 text-balance"><%= book.title %></span>
+      <span class="text-xs opacity-80 truncate"><%= book.author %></span>
+    </div>
+  </div>
+<% else %>
+  <%= render "shared/cover_fallback", icon: "library", size_class: local_assigns[:size_class] %>
+<% end %>

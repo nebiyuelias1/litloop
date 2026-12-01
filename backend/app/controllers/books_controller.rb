@@ -10,7 +10,9 @@ class BooksController < ApplicationController
       books = books.joins(:tags).where(tags: { name: @active_tag })
     end
 
+    @total_books = books.count unless request.format.turbo_stream?
     set_page_and_extract_portion_from books
+    load_card_stats(@page.records)
 
     respond_to do |format|
       format.html
@@ -55,6 +57,7 @@ class BooksController < ApplicationController
     query = params[:query]
     @books = if query.present?
       local_results = Book.full_text_search(query).limit(10).to_a
+      Book.preload_average_ratings(local_results)
 
       if local_results.size < 5
         lookup_results = BookLookup.find_many(title: query, author: query) || []
@@ -75,14 +78,17 @@ class BooksController < ApplicationController
       format.html { render layout: false }
       format.json do
         render json: @books.map { |book|
+          # JSON clients save unpersisted books from these attributes, and Book
+          # requires an author, so they keep the stored fallback.
+          author = book.author.presence || Book::UNKNOWN_AUTHOR
           {
             id: book.id,
             title: book.title,
-            author: book.author,
+            author: author,
             cover_url: book.cover_image,
             persisted: book.persisted?,
             # Include attributes for unpersisted books so they can be saved
-            attributes: book.persisted? ? {} : book.attributes.except("id", "created_at", "updated_at")
+            attributes: book.persisted? ? {} : book.attributes.except("id", "created_at", "updated_at").merge("author" => author)
           }
         }
       end
@@ -112,10 +118,22 @@ class BooksController < ApplicationController
 
   private
 
+  # One grouped query each instead of a ratings/book_reads query per card.
+  def load_card_stats(books)
+    ids = books.map(&:id)
+    @average_ratings = Rating.where(book_id: ids).group(:book_id).average(:score)
+    # A read is current while its meetup is still ahead (same rule as BookClubsController#show).
+    reads = BookRead.where(book_id: ids).group(:book_id).distinct
+    @reading_club_counts = reads.where("meetup_time >= ?", Time.current).count(:book_club_id)
+    @past_club_counts = reads.where("meetup_time < ?", Time.current).count(:book_club_id)
+  end
+
   def map_lookup_result_to_book(result)
     Book.new(
       title: result.title,
-      author: result.author.presence || "Unknown Author",
+      # Left blank so the results list shows the translated "unknown author";
+      # search.html.erb fills in the stored fallback when the book is saved.
+      author: result.author.presence,
       cover_image: result.cover_image,
       isbn: result.isbn,
       publisher: result.publisher,

@@ -1,4 +1,8 @@
 class Book < ApplicationRecord
+  # Stored when a catalogue source has no author, since author is required.
+  # Views show the translated t("unknown_author") instead (see #author_unknown?).
+  UNKNOWN_AUTHOR = "Unknown Author".freeze
+
   validates :title, presence: true
   validates :author, presence: true
 
@@ -38,8 +42,36 @@ class Book < ApplicationRecord
     connection.execute sql_query
   end
 
+  # mereb.shop covers are stored as 115x115 thumbnails ("-smallIII.jpg"); the
+  # same path with "-large.jpg" serves 420x420, sharp enough for a grid cover.
+  MEREB_THUMBNAIL = %r{\A(https://www\.mereb\.shop/Image/Product/.+)-small(?:I{1,3})?\.jpg\z}
+
+  def cover_display_url
+    return cover_image if cover_image.blank?
+
+    cover_image.sub(MEREB_THUMBNAIL, '\1-large.jpg')
+  end
+
+  # Loads the average rating of every book in one grouped query, so a list of
+  # cards doesn't run an AVG query per book. Books not passed here (or loaded
+  # elsewhere) fall back to querying on demand in #average_rating.
+  def self.preload_average_ratings(books)
+    books = books.to_a
+    ids = books.filter_map(&:id)
+    averages = ids.empty? ? {} : Rating.where(book_id: ids).group(:book_id).average(:score)
+    books.each { |book| book.preloaded_average_rating = averages[book.id]&.round(1) || 0 }
+  end
+
+  attr_writer :preloaded_average_rating
+
   def average_rating
+    return @preloaded_average_rating if defined?(@preloaded_average_rating)
+
     ratings.average(:score)&.round(1) || 0
+  end
+
+  def author_unknown?
+    author.blank? || author == UNKNOWN_AUTHOR
   end
 
   def user_rating(user)

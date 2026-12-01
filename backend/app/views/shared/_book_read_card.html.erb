@@ -53,7 +53,7 @@
       <%# Author / Subtext %>
       <p class="text-xs sm:text-sm text-content-subtle mt-0.5 truncate">
         <% if book.present? %>
-          <%= t("by_author", author: book.author.presence || t("unknown_author", default: "Unknown Author")) %>
+          <%= t("by_author", author: (book.author_unknown? ? t("unknown_author") : book.author)) %>
         <% elsif book_read.poll.present? && can_see_details %>
           <%= t("voting_in_progress", default: "Voting in Progress") %>
         <% elsif book_read.swap? %>
