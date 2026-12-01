@@ -3,11 +3,6 @@ name: System Tests
 # Browser (Capybara + headless Chrome) tests on the self-hosted Mac mini.
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-    paths:
-      - "backend/**"
-      - ".github/workflows/system-tests.yml"
   push:
     branches: [main]
     paths:
