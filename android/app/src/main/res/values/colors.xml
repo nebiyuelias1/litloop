@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- GENERATED from theme.toml by `bundle exec rake theme:generate` — do not edit. -->
 <resources>
-    <color name="primary">#FF134E4A</color>
-    <color name="primary_contrast">#FFFFFFFF</color>
-    <color name="accent">#FF8C3130</color>
-    <color name="accent_contrast">#FFFFFFFF</color>
-    <color name="background">#FFF6F1E7</color>
-    <color name="surface">#FFFDFBF6</color>
-    <color name="content">#FF282219</color>
-    <color name="content_subtle">#FF55483A</color>
-    <color name="content_muted">#FF766854</color>
-    <color name="border">#FFE3DBC9</color>
+    <color name="litloop_primary">#FF134E4A</color>
+    <color name="litloop_primary_contrast">#FFFFFFFF</color>
+    <color name="litloop_accent">#FF8C3130</color>
+    <color name="litloop_accent_contrast">#FFFFFFFF</color>
+    <color name="litloop_background">#FFF6F1E7</color>
+    <color name="litloop_surface">#FFFDFBF6</color>
+    <color name="litloop_content">#FF282219</color>
+    <color name="litloop_content_subtle">#FF55483A</color>
+    <color name="litloop_content_muted">#FF766854</color>
+    <color name="litloop_border">#FFE3DBC9</color>
 </resources>

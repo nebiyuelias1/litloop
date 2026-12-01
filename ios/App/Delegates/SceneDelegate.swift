@@ -87,7 +87,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             startLineLogin()
             return true
         case "google-login":
-            startGoogleLogin()
+            let nonce = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?.first(where: { $0.name == "nonce" })?.value
+            startGoogleLogin(nonce: nonce)
             return true
         default:
             return false
@@ -130,22 +132,37 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
     }
 
-    // GIDClientID / GIDServerClientID come from Info.plist; the id_token is
-    // issued for the server (web) client id, which Rails validates.
-    private func startGoogleLogin() {
+    // GIDClientID / GIDServerClientID come from Info.plist. The nonce comes from
+    // the login page (litloop://google-login?nonce=…); Google puts it in the
+    // id_token so the server can tie the token to this session.
+    private func startGoogleLogin(nonce: String?) {
         let clientId = Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String ?? ""
         guard !clientId.isEmpty else {
             NSLog("GoogleLogin: GIDClientID is not configured")
             return
         }
+        guard let nonce, !nonce.isEmpty else {
+            NSLog("GoogleLogin: missing sign-in nonce")
+            return
+        }
 
         DispatchQueue.main.async {
             guard let presenter = self.topViewController() else { return }
-            GIDSignIn.sharedInstance.signIn(withPresenting: presenter) { [weak self] result, error in
+            GIDSignIn.sharedInstance.signIn(
+                withPresenting: presenter,
+                hint: nil,
+                additionalScopes: nil,
+                nonce: nonce
+            ) { [weak self] result, error in
                 if let idToken = result?.user.idToken?.tokenString {
                     self?.routeNativeSignIn(path: "google_login/oidc", query: "id_token", token: idToken)
-                } else if let error, (error as NSError).code != GIDSignInError.canceled.rawValue {
-                    NSLog("GoogleLogin failed: \(error.localizedDescription)")
+                } else if let error, (error as NSError).code == GIDSignInError.canceled.rawValue {
+                    return
+                } else {
+                    NSLog("GoogleLogin failed: \(error?.localizedDescription ?? "no ID token")")
+                    // The endpoint answers a request without a token by redirecting
+                    // to the sign-in page with its (translated) failure message.
+                    self?.routeNativeSignIn(path: "google_login/oidc", query: "error", token: "sdk")
                 }
             }
         }

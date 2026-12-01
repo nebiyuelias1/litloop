@@ -52,8 +52,13 @@ class OidcValidator
       else
         ->(options) {
           # ruby-jwt calls the loader with invalidate: true when the token's kid
-          # is missing from the cached keys (signing key rotation).
-          Rails.cache.delete(self::JWKS_CACHE_KEY) if options && (options[:invalidate] || options[:invalidated])
+          # is missing from the cached keys (signing key rotation). Refetch at
+          # most once a minute, so tokens with made-up kids can't make every
+          # request block on a fetch from the provider.
+          if options && (options[:invalidate] || options[:invalidated]) &&
+              Rails.cache.write("#{self::JWKS_CACHE_KEY}:refetched", true, unless_exist: true, expires_in: 1.minute)
+            Rails.cache.delete(self::JWKS_CACHE_KEY)
+          end
           cached_jwks
         }
       end

@@ -11,8 +11,8 @@ module AuthRateLimited
   end
 
   class_methods do
-    def rate_limit_auth(to:, within:)
-      rate_limit to: to, within: within, only: :create, store: StoreProxy, with: -> { auth_rate_limited }
+    def rate_limit_auth(to:, within:, only: :create, with: -> { auth_rate_limited })
+      rate_limit to: to, within: within, only: only, store: StoreProxy, with: with
     end
   end
 

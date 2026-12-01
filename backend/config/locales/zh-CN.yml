@@ -378,6 +378,10 @@ zh-CN:
     or: "或"
     google:
       continue: "使用 Google 账号继续"
+      failed: "Google 登录失败，请重试。"
+      account_exists: "此邮箱已注册账号，请使用邮箱和密码登录。"
+      session_expired: "会话已过期，正在重新加载…"
+      network_error: "网络错误，请重试。"
     rate_limited: "尝试次数过多，请几分钟后再试。"
     home: "LitLoop 首页"
     fields:

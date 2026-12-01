@@ -2,38 +2,43 @@
     <!-- Base application theme. -->
     <style name="Base.Theme.LitLoop" parent="Theme.Material3.Light.NoActionBar">
         <!-- Primary Brand -->
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorOnPrimary">@color/primary_contrast</item>
-        <item name="colorPrimaryContainer">@color/background</item>
-        <item name="colorOnPrimaryContainer">@color/content</item>
+        <item name="colorPrimary">@color/litloop_primary</item>
+        <item name="colorOnPrimary">@color/litloop_primary_contrast</item>
+        <item name="colorPrimaryContainer">@color/litloop_background</item>
+        <item name="colorOnPrimaryContainer">@color/litloop_content</item>
 
         <!-- Secondary & Tertiary (Accent) -->
-        <item name="colorSecondary">@color/accent</item>
-        <item name="colorOnSecondary">@color/accent_contrast</item>
-        <item name="colorSecondaryContainer">@color/background</item>
-        <item name="colorOnSecondaryContainer">@color/primary</item>
-        <item name="colorTertiary">@color/accent</item>
-        <item name="colorOnTertiary">@color/accent_contrast</item>
+        <item name="colorSecondary">@color/litloop_accent</item>
+        <item name="colorOnSecondary">@color/litloop_accent_contrast</item>
+        <item name="colorSecondaryContainer">@color/litloop_background</item>
+        <item name="colorOnSecondaryContainer">@color/litloop_primary</item>
+        <item name="colorTertiary">@color/litloop_accent</item>
+        <item name="colorOnTertiary">@color/litloop_accent_contrast</item>
 
         <!-- Background & Surface -->
-        <item name="android:windowBackground">@color/background</item>
-        <item name="android:colorBackground">@color/background</item>
-        <item name="colorSurface">@color/surface</item>
-        <item name="colorSurfaceContainer">@color/surface</item>
-        <item name="colorSurfaceContainerLow">@color/surface</item>
-        <item name="colorSurfaceContainerLowest">@color/surface</item>
-        <item name="colorSurfaceContainerHigh">@color/surface</item>
-        <item name="colorSurfaceContainerHighest">@color/surface</item>
+        <item name="android:windowBackground">@color/litloop_background</item>
+        <item name="android:colorBackground">@color/litloop_background</item>
+        <item name="colorSurface">@color/litloop_surface</item>
+        <item name="colorSurfaceContainer">@color/litloop_surface</item>
+        <item name="colorSurfaceContainerLow">@color/litloop_surface</item>
+        <item name="colorSurfaceContainerLowest">@color/litloop_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/litloop_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/litloop_surface</item>
 
         <!-- Content & Text -->
-        <item name="colorOnSurface">@color/content</item>
-        <item name="colorOnSurfaceVariant">@color/content_subtle</item>
-        <item name="android:textColorPrimary">@color/content</item>
-        <item name="android:textColorSecondary">@color/content_subtle</item>
+        <item name="colorOnSurface">@color/litloop_content</item>
+        <item name="colorOnSurfaceVariant">@color/litloop_content_subtle</item>
+        <item name="android:textColorPrimary">@color/litloop_content</item>
+        <item name="android:textColorSecondary">@color/litloop_content_subtle</item>
 
         <!-- Outlines & Borders -->
-        <item name="colorOutline">@color/content_muted</item>
-        <item name="colorOutlineVariant">@color/border</item>
+        <item name="colorOutline">@color/litloop_content_muted</item>
+        <item name="colorOutlineVariant">@color/litloop_border</item>
+
+        <!-- Light only: opt out of system/OEM "force dark" (Android 10+ setting,
+             Samsung/Xiaomi dark mode for apps, Android 16 "make more apps dark"),
+             which otherwise auto-darkens the native bars and WebView. -->
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
 
         <!-- Top AppBar & Toolbar -->
         <item name="appBarLayoutStyle">@style/Widget.App.AppBarLayout</item>
@@ -41,21 +46,21 @@
     </style>
 
     <style name="Widget.App.AppBarLayout" parent="Widget.Material3.AppBarLayout">
-        <item name="android:background">@color/background</item>
+        <item name="android:background">@color/litloop_background</item>
         <item name="elevation">0dp</item>
     </style>
 
     <style name="Widget.App.Toolbar" parent="Widget.Material3.Toolbar">
-        <item name="android:background">@color/background</item>
-        <item name="titleTextColor">@color/content</item>
-        <item name="navigationIconTint">@color/primary</item>
+        <item name="android:background">@color/litloop_background</item>
+        <item name="titleTextColor">@color/litloop_content</item>
+        <item name="navigationIconTint">@color/litloop_primary</item>
     </style>
 
     <style name="Theme.LitLoop" parent="Base.Theme.LitLoop" />
 
 
     <style name="Theme.LitLoop.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/background</item>
+        <item name="windowSplashScreenBackground">@color/litloop_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.LitLoop</item>
     </style>

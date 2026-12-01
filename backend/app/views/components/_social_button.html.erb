@@ -82,9 +82,10 @@
       POSTed to GoogleLoginController#oidc with the session nonce.
       Native apps: Google blocks OAuth inside WebViews, so the button hands off
       to the platform SDK (GoogleSignIn on iOS, Credential Manager on Android)
-      via litloop://google-login; the resulting id_token is routed to the same
-      endpoint. %>
-  <% if ENV["GOOGLE_CLIENT_ID"].present? %>
+      via litloop://google-login?nonce=…; the SDK puts the session nonce into
+      the id_token, which is routed to the same endpoint. Only app builds that
+      advertise support (google_sign_in_available?) get the button. %>
+  <% if google_sign_in_available? %>
     <% google_face_classes = "btn-secondary h-12 w-full justify-center gap-3 text-base text-content cursor-pointer transition" %>
     <% google_logo = capture do %>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" class="size-5 shrink-0" aria-hidden="true">
@@ -97,7 +98,7 @@
     <% end %>
 
     <% if hotwire_native_app? %>
-      <%= link_to "litloop://google-login",
+      <%= link_to "litloop://google-login?#{{ nonce: google_oidc_nonce }.to_query}",
                   class: [google_face_classes, "active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary", classes].join(" "),
                   data: { turbo: false } do %>
         <%= google_logo %>
@@ -108,7 +109,10 @@
                     controller: "google-signin",
                     google_signin_client_id_value: ENV["GOOGLE_CLIENT_ID"],
                     google_signin_nonce_value: google_oidc_nonce,
-                    google_signin_url_value: google_login_oidc_path
+                    google_signin_url_value: google_login_oidc_path,
+                    google_signin_failed_message_value: t("auth.google.failed"),
+                    google_signin_session_expired_message_value: t("auth.google.session_expired"),
+                    google_signin_network_error_message_value: t("auth.google.network_error")
                   } do %>
         <%# What people see; Google's (transparent) button sits on top. %>
         <div class="<%= google_face_classes %> group-hover:[color:var(--color-accent)] group-hover:[border-color:color-mix(in_srgb,var(--color-accent)_40%,transparent)] group-active:scale-[0.98]" aria-hidden="true">

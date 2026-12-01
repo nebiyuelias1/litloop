@@ -13,8 +13,9 @@
   <%= render "devise/shared/error_messages", resource: resource, fields: %i[email password] %>
 
   <%# One-tap providers first, the email form below (NEB-100 keeps LINE and
-      Telegram off; Google renders only when GOOGLE_CLIENT_ID is set). %>
-  <% if ENV["GOOGLE_CLIENT_ID"].present? %>
+      Telegram off; Google renders only when configured and, in the apps, only
+      for builds that support it). %>
+  <% if google_sign_in_available? %>
     <%= render "components/social_button", provider: :google %>
     <div class="my-6 flex items-center gap-3 text-sm text-content-subtle" role="separator">
       <span class="h-px flex-1 bg-border"></span>

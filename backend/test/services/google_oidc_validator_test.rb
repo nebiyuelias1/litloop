@@ -59,7 +59,7 @@ class GoogleOidcValidatorTest < ActiveSupport::TestCase
   end
 
   test "client_ids lists the configured ids" do
-    with_env("GOOGLE_CLIENT_ID" => WEB_CLIENT_ID, "GOOGLE_IOS_CLIENT_ID" => IOS_CLIENT_ID, "GOOGLE_ANDROID_CLIENT_ID" => "") do
+    with_env("GOOGLE_CLIENT_ID" => WEB_CLIENT_ID, "GOOGLE_IOS_CLIENT_ID" => IOS_CLIENT_ID) do
       assert_equal [ WEB_CLIENT_ID, IOS_CLIENT_ID ], GoogleOidcValidator.client_ids
     end
   end

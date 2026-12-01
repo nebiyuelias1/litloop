@@ -29,7 +29,14 @@ function loadGsi() {
 
 export default class extends Controller {
   static targets = ["overlay"]
-  static values = { clientId: String, nonce: String, url: String }
+  static values = {
+    clientId: String,
+    nonce: String,
+    url: String,
+    failedMessage: { type: String, default: "Google sign-in failed." },
+    sessionExpiredMessage: { type: String, default: "Your session expired. Reloading…" },
+    networkErrorMessage: { type: String, default: "Network error, please try again." },
+  }
 
   disconnect() {
     this.resizeObserver?.disconnect()
@@ -39,6 +46,9 @@ export default class extends Controller {
     try {
       await loadGsi()
     } catch {
+      // Blocked or offline: Google's button never arrives, so make ours say
+      // so instead of silently doing nothing.
+      this.element.addEventListener("click", () => this.notify(this.failedMessageValue))
       return
     }
     if (!this.element.isConnected || !this.hasOverlayTarget) return
@@ -46,7 +56,7 @@ export default class extends Controller {
     google.accounts.id.initialize({
       client_id: this.clientIdValue,
       nonce: this.nonceValue,
-      callback: (response) => this.onCredential(response),
+      callback: (credentialResponse) => this.onCredential(credentialResponse),
       ux_mode: "popup",
     })
     this.renderButton()
@@ -103,29 +113,42 @@ export default class extends Controller {
     retry()
   }
 
-  async onCredential(response) {
-    if (!response?.credential) return
+  async onCredential(credentialResponse) {
+    if (!credentialResponse?.credential) return
 
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content
     const body = new URLSearchParams({
-      id_token: response.credential,
+      id_token: credentialResponse.credential,
       authenticity_token: csrfToken,
     })
 
+    let response
     try {
-      const result = await fetch(this.urlValue, {
+      response = await fetch(this.urlValue, {
         method: "POST",
         headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
         body: body.toString(),
-      }).then((r) => r.json())
-
-      if (result.status === "ok" && result.redirect_url) {
-        window.location.href = result.redirect_url
-      } else {
-        this.notify(result.error || "Google sign-in failed.")
-      }
+      })
     } catch {
-      this.notify("Network error, please try again.")
+      this.notify(this.networkErrorMessageValue)
+      return
+    }
+
+    // A stale page (e.g. restored from cache after the session reset) carries
+    // an outdated CSRF token and nonce; Rails answers 422. Reload for fresh ones.
+    if (response.status === 422) {
+      this.notify(this.sessionExpiredMessageValue)
+      setTimeout(() => window.location.reload(), 1500)
+      return
+    }
+
+    const isJson = (response.headers.get("content-type") || "").includes("application/json")
+    const result = isJson ? await response.json().catch(() => ({})) : {}
+
+    if (response.ok && result.status === "ok" && result.redirect_url) {
+      window.location.href = result.redirect_url
+    } else {
+      this.notify(result.error || this.failedMessageValue)
     }
   }
 

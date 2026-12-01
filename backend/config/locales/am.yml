@@ -392,6 +392,10 @@ am:
     or: "ወይም"
     google:
       continue: "በGoogle ይቀጥሉ"
+      failed: "በGoogle መግባት አልተሳካም። እባክዎ እንደገና ይሞክሩ።"
+      account_exists: "በዚህ ኢሜይል የተመዘገበ መለያ አለ። በኢሜይልዎ እና በይለፍ ቃልዎ ይግቡ።"
+      session_expired: "ክፍለ ጊዜዎ አልፏል። እንደገና በመጫን ላይ…"
+      network_error: "የአውታረ መረብ ስህተት፣ እባክዎ እንደገና ይሞክሩ።"
     rate_limited: "በጣም ብዙ ሙከራዎች። እባክዎ ጥቂት ደቂቃዎች ጠብቀው እንደገና ይሞክሩ።"
     home: "የLitLoop መነሻ ገጽ"
     fields:

@@ -11,11 +11,11 @@ class GoogleOidcValidator < OidcValidator
   JWKS_CACHE_KEY = "google_oidc:jwks:v1"
 
   class << self
-    # Audiences we accept: the web client id (also the `serverClientID` the
-    # native SDKs request tokens for), plus the platform client ids in case a
-    # native SDK issues the token for its own client.
+    # Audiences we accept: the web client id (Android's Credential Manager
+    # always issues tokens for it, as the server client id), plus the iOS
+    # client id, which the iOS SDK may issue tokens for.
     def client_ids
-      [ ENV["GOOGLE_CLIENT_ID"], ENV["GOOGLE_IOS_CLIENT_ID"], ENV["GOOGLE_ANDROID_CLIENT_ID"] ].compact_blank
+      [ ENV["GOOGLE_CLIENT_ID"], ENV["GOOGLE_IOS_CLIENT_ID"] ].compact_blank
     end
 
     private

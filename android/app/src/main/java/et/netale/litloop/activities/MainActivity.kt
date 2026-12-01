@@ -30,6 +30,7 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import com.linecorp.linesdk.Scope
 import com.linecorp.linesdk.auth.LineAuthenticationParams
 import com.linecorp.linesdk.auth.LineLoginApi
@@ -52,7 +53,8 @@ private const val LINE_LOGIN_REQUEST_CODE = 6094
 // Google Sign-In via Credential Manager
 // (https://developer.android.com/identity/sign-in/credential-manager-siwg).
 // Google blocks OAuth inside WebViews, so the web button triggers
-// litloop://google-login and the native account picker returns an id_token.
+// litloop://google-login?nonce=… and the native account picker returns an
+// id_token carrying that session nonce, which the server checks.
 const val googleLoginRedirectTrigger = "litloop://google-login"
 
 class MainActivity : HotwireActivity() {
@@ -97,7 +99,7 @@ class MainActivity : HotwireActivity() {
         when {
             isSocialLoginTrigger(uri, "telegram-login") -> startTelegramLogin()
             isSocialLoginTrigger(uri, "line-login") -> startLineLogin()
-            isSocialLoginTrigger(uri, "google-login") -> startGoogleLogin()
+            isGoogleLoginTrigger(uri) -> startGoogleLogin(uri.getQueryParameter("nonce"))
             isTelegramLoginResponse(uri) -> handleTelegramLoginResponse(uri)
             else -> queueDeepLink(intent)
         }
@@ -177,6 +179,10 @@ class MainActivity : HotwireActivity() {
             uri.query.isNullOrBlank()
     }
 
+    private fun isGoogleLoginTrigger(uri: Uri): Boolean {
+        return uri.scheme?.lowercase() == "litloop" && uri.host == "google-login"
+    }
+
     private fun isTelegramLoginResponse(uri: Uri): Boolean {
         return uri.scheme?.lowercase() == "litloop" &&
             uri.host == "telegram-login" &&
@@ -221,19 +227,36 @@ class MainActivity : HotwireActivity() {
             .appendQueryParameter(param, token)
             .build()
         val targetUrl = resolveTargetUrl(url) ?: return
-        val pending = DeepLink(targetUrl, findTargetTabIndex(targetUrl))
+        // Finish in the tab the person signed in from (e.g. Profile), so that
+        // tab replaces its sign-in page; the URL path itself matches no tab.
+        val currentTab = bottomNavigationController.view.selectedItemId
+            .takeIf { it in mainTabs.indices } ?: findTargetTabIndex(targetUrl)
+        val pending = DeepLink(targetUrl, currentTab)
         pendingDeepLink = pending
         routeDeepLinkIfReady(pending)
     }
 
-    private fun startGoogleLogin() {
+    // The endpoint answers a request without a token by redirecting to the
+    // sign-in page with its (translated) "Google sign-in failed" message.
+    private fun showGoogleLoginFailed() {
+        routeNativeSignIn("google_login/oidc", "error", "sdk")
+    }
+
+    private fun startGoogleLogin(nonce: String?) {
         if (BuildConfig.GOOGLE_WEB_CLIENT_ID.isBlank()) {
             Log.w("GoogleLogin", "GOOGLE_WEB_CLIENT_ID is not configured")
             return
         }
+        if (nonce.isNullOrBlank()) {
+            Log.w("GoogleLogin", "Missing sign-in nonce")
+            return
+        }
 
+        val googleOption = GetSignInWithGoogleOption.Builder(BuildConfig.GOOGLE_WEB_CLIENT_ID)
+            .setNonce(nonce)
+            .build()
         val request = GetCredentialRequest.Builder()
-            .addCredentialOption(GetSignInWithGoogleOption.Builder(BuildConfig.GOOGLE_WEB_CLIENT_ID).build())
+            .addCredentialOption(googleOption)
             .build()
 
         CredentialManager.create(this).getCredentialAsync(
@@ -247,16 +270,23 @@ class MainActivity : HotwireActivity() {
                     if (credential is CustomCredential &&
                         credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
                     ) {
-                        val idToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
-                        routeNativeSignIn("google_login/oidc", "id_token", idToken)
+                        try {
+                            val idToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
+                            routeNativeSignIn("google_login/oidc", "id_token", idToken)
+                        } catch (e: GoogleIdTokenParsingException) {
+                            Log.e("GoogleLogin", "Invalid Google ID token response", e)
+                            showGoogleLoginFailed()
+                        }
                     } else {
                         Log.e("GoogleLogin", "Unexpected credential type: ${credential.type}")
+                        showGoogleLoginFailed()
                     }
                 }
 
                 override fun onError(e: GetCredentialException) {
                     if (e !is GetCredentialCancellationException) {
                         Log.e("GoogleLogin", "Login failed", e)
+                        showGoogleLoginFailed()
                     }
                 }
             }
