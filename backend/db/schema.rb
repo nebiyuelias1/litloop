@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_01_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_01_130000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -289,8 +289,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_01_120000) do
     t.datetime "confirmation_sent_at"
     t.string "unconfirmed_email"
     t.integer "otari_monthly_quota"
+    t.string "google_uid"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["google_uid"], name: "index_users_on_google_uid", unique: true
     t.index ["line_id"], name: "index_users_on_line_id", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end

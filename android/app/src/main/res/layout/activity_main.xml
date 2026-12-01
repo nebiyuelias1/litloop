@@ -55,14 +55,14 @@
             android:id="@+id/bottom_nav_divider"
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/border" />
+            android:background="@color/litloop_border" />
 
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottom_nav"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/background"
-            app:backgroundTint="@color/background"
+            android:background="@color/litloop_background"
+            app:backgroundTint="@color/litloop_background"
             app:elevation="8dp"
             app:itemActiveIndicatorStyle="@null"
             app:itemIconTint="@color/bottom_nav_item_color"

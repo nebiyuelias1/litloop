@@ -198,7 +198,11 @@ namespace :theme do
       <!-- #{header} -->
       <resources>
     XML
-    rgba.each { |name, value| xml << format("    <color name=\"%s\">#%08X</color>\n", name, value) }
+    # Prefixed: Android merges every library's resources into one namespace, so
+    # a plain name like "background" can pick up a library's values-night
+    # variant (the LINE SDK ships background=#111111 for dark mode), turning our
+    # light-only bars dark on dark-mode phones.
+    rgba.each { |name, value| xml << format("    <color name=\"litloop_%s\">#%08X</color>\n", name, value) }
     xml << "</resources>\n"
 
     path = File.join(backend_root, "../android/app/src/main/res/values/colors.xml")

@@ -14,6 +14,11 @@ import UIKit
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        // Tells the server which native features this build supports, so it only
+        // shows buttons this build can handle (e.g. Google sign-in). Keep in sync
+        // with NATIVE_GOOGLE_SIGN_IN_MARKER in the Rails ApplicationController.
+        Hotwire.config.applicationUserAgentPrefix = "LitLoop google-sign-in;"
+
         // Before any web view loads, so the user agent lists them.
         Hotwire.registerBridgeComponents([TabBarComponent.self, NavigationBarComponent.self])
 

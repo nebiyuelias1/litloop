@@ -376,6 +376,13 @@ en:
       have_account: "Have an account?"
       sign_in: "Sign in"
   auth:
+    or: "or"
+    google:
+      continue: "Continue with Google"
+      failed: "Google sign-in failed. Please try again."
+      account_exists: "An account with this email already exists. Sign in with your email and password."
+      session_expired: "Your session expired. Reloading…"
+      network_error: "Network error, please try again."
     rate_limited: "Too many attempts. Please wait a few minutes and try again."
     home: "LitLoop home"
     fields:

@@ -10,6 +10,10 @@ import et.netale.litloop.components.TabBarComponent
 class LitLoopApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        // Tells the server which native features this build supports, so it only
+        // shows buttons this build can handle (e.g. Google sign-in). Keep in sync
+        // with NATIVE_GOOGLE_SIGN_IN_MARKER in the Rails ApplicationController.
+        Hotwire.config.applicationUserAgentPrefix = "LitLoop google-sign-in;"
         // Before any web view exists, so the user agent lists them.
         Hotwire.registerBridgeComponents(
             BridgeComponentFactory("tab-bar", ::TabBarComponent),

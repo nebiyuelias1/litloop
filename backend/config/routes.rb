@@ -36,6 +36,10 @@ Rails.application.routes.draw do
   # The native apps sign in via GET (the id_token arrives through the OS-verified
   # Telegram app channel); the web popup flow uses POST with the session nonce.
   get "/telegram_login/oidc", to: "telegram_login#oidc"
+  # Google Sign-In: the web button POSTs with the session nonce; the native
+  # apps GET with the id_token from the platform SDK.
+  post "/google_login/oidc", to: "google_login#oidc", as: :google_login_oidc
+  get "/google_login/oidc", to: "google_login#oidc"
   get "/line_login/authorize", to: "line_login#authorize", as: :line_login_authorize
   get "/line_login/callback", to: "line_login#callback", as: :line_login_callback
   get "/line_login/native", to: "line_login#native", as: :line_login_native

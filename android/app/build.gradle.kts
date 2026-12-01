@@ -25,6 +25,15 @@ android {
         .orElse("")
         .get()
 
+    // Google Sign-In (Credential Manager): the *Web* OAuth client id, matching
+    // the Rails GOOGLE_CLIENT_ID. The id_token is requested for it, so the server
+    // checks one audience. The Android OAuth client (package + signing SHA-1) only
+    // has to exist in the same Google Cloud project; it is not referenced here.
+    val googleWebClientId = providers.gradleProperty("GOOGLE_WEB_CLIENT_ID")
+        .orElse(providers.environmentVariable("GOOGLE_WEB_CLIENT_ID"))
+        .orElse("")
+        .get()
+
     // Debug builds may target a dev server, e.g. LITLOOP_BASE_URL=http://10.0.2.2:3000/
     // in ~/.gradle/gradle.properties for the emulator. Release always uses production.
     val productionBaseUrl = "https://litloop.club/"
@@ -43,6 +52,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "TELEGRAM_LOGIN_CLIENT_ID", "\"$telegramLoginClientId\"")
         buildConfigField("String", "LINE_CHANNEL_ID", "\"$lineChannelId\"")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
         buildConfigField("String", "BASE_URL", "\"$productionBaseUrl\"")
     }
 
@@ -90,6 +100,9 @@ dependencies {
     implementation("dev.hotwire:navigation-fragments:1.2.0")
     implementation("org.telegram:login-sdk:1.0.0")
     implementation("com.linecorp.linesdk:linesdk:5.13.0")
+    implementation("androidx.credentials:credentials:1.5.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)

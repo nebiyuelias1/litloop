@@ -29,4 +29,79 @@ class UserTest < ActiveSupport::TestCase
       assert_equal "New Name", user.name
     end
   end
+
+  def google_claims(overrides = {})
+    {
+      "sub" => "google-sub-42",
+      "email" => "Reader@Example.com",
+      "email_verified" => true,
+      "name" => "Google Reader",
+      "picture" => "https://lh3.googleusercontent.com/a/photo"
+    }.merge(overrides)
+  end
+
+  test "from_google_auth creates a confirmed user" do
+    user = User.from_google_auth(google_claims)
+
+    assert user.persisted?
+    assert user.confirmed?
+    assert_equal "google-sub-42", user.google_uid
+    assert_equal "reader@example.com", user.email
+    assert_equal "Google Reader", user.name
+    assert_equal "https://lh3.googleusercontent.com/a/photo", user.avatar_url
+  end
+
+  test "from_google_auth finds the user by google_uid" do
+    existing = User.from_google_auth(google_claims)
+
+    assert_no_difference("User.count") do
+      assert_equal existing.id, User.from_google_auth(google_claims("email" => "changed@example.com")).id
+    end
+  end
+
+  test "from_google_auth links a confirmed Gmail account with the same email and keeps its profile" do
+    existing = User.create!(name: "Email Reader", email: "reader@gmail.com", password: "password123", confirmed_at: Time.current)
+
+    user = User.from_google_auth(google_claims("email" => "Reader@gmail.com"))
+
+    assert_equal existing.id, user.id
+    assert_equal "google-sub-42", user.google_uid
+    assert_equal "Email Reader", user.name
+    assert user.valid_password?("password123"), "a confirmed account keeps its password"
+  end
+
+  test "from_google_auth links a Google Workspace address (hd claim)" do
+    existing = User.create!(name: "Work Reader", email: "reader@example.com", password: "password123", confirmed_at: Time.current)
+
+    assert_equal existing.id, User.from_google_auth(google_claims("hd" => "example.com")).id
+  end
+
+  test "from_google_auth refuses to link a non-Gmail address Google is not authoritative for" do
+    User.create!(name: "Email Reader", email: "reader@example.com", password: "password123", confirmed_at: Time.current)
+
+    assert_raises(User::GoogleAccountConflict) { User.from_google_auth(google_claims) }
+    assert_nil User.find_by(email: "reader@example.com").google_uid
+  end
+
+  test "from_google_auth never re-points an account linked to another Google account" do
+    User.from_google_auth(google_claims("email" => "reader@gmail.com"))
+
+    assert_raises(User::GoogleAccountConflict) do
+      User.from_google_auth(google_claims("sub" => "another-sub", "email" => "reader@gmail.com"))
+    end
+    assert_equal "google-sub-42", User.find_by(email: "reader@gmail.com").google_uid
+  end
+
+  test "from_google_auth takes over an unconfirmed Gmail account and resets its password" do
+    squatter = User.new(name: "Squatter", email: "reader@gmail.com", password: "password123")
+    squatter.skip_confirmation_notification!
+    squatter.save!
+    assert_not squatter.confirmed?
+
+    user = User.from_google_auth(google_claims("email" => "reader@gmail.com"))
+
+    assert_equal squatter.id, user.id
+    assert user.confirmed?
+    assert_not user.reload.valid_password?("password123"), "the pre-registered password must stop working"
+  end
 end

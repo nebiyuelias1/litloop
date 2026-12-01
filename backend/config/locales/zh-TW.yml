@@ -375,6 +375,13 @@ zh-TW:
       have_account: "已有帳戶？"
       sign_in: "登入"
   auth:
+    or: "或"
+    google:
+      continue: "使用 Google 帳戶繼續"
+      failed: "Google 登入失敗，請再試一次。"
+      account_exists: "此電子郵件已註冊帳戶，請使用電子郵件和密碼登入。"
+      session_expired: "工作階段已過期，正在重新載入…"
+      network_error: "網路錯誤，請再試一次。"
     rate_limited: "嘗試次數過多，請幾分鐘後再試。"
     home: "LitLoop 首頁"
     fields:

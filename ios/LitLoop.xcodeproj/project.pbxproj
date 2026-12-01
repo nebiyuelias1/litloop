@@ -133,6 +133,7 @@
 				791C02C02FEF86B2004964BA /* HotwireNative */,
 				791C02D12FEF8A00004964BA /* TelegramLogin */,
 				791C02D52FEF8A00004964BA /* LineSDK */,
+				791C02D72FEF8A00004964BA /* GoogleSignIn */,
 			);
 			productName = LitLoop;
 			productReference = 791C02752FEF8341004964BA /* LitLoop.app */;
@@ -220,6 +221,7 @@
 				791C02BF2FEF838E004964BA /* XCRemoteSwiftPackageReference "hotwire-native-ios" */,
 				791C02D02FEF8A00004964BA /* XCRemoteSwiftPackageReference "telegram-login-ios" */,
 				791C02D42FEF8A00004964BA /* XCRemoteSwiftPackageReference "line-sdk-ios-swift" */,
+				791C02D62FEF8A00004964BA /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 791C02762FEF8341004964BA /* Products */;
@@ -306,6 +308,9 @@
 				DEVELOPMENT_TEAM = RS57N22N3P;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = App/Resources/Info.plist;
+				GOOGLE_IOS_CLIENT_ID = "299073741420-h9fbeoc9ru52bk4itoh7e0osmj0iko58.apps.googleusercontent.com";
+				GOOGLE_REVERSED_CLIENT_ID = "com.googleusercontent.apps.299073741420-h9fbeoc9ru52bk4itoh7e0osmj0iko58";
+				GOOGLE_WEB_CLIENT_ID = "299073741420-g2f3n6i6a89g18uaupkr3jv363ggmud0.apps.googleusercontent.com";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
@@ -335,6 +340,9 @@
 				DEVELOPMENT_TEAM = RS57N22N3P;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = App/Resources/Info.plist;
+				GOOGLE_IOS_CLIENT_ID = "299073741420-h9fbeoc9ru52bk4itoh7e0osmj0iko58.apps.googleusercontent.com";
+				GOOGLE_REVERSED_CLIENT_ID = "com.googleusercontent.apps.299073741420-h9fbeoc9ru52bk4itoh7e0osmj0iko58";
+				GOOGLE_WEB_CLIENT_ID = "299073741420-g2f3n6i6a89g18uaupkr3jv363ggmud0.apps.googleusercontent.com";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
@@ -623,10 +631,23 @@
 				minimumVersion = 5.13.0;
 			};
 		};
+		791C02D62FEF8A00004964BA /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.0.0;
+			};
+		};
 		791C02D52FEF8A00004964BA /* LineSDK */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 791C02D42FEF8A00004964BA /* XCRemoteSwiftPackageReference "line-sdk-ios-swift" */;
 			productName = LineSDK;
+		};
+		791C02D72FEF8A00004964BA /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 791C02D62FEF8A00004964BA /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
