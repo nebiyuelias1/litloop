@@ -14,6 +14,17 @@
 				<string>litloop</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>google-sign-in</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<!-- Reversed iOS client id, e.g. com.googleusercontent.apps.1234-abcd -->
+				<string>$(GOOGLE_REVERSED_CLIENT_ID)</string>
+			</array>
+		</dict>
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
@@ -21,6 +32,12 @@
 	<string>8328170085</string>
 	<key>LineChannelID</key>
 	<string>2010637427</string>
+	<!-- Google Sign-In: the iOS OAuth client id, and the Web client id the
+	     id_token is issued for (the Rails GOOGLE_CLIENT_ID). -->
+	<key>GIDClientID</key>
+	<string>$(GOOGLE_IOS_CLIENT_ID)</string>
+	<key>GIDServerClientID</key>
+	<string>$(GOOGLE_WEB_CLIENT_ID)</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

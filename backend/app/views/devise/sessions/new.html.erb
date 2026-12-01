@@ -12,6 +12,17 @@
     } do %>
   <%= render "devise/shared/error_messages", resource: resource, fields: %i[email password] %>
 
+  <%# One-tap providers first, the email form below (NEB-100 keeps LINE and
+      Telegram off; Google renders only when GOOGLE_CLIENT_ID is set). %>
+  <% if ENV["GOOGLE_CLIENT_ID"].present? %>
+    <%= render "components/social_button", provider: :google %>
+    <div class="my-6 flex items-center gap-3 text-sm text-content-subtle" role="separator">
+      <span class="h-px flex-1 bg-border"></span>
+      <span><%= t("auth.or") %></span>
+      <span class="h-px flex-1 bg-border"></span>
+    </div>
+  <% end %>
+
   <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "space-y-4", data: { turbo: false, controller: "submit-once", action: "submit->submit-once#lock turbo:submit-end->submit-once#unlock", submit_once_busy_label_value: t("auth.sign_in.busy") } }) do |f| %>
     <%= render "components/input",
         form: f, field_type: :email, name: :email,

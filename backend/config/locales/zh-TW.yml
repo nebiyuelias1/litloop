@@ -375,6 +375,9 @@ zh-TW:
       have_account: "已有帳戶？"
       sign_in: "登入"
   auth:
+    or: "或"
+    google:
+      continue: "使用 Google 帳戶繼續"
     rate_limited: "嘗試次數過多，請幾分鐘後再試。"
     home: "LitLoop 首頁"
     fields:

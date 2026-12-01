@@ -3,7 +3,7 @@ class ApplicationController < ActionController::Base
   allow_browser versions: :modern
 
   around_action :set_time_zone
-  helper_method :user_device_language, :telegram_oidc_nonce
+  helper_method :user_device_language, :telegram_oidc_nonce, :google_oidc_nonce
 
   before_action :set_locale
 
@@ -14,6 +14,11 @@ class ApplicationController < ActionController::Base
   # until consumed so Turbo-restored login pages still validate.
   def telegram_oidc_nonce
     session[:telegram_oidc_nonce] ||= SecureRandom.hex(16)
+  end
+
+  # Same replay protection for Google Sign-In on the web.
+  def google_oidc_nonce
+    session[:google_oidc_nonce] ||= SecureRandom.hex(16)
   end
 
   def set_locale

@@ -29,4 +29,55 @@ class UserTest < ActiveSupport::TestCase
       assert_equal "New Name", user.name
     end
   end
+
+  def google_claims(overrides = {})
+    {
+      "sub" => "google-sub-42",
+      "email" => "Reader@Example.com",
+      "email_verified" => true,
+      "name" => "Google Reader",
+      "picture" => "https://lh3.googleusercontent.com/a/photo"
+    }.merge(overrides)
+  end
+
+  test "from_google_auth creates a confirmed user" do
+    user = User.from_google_auth(google_claims)
+
+    assert user.persisted?
+    assert user.confirmed?
+    assert_equal "google-sub-42", user.google_uid
+    assert_equal "reader@example.com", user.email
+    assert_equal "Google Reader", user.name
+    assert_equal "https://lh3.googleusercontent.com/a/photo", user.avatar_url
+  end
+
+  test "from_google_auth finds the user by google_uid" do
+    existing = User.from_google_auth(google_claims)
+
+    assert_no_difference("User.count") do
+      assert_equal existing.id, User.from_google_auth(google_claims("email" => "changed@example.com")).id
+    end
+  end
+
+  test "from_google_auth links a confirmed account with the same email and keeps its profile" do
+    existing = User.create!(name: "Email Reader", email: "reader@example.com", password: "password123", confirmed_at: Time.current)
+
+    user = User.from_google_auth(google_claims)
+
+    assert_equal existing.id, user.id
+    assert_equal "google-sub-42", user.google_uid
+    assert_equal "Email Reader", user.name
+    assert user.valid_password?("password123"), "a confirmed account keeps its password"
+  end
+
+  test "from_google_auth takes over an unconfirmed account and resets its password" do
+    squatter = User.create!(name: "Squatter", email: "reader@example.com", password: "password123")
+    assert_not squatter.confirmed?
+
+    user = User.from_google_auth(google_claims)
+
+    assert_equal squatter.id, user.id
+    assert user.confirmed?
+    assert_not user.reload.valid_password?("password123"), "the pre-registered password must stop working"
+  end
 end

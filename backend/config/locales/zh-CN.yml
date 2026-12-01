@@ -375,6 +375,9 @@ zh-CN:
       have_account: "已有账户？"
       sign_in: "登录"
   auth:
+    or: "或"
+    google:
+      continue: "使用 Google 账号继续"
     rate_limited: "尝试次数过多，请几分钟后再试。"
     home: "LitLoop 首页"
     fields:

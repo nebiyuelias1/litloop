@@ -5,6 +5,7 @@
 //  Created by Nebiyu Talefe on 2026/6/27.
 //
 
+import GoogleSignIn
 import HotwireNative
 import LineSDK
 import TelegramLogin
@@ -64,14 +65,17 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         guard let url = URLContexts.first?.url else { return }
+        if GIDSignIn.sharedInstance.handle(url) { return }
         if handleSocialLoginURL(url) { return }
         handleIncomingURL(url)
     }
 
     // Social logins (https://core.telegram.org/bots/telegram-login#native-sdks,
     // https://developers.line.biz/en/docs/line-login-sdks/ios-sdk/): the web
-    // buttons trigger litloop://telegram-login / litloop://line-login, which the
-    // WebView hands to the system and back into this app; the SDKs then take over.
+    // buttons trigger litloop://telegram-login / litloop://line-login /
+    // litloop://google-login, which the WebView hands to the system and back into
+    // this app; the SDKs then take over. (Google blocks OAuth inside WebViews, so
+    // Google Sign-In has to go through its SDK too.)
     private func handleSocialLoginURL(_ url: URL) -> Bool {
         guard url.scheme?.lowercased() == "litloop" else { return false }
 
@@ -81,6 +85,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             return true
         case "line-login":
             startLineLogin()
+            return true
+        case "google-login":
+            startGoogleLogin()
             return true
         default:
             return false
@@ -123,21 +130,48 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
     }
 
-    // Complete the sign-in inside the app's own WebView, so the session cookie
-    // lands in the app.
-    private func routeTelegramSignIn(idToken: String) {
-        var components = URLComponents(url: baseURL.appending(path: "telegram_login/oidc"), resolvingAgainstBaseURL: false)!
-        components.queryItems = [URLQueryItem(name: "id_token", value: idToken)]
+    // GIDClientID / GIDServerClientID come from Info.plist; the id_token is
+    // issued for the server (web) client id, which Rails validates.
+    private func startGoogleLogin() {
+        let clientId = Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String ?? ""
+        guard !clientId.isEmpty else {
+            NSLog("GoogleLogin: GIDClientID is not configured")
+            return
+        }
 
         DispatchQueue.main.async {
-            guard let url = components.url else { return }
-            self.tabBarController.activeNavigator.route(url)
+            guard let presenter = self.topViewController() else { return }
+            GIDSignIn.sharedInstance.signIn(withPresenting: presenter) { [weak self] result, error in
+                if let idToken = result?.user.idToken?.tokenString {
+                    self?.routeNativeSignIn(path: "google_login/oidc", query: "id_token", token: idToken)
+                } else if let error, (error as NSError).code != GIDSignInError.canceled.rawValue {
+                    NSLog("GoogleLogin failed: \(error.localizedDescription)")
+                }
+            }
         }
     }
 
+    private func topViewController() -> UIViewController? {
+        var top = window?.rootViewController
+        while let presented = top?.presentedViewController {
+            top = presented
+        }
+        return top
+    }
+
+    private func routeTelegramSignIn(idToken: String) {
+        routeNativeSignIn(path: "telegram_login/oidc", query: "id_token", token: idToken)
+    }
+
     private func routeLineSignIn(accessToken: String) {
-        var components = URLComponents(url: baseURL.appending(path: "line_login/native"), resolvingAgainstBaseURL: false)!
-        components.queryItems = [URLQueryItem(name: "access_token", value: accessToken)]
+        routeNativeSignIn(path: "line_login/native", query: "access_token", token: accessToken)
+    }
+
+    // Complete the sign-in inside the app's own WebView, so the session cookie
+    // lands in the app. The server verifies the token with the provider.
+    private func routeNativeSignIn(path: String, query: String, token: String) {
+        var components = URLComponents(url: baseURL.appending(path: path), resolvingAgainstBaseURL: false)!
+        components.queryItems = [URLQueryItem(name: query, value: token)]
 
         DispatchQueue.main.async {
             guard let url = components.url else { return }

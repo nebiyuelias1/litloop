@@ -389,6 +389,9 @@ am:
       have_account: "መለያ አለዎት?"
       sign_in: "ይግቡ"
   auth:
+    or: "ወይም"
+    google:
+      continue: "በGoogle ይቀጥሉ"
     rate_limited: "በጣም ብዙ ሙከራዎች። እባክዎ ጥቂት ደቂቃዎች ጠብቀው እንደገና ይሞክሩ።"
     home: "የLitLoop መነሻ ገጽ"
     fields:

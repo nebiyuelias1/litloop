@@ -376,6 +376,9 @@ en:
       have_account: "Have an account?"
       sign_in: "Sign in"
   auth:
+    or: "or"
+    google:
+      continue: "Continue with Google"
     rate_limited: "Too many attempts. Please wait a few minutes and try again."
     home: "LitLoop home"
     fields:

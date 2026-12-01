@@ -50,6 +50,32 @@ class User < ApplicationRecord
     user
   end
 
+  # Sign-up/login via Google Sign-In (validated OIDC id_token claims, with a
+  # verified email). Matches on google_uid first, then links the account that
+  # owns the same email address.
+  def self.from_google_auth(claims)
+    google_uid = claims["sub"].to_s
+    email = claims["email"].to_s.downcase
+
+    user = find_by(google_uid: google_uid) || find_by(email: email)
+    user ||= new(email: email)
+
+    # New users get a random password. For an existing unconfirmed account,
+    # Google has verified the address but whoever registered it here never did:
+    # resetting the password stops a pre-registered account from hijacking the
+    # Google user's sign-in.
+    if user.new_record? || !user.confirmed?
+      user.password = Devise.friendly_token[0, 20]
+      user.skip_confirmation!
+    end
+
+    user.google_uid = google_uid
+    user.name = claims["name"].presence || email.split("@").first if user.name.blank?
+    user.avatar_url = claims["picture"] if user.avatar_url.blank? && claims["picture"].present?
+    user.save!
+    user
+  end
+
   def self.from_line_auth(auth)
     user = where(line_id: auth["userId"]).first_or_initialize do |u|
       u.password = Devise.friendly_token[0, 20]
