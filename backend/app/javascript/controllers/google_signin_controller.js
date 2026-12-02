@@ -2,12 +2,10 @@ import { Controller } from "@hotwired/stimulus"
 
 // Google Sign-In for the web, via Google Identity Services:
 // https://developers.google.com/identity/gsi/web
-// GIS only issues id_tokens through its own button (an unstylable iframe), so
-// it is rendered transparently into the overlay target and stretched over our
-// styled button: the click lands on Google's button, people see ours.
-// The returned id_token is posted to the server, which validates it (JWKS
-// signature, issuer, audience, expiry, nonce, verified email) before signing
-// the user in.
+// Renders Google's official button directly (GIS blocks clicks on opacity: 0
+// cross-origin iframes as clickjacking protection). The returned id_token is
+// posted to the server, which validates it (JWKS signature, issuer, audience,
+// expiry, nonce, verified email) before signing the user in.
 const GSI_SRC = "https://accounts.google.com/gsi/client"
 let gsiLoaded
 
@@ -28,11 +26,12 @@ function loadGsi() {
 }
 
 export default class extends Controller {
-  static targets = ["overlay"]
+  static targets = ["button", "fallback"]
   static values = {
     clientId: String,
     nonce: String,
     url: String,
+    locale: { type: String, default: "" },
     failedMessage: { type: String, default: "Google sign-in failed." },
     sessionExpiredMessage: { type: String, default: "Your session expired. Reloading…" },
     networkErrorMessage: { type: String, default: "Network error, please try again." },
@@ -46,12 +45,14 @@ export default class extends Controller {
     try {
       await loadGsi()
     } catch {
-      // Blocked or offline: Google's button never arrives, so make ours say
-      // so instead of silently doing nothing.
-      this.element.addEventListener("click", () => this.notify(this.failedMessageValue))
+      // Blocked or offline: show the fallback button so tapping it explains
+      // the failure instead of leaving an empty slot.
+      if (this.element.isConnected && this.hasButtonTarget && this.hasFallbackTarget) {
+        this.buttonTarget.replaceChildren(this.fallbackTarget.content.cloneNode(true))
+      }
       return
     }
-    if (!this.element.isConnected || !this.hasOverlayTarget) return
+    if (!this.element.isConnected || !this.hasButtonTarget) return
 
     google.accounts.id.initialize({
       client_id: this.clientIdValue,
@@ -60,57 +61,42 @@ export default class extends Controller {
       ux_mode: "popup",
     })
     this.renderButton()
-    // Keep covering our button when the layout width changes.
-    let lastWidth = this.element.clientWidth
+    // Keep the button sized to the container when the viewport width changes.
+    let lastWidth = this.targetButtonWidth()
     this.resizeObserver = new ResizeObserver(() => {
-      if (this.element.clientWidth === lastWidth) return
-      lastWidth = this.element.clientWidth
+      const nextWidth = this.targetButtonWidth()
+      if (nextWidth === lastWidth) return
+      lastWidth = nextWidth
       this.renderButton()
     })
     this.resizeObserver.observe(this.element)
   }
 
-  renderButton() {
-    const overlay = this.overlayTarget
-    overlay.replaceChildren()
-    const inner = document.createElement("div")
-    inner.style.transformOrigin = "top left"
-    // Shrink-wrap Google's button so its rendered size can be measured.
-    inner.style.display = "inline-block"
-    inner.style.verticalAlign = "top"
-    overlay.appendChild(inner)
+  notifyUnavailable() {
+    this.notify(this.failedMessageValue)
+  }
 
-    google.accounts.id.renderButton(inner, {
+  targetButtonWidth() {
+    // GIS accepts widths between 200px and 400px.
+    return Math.min(400, Math.max(200, Math.round(this.element.clientWidth)))
+  }
+
+  renderButton() {
+    const container = this.buttonTarget
+    container.replaceChildren()
+
+    const options = {
       type: "standard",
       theme: "outline",
       size: "large",
       text: "continue_with",
       shape: "rectangular",
-      // GIS caps the width at 400px; stretchOver scales the rest.
-      width: Math.min(400, Math.max(200, Math.round(overlay.clientWidth))),
-    })
-    this.stretchOver(inner)
-  }
+      logo_alignment: "center",
+      width: this.targetButtonWidth(),
+    }
+    if (this.localeValue) options.locale = this.localeValue
 
-  // Scales Google's rendered button (about 40px tall, at most 400px wide) to
-  // exactly cover the overlay, so every pixel of our button is clickable.
-  stretchOver(inner) {
-    const fit = () => {
-      const width = inner.offsetWidth
-      const height = inner.offsetHeight
-      if (!width || !height) return false
-      const scaleX = this.overlayTarget.clientWidth / width
-      const scaleY = this.overlayTarget.clientHeight / height
-      inner.style.transform = `scale(${scaleX}, ${scaleY})`
-      return true
-    }
-    // The iframe sizes itself asynchronously after renderButton.
-    let attempts = 0
-    const retry = () => {
-      if (fit() || ++attempts > 20) return
-      setTimeout(retry, 100)
-    }
-    retry()
+    google.accounts.id.renderButton(container, options)
   }
 
   async onCredential(credentialResponse) {
