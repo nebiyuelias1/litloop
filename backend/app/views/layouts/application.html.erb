@@ -1,3 +1,5 @@
+<%# First: on a reset, this page's messages wait for its reload (the toasts below read them) %>
+<% reset_native_navigation = reset_native_navigation? %>
 <!DOCTYPE html>
 <html lang="<%= I18n.locale %>" data-theme="silk" <%= "data-hotwire-native" if hotwire_native_app? %>>
   <head>
@@ -126,6 +128,10 @@
     <%# Apps: every page says whether to show the title bar; the tour hides it %>
     <% if hotwire_native_app? %>
       <div data-controller="bridge--navigation-bar" data-bridge--navigation-bar-event-value="<%= content_for?(:navigation_bar) ? yield(:navigation_bar) : "show" %>" hidden></div>
+    <% end %>
+    <%# Apps: the first page after a sign-in or sign-out clears every tab's stack %>
+    <% if reset_native_navigation %>
+      <div data-controller="bridge--session" data-turbo-temporary hidden></div>
     <% end %>
     <%# :bare_layout drops the site chrome (onboarding, account pages) %>
     <% if content_for?(:bare_layout) %>

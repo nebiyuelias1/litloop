@@ -325,6 +325,49 @@ class MainActivity : HotwireActivity() {
         routeNativeSignIn("line_login/native", "access_token", accessToken)
     }
 
+    // After a sign-in or sign-out every tab still holds pages from before it,
+    // behind Back buttons (the sign-in page, or the signed-out profile).
+    // Rebuild each tab from its start location, then show the page the change
+    // landed on in the tab that owns it.
+    fun resetNavigation(url: String?) {
+        if (isFinishing || isDestroyed) return
+        // Only pages on this site; the message comes from web content.
+        val landingUrl = url?.takeIf { isOnThisSite(it) }
+        val targetIndex = landingUrl?.let { findTargetTabIndex(it) }
+            ?: bottomNavigationController.view.selectedItemId.takeIf { it in mainTabs.indices }
+            ?: 0
+        pendingDeepLink = null
+        // First, so the tab bar follows the target tab's (non-modal) pages as
+        // the stacks rebuild, e.g. after deleting the account in a modal.
+        selectTabIfNeeded(targetIndex)
+
+        mainTabs.forEachIndexed { index, tab ->
+            val landing = landingUrl?.takeIf {
+                index == targetIndex && !isSamePage(it, tab.configuration.startLocation)
+            }
+            val navigator = delegate.findNavigatorHost(tab.configuration.navigatorHostId)?.navigator
+            when {
+                navigator != null -> navigator.reset { landing?.let { navigator.route(it) } }
+                // Never opened: it starts fresh; route once it's ready.
+                landing != null -> pendingDeepLink = DeepLink(landing, index)
+            }
+        }
+    }
+
+    private fun isOnThisSite(url: String): Boolean {
+        val uri = Uri.parse(url)
+        val base = Uri.parse(baseURL)
+        return uri.scheme == base.scheme && uri.host == base.host && uri.port == base.port
+    }
+
+    // By path alone: the server adds ?locale=xx outside English, and a tab's
+    // start page reloaded as itself beats a second copy behind a Back button.
+    // (Like every tab at launch, it then shows the default language.)
+    private fun isSamePage(a: String, b: String): Boolean {
+        fun pathOf(url: String) = (Uri.parse(url).path ?: "").trimEnd('/').lowercase()
+        return pathOf(a) == pathOf(b)
+    }
+
     private fun findTargetTabIndex(url: String): Int {
         val path = Uri.parse(url).path ?: return 0
         return when {

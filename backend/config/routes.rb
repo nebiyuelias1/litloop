@@ -120,6 +120,9 @@ Rails.application.routes.draw do
     get :android_v1, on: :collection
   end
 
+  # Apps: after a sign-in or sign-out, rebuild the tabs, then open `to`.
+  get "session_changed", to: "session_changed#show", as: :session_changed
+
   get "privacy", to: "pages#privacy", as: :privacy
   get "terms", to: "pages#terms", as: :terms
 

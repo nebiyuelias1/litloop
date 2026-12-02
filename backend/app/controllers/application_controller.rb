@@ -3,9 +3,15 @@ class ApplicationController < ActionController::Base
   allow_browser versions: :modern
 
   around_action :set_time_zone
-  helper_method :user_device_language, :telegram_oidc_nonce, :google_oidc_nonce, :google_sign_in_available?
+  helper_method :user_device_language, :telegram_oidc_nonce, :google_oidc_nonce, :google_sign_in_available?, :reset_native_navigation?
+
+  # Before anything can sign someone in (Devise's password sign-in does it in
+  # warden.authenticate!, ahead of #sign_in), so #sign_in can tell a change.
+  prepend_before_action :remember_signed_in_user_key
 
   before_action :set_locale
+  before_action :show_flash_held_for_landing_page
+  after_action :forget_flash_shown_on_landing_page
 
   protected
 
@@ -61,8 +67,127 @@ class ApplicationController < ActionController::Base
     hotwire_native_app? && !user_signed_in? && cookies[ONBOARDED_COOKIE].blank?
   end
 
+  # Every sign-in path (Devise forms, password reset, Google, Telegram, LINE)
+  # goes through here. Remember-me restores don't, so they never reset the app,
+  # and neither does signing in again as whoever is already signed in.
+  def sign_in(...)
+    result = super
+    session_changed! unless signed_in_user_key == @signed_in_user_key_at_start
+    result
+  end
+
+  # Sign out and account deletion. After super: Devise resets the session.
+  def sign_out(...)
+    signed_in_before = signed_in_user_key.present?
+    result = super
+    if signed_in_before
+      session_changed!
+      # The sign-in pages the apps now load make these; see session_changed!.
+      google_oidc_nonce
+      telegram_oidc_nonce
+    end
+    result
+  end
+
+  # The apps then reload every tab at once. With cookie sessions each of those
+  # requests writes the whole session back, and the last one wins, so a value
+  # one tab creates can be lost: e.g. the CSRF token, which Devise drops on
+  # sign-in and sign-out (another tab's Sign out would then fail the check).
+  # Make such values now, so every tab starts from, and keeps, the same ones.
+  def session_changed!
+    @session_changed = true
+    session[:reset_native_navigation] = true if hotwire_native_app?
+    form_authenticity_token
+  end
+
+  def remember_signed_in_user_key
+    @signed_in_user_key_at_start = signed_in_user_key
+  end
+
+  # Warden's session entry for the signed-in user (no database lookup).
+  def signed_in_user_key
+    session["warden.user.user.key"]
+  end
+
+  # True once, on the first page rendered after a sign-in or sign-out. The apps
+  # then drop the pages from before it (otherwise Back leads to the sign-in
+  # page, or to the signed-out profile) via the bridge--session component.
+  # The landing page has loaded by then, so the rebuild loads it again:
+  # flows that redirect via after_sign_in/out_path_for avoid that below.
+  # Its messages would be gone by the reload, so they wait for it instead.
+  def reset_native_navigation?
+    return false unless session.delete(:reset_native_navigation).present? && hotwire_native_app?
+
+    hold_flash_for_landing_page(request.fullpath)
+    true
+  end
+
   def after_sign_in_path_for(resource)
-    stored_location_for(resource) || super
+    native_session_changed_path(stored_location_for(resource) || super)
+  end
+
+  def after_sign_out_path_for(scope)
+    native_session_changed_path(super)
+  end
+
+  # Apps that know /session_changed catch it before it loads, rebuild their
+  # tabs and then load `path`, so the landing page loads once. If it loads
+  # anyway (a redirect inside a request), it sends the rebuild itself.
+  # Only when this request signed someone in or out: Devise also uses these
+  # paths to turn away a signed-in visitor from the sign-in page.
+  def native_session_changed_path(path)
+    return path unless @session_changed && native_session_reset_supported?
+
+    session.delete(:reset_native_navigation)
+    hold_flash_for_landing_page(path)
+    session_changed_path(to: path)
+  end
+
+  LANDING_FLASH_COOKIE = :landing_flash
+  LANDING_FLASH_TTL = 1.minute
+
+  # The rebuild reloads every tab at once, so the next request is often
+  # another tab's (Profile's sign-in page), not the landing page. Keep
+  # "Signed out successfully." and the like for the landing page instead.
+  # In a cookie of its own: the parallel tab requests each write the session
+  # back, so a slower one would restore a message kept there after it showed.
+  def hold_flash_for_landing_page(path)
+    messages = flash.to_hash.slice("notice", "alert").select { |_, msg| msg.is_a?(String) && msg.present? }
+    return if messages.empty?
+
+    messages.each_key { |key| flash.delete(key) }
+    cookies.signed[LANDING_FLASH_COOKIE] = {
+      value: { "path" => path_only(path), "messages" => messages },
+      expires: LANDING_FLASH_TTL.from_now,
+      httponly: true
+    }
+  end
+
+  def show_flash_held_for_landing_page
+    held = cookies.signed[LANDING_FLASH_COOKIE]
+    return unless held.is_a?(Hash) && held["messages"].is_a?(Hash)
+    return unless request.get? && !turbo_frame_request? && path_only(request.path) == held["path"]
+
+    held["messages"].each { |key, msg| flash.now[key] = msg }
+    @landing_flash_shown = true
+  end
+
+  # Not if the landing page redirected (e.g. to the tour): the next page shows it.
+  def forget_flash_shown_on_landing_page
+    cookies.delete(LANDING_FLASH_COOKIE) if @landing_flash_shown && !response.redirect?
+  end
+
+  def path_only(path)
+    path = path.to_s.split(/[?#]/, 2).first.to_s
+    path == "/" ? path : path.chomp("/")
+  end
+
+  # Builds released before this don't list the component; they keep the
+  # plain redirect (and the reset on the landing page, if they support it).
+  NATIVE_SESSION_COMPONENT = /bridge-components: \[(?:[^\]]*\s)?session(?:\s[^\]]*)?\]/
+
+  def native_session_reset_supported?
+    hotwire_native_app? && request.user_agent.to_s.match?(NATIVE_SESSION_COMPONENT)
   end
 
   def after_sign_up_path_for(resource)

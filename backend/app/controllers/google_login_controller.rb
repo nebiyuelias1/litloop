@@ -18,7 +18,8 @@ class GoogleLoginController < ApplicationController
     # plain WebView load of the same URL). The first signs in and consumes the
     # nonce; the repeat must not report a failure. Signed-in requests do nothing
     # else here, so this can't be used to switch someone's account.
-    return redirect_to(after_sign_in_path_for(current_user)) if user_signed_in? && request.get?
+    # Plain path: the first load already rebuilt the app's tabs.
+    return redirect_to(signed_in_root_path(current_user)) if user_signed_in? && request.get?
 
     claims = validated_claims
     return google_sign_in_failed(t("auth.google.failed")) unless claims

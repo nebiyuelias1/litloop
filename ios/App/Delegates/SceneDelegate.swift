@@ -28,6 +28,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         tabBarController.load(HotwireTab.all)
         // Hidden until the first page asks for it (TabBarComponent).
         TabBarComponent.hideWhileLoading(tabBarController)
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(resetNavigation(_:)),
+            name: .litLoopSessionChanged,
+            object: nil
+        )
 
         if let userActivity = connectionOptions.userActivities.first,
            userActivity.activityType == NSUserActivityTypeBrowsingWeb,
@@ -55,6 +61,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             return nil
         }
         return arguments[index + 1]
+    }
+
+    func sceneDidDisconnect(_ scene: UIScene) {
+        NotificationCenter.default.removeObserver(self, name: .litLoopSessionChanged, object: nil)
     }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
@@ -214,20 +224,67 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             return
         }
 
-        let path = webURL.path.lowercased()
-        let targetIndex: Int
+        tabBarController.selectedIndex = tabIndex(for: webURL)
+        tabBarController.activeNavigator.route(webURL)
+    }
+
+    private func tabIndex(for url: URL) -> Int {
+        let path = url.path.lowercased()
         if path.hasPrefix("/library") || path.hasPrefix("/books") {
-            targetIndex = 1
+            return 1
         } else if path.hasPrefix("/book_clubs") {
-            targetIndex = 2
+            return 2
         } else if path.hasPrefix("/profile") || path.hasPrefix("/users") {
-            targetIndex = 3
+            return 3
         } else {
-            targetIndex = 0
+            return 0
+        }
+    }
+
+    // After a sign-in or sign-out every tab still holds pages from before it,
+    // behind Back buttons (the sign-in page, or the signed-out profile).
+    // Rebuild each tab from its start location, then show the page the change
+    // landed on in the tab that owns it.
+    @objc private func resetNavigation(_ notification: Notification) {
+        // Only pages on this site; the message can come from web content.
+        let landing = (notification.object as? URL).flatMap { isOnThisSite($0) ? $0 : nil }
+        let tabs = HotwireTab.all
+        let targetIndex = landing.map(tabIndex(for:)) ?? tabBarController.selectedIndex
+
+        let rebuild = { [weak self] in
+            guard let self else { return }
+            self.tabBarController.load(tabs)
+            // As at launch: hidden until the new pages ask for it.
+            TabBarComponent.hideWhileLoading(self.tabBarController)
+            self.tabBarController.selectedIndex = targetIndex
+            if let landing, tabs.indices.contains(targetIndex),
+               !self.isSamePage(landing, tabs[targetIndex].url) {
+                self.tabBarController.activeNavigator.route(landing)
+            }
         }
 
-        tabBarController.selectedIndex = targetIndex
-        tabBarController.activeNavigator.route(webURL)
+        // A modal sits above the tabs (e.g. Edit Profile, where the account
+        // can be deleted); rebuilding them wouldn't close it.
+        if tabBarController.presentedViewController != nil {
+            tabBarController.dismiss(animated: false, completion: rebuild)
+        } else {
+            rebuild()
+        }
+    }
+
+    private func isOnThisSite(_ url: URL) -> Bool {
+        url.scheme == baseURL.scheme && url.host == baseURL.host && url.port == baseURL.port
+    }
+
+    // By path alone, matching tabIndex(for:): the server adds ?locale=xx
+    // outside English, and a tab's start page reloaded as itself beats a
+    // second copy behind a Back button. (Like every tab at launch, it then
+    // shows the default language.)
+    private func isSamePage(_ a: URL, _ b: URL) -> Bool {
+        func trimmedPath(_ url: URL) -> String {
+            url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/")).lowercased()
+        }
+        return trimmedPath(a) == trimmedPath(b)
     }
 
     private func configureTabBarAppearance() {

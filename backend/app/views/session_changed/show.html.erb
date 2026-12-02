@@ -1,0 +1,3 @@
+<% content_for :bare_layout, true %>
+<%# The app rebuilds its tabs and opens @to; nothing to show meanwhile %>
+<div data-controller="bridge--session" data-bridge--session-url-value="<%= @to %>" data-turbo-temporary hidden></div>

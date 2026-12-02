@@ -4,8 +4,14 @@ import android.app.Application
 import dev.hotwire.core.bridge.BridgeComponentFactory
 import dev.hotwire.core.config.Hotwire
 import dev.hotwire.navigation.config.registerBridgeComponents
+import dev.hotwire.navigation.config.registerRouteDecisionHandlers
+import dev.hotwire.navigation.routing.AppNavigationRouteDecisionHandler
+import dev.hotwire.navigation.routing.BrowserTabRouteDecisionHandler
+import dev.hotwire.navigation.routing.SystemNavigationRouteDecisionHandler
 import et.netale.litloop.components.NavigationBarComponent
+import et.netale.litloop.components.SessionComponent
 import et.netale.litloop.components.TabBarComponent
+import et.netale.litloop.routing.SessionChangedRouteDecisionHandler
 
 class LitLoopApplication : Application() {
     override fun onCreate() {
@@ -17,7 +23,15 @@ class LitLoopApplication : Application() {
         // Before any web view exists, so the user agent lists them.
         Hotwire.registerBridgeComponents(
             BridgeComponentFactory("tab-bar", ::TabBarComponent),
-            BridgeComponentFactory("navigation-bar", ::NavigationBarComponent)
+            BridgeComponentFactory("navigation-bar", ::NavigationBarComponent),
+            BridgeComponentFactory("session", ::SessionComponent)
+        )
+        // Hotwire's defaults, after ours.
+        Hotwire.registerRouteDecisionHandlers(
+            SessionChangedRouteDecisionHandler(),
+            AppNavigationRouteDecisionHandler(),
+            BrowserTabRouteDecisionHandler(),
+            SystemNavigationRouteDecisionHandler()
         )
     }
 }

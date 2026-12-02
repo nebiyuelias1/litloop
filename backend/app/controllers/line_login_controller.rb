@@ -75,7 +75,11 @@ class LineLoginController < ApplicationController
     user = User.from_line_auth(profile)
     user.remember_me = true
     sign_in(user)
-    redirect_to root_path, notice: "Successfully logged in with LINE."
+    # Via after_sign_in_path_for: the apps then rebuild their tabs before
+    # loading the landing page, instead of reloading it (and its notice).
+    # The notice first, so that path can keep it for the landing page.
+    flash[:notice] = "Successfully logged in with LINE."
+    redirect_to after_sign_in_path_for(user)
   end
 
   # Verifies the access token against LINE's API (token belongs to our channel
