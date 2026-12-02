@@ -205,10 +205,12 @@ zh-TW:
   vote: "投票"
   your_vote: "你的一票"
   votes_count:
+    one: "%{count} 票"
     other: "%{count} 票"
   jump_to_section: "跳至本頁區域"
   library:
     book_count:
+      one: "書目共 %{formatted} 本"
       other: "書目共 %{formatted} 本"
     tagged: "標籤：「%{tag}」"
     all_books: "全部書籍"
@@ -220,10 +222,13 @@ zh-TW:
     search_error: "搜尋暫時無法使用，請稍後再試。"
     by_author: "%{author} 著"
     clubs_reading:
+      one: "%{count} 個讀書會在讀"
       other: "%{count} 個讀書會在讀"
     clubs_read:
+      one: "%{count} 個讀書會讀過"
       other: "%{count} 個讀書會讀過"
     reviews:
+      one: "%{count} 則書評"
       other: "%{count} 則書評"
     rating_label: "平均評分 %{rating}（滿分 5）"
     empty_title: "書架還是空的"
