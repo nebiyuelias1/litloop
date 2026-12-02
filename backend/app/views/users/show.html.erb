@@ -1,11 +1,12 @@
-<% content_for :title, current_user.name.presence || t("titles.my_profile") %>
+<% content_for :title, @user.name.presence || t("titles.my_profile") %>
 <div class="max-w-4xl mx-auto py-8 sm:py-12">
   <div class="bg-surface rounded-3xl shadow-sm border border-border overflow-hidden">
 
     <%# Profile Header / Banner %>
     <div class="bg-linear-to-r from-primary to-accent h-32 sm:h-48 relative">
       <div class="absolute -bottom-12 sm:-bottom-16 left-6 sm:left-10">
-        <%= render "shared/avatar", user: current_user, classes: "w-24 h-24 sm:w-32 sm:h-32 border-4 border-surface bg-surface shadow-md text-4xl font-bold text-primary uppercase", title: "Profile", aria_label: "Profile" %>
+        <%= render "shared/avatar", user: @user, link: false,
+            classes: "w-24 h-24 sm:w-32 sm:h-32 border-4 border-surface bg-surface shadow-md text-4xl font-bold text-primary uppercase" %>
       </div>
     </div>
 
@@ -14,74 +15,145 @@
       <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-8">
         <div>
           <h1 class="title title-lg text-content font-bold">
-            <%= current_user.to_s %>
+            <%= @user.to_s %>
           </h1>
-          <p class="text-content-subtle font-medium"><%= current_user.anonymized_email %></p>
-          <div class="flex items-center gap-2 mt-2">
-            <span class="inline-flex items-center rounded-full bg-background px-2.5 py-0.5 text-xs font-medium text-primary ring-1 ring-inset ring-primary/20">
-              Member
-            </span>
-            <span class="text-xs text-content-muted">Joined <%= current_user.created_at.strftime("%B %Y") %></span>
+          <% if @own %>
+            <p class="text-content-subtle font-medium"><%= @user.anonymized_email %></p>
+          <% end %>
+          <p class="mt-2 text-xs text-content-muted"><%= t(".joined", date: l(@user.created_at.to_date, format: :long)) %></p>
+        </div>
+
+        <% if @own %>
+          <div class="flex gap-3">
+            <%= link_to edit_user_registration_path, class: "inline-flex items-center justify-center px-4 py-2 border border-border shadow-sm text-sm font-medium rounded-xl text-content bg-surface hover:bg-background transition-colors" do %>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-2 text-content-muted" aria-hidden="true">
+                <path d="M5.433 13.917l1.262-3.155A4 4 0 017.58 9.42l6.92-6.918a2.121 2.121 0 013 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 01-.65-.65z" />
+                <path d="M3.5 5.75c0-.69.56-1.25 1.25-1.25H10A.75.75 0 0010 3H4.75A2.75 2.75 0 002 5.75v9.5A2.75 2.75 0 004.75 18h9.5A2.75 2.75 0 0017 15.25V10a.75.75 0 00-1.5 0v5.25c0 .69-.56 1.25-1.25 1.25h-9.5c-.69 0-1.25-.56-1.25-1.25v-9.5z" />
+              </svg>
+              <%= t(".edit_profile") %>
+            <% end %>
+
+            <%= button_to destroy_user_session_path, method: :delete, data: { turbo: false }, class: "inline-flex items-center justify-center px-4 py-2 border border-red-200 shadow-sm text-sm font-medium rounded-xl text-red-600 bg-red-50 hover:bg-red-100 hover:border-red-300 transition-colors" do %>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-2" aria-hidden="true">
+                 <path fill-rule="evenodd" d="M3 4.25A2.25 2.25 0 015.25 2h5.5A2.25 2.25 0 0113 4.25v2a.75.75 0 01-1.5 0v-2a.75.75 0 00-.75-.75h-5.5a.75.75 0 00-.75.75v11.5c0 .414.336.75.75.75h5.5a.75.75 0 00.75-.75v-2a.75.75 0 011.5 0v2A2.25 2.25 0 0110.75 18h-5.5A2.25 2.25 0 013 15.75V4.25z" clip-rule="evenodd" />
+                 <path fill-rule="evenodd" d="M6 10a.75.75 0 01.75-.75h9.546l-1.048-.943a.75.75 0 111.004-1.114l2.5 2.25a.75.75 0 010 1.114l-2.5 2.25a.75.75 0 11-1.004-1.114l1.048-.943H6.75A.75.75 0 016 10z" clip-rule="evenodd" />
+              </svg>
+              <%= t(".sign_out") %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <%# Stats %>
+      <dl class="grid grid-cols-3 gap-3 sm:gap-6 mb-10">
+        <% [ [ @scores.size, ".books_rated" ], [ @reviews_count, ".reviews_written" ], [ @clubs.size, ".clubs" ] ].each do |value, key| %>
+          <div class="bg-background rounded-2xl p-4 sm:p-6 border border-border flex flex-col-reverse items-center justify-center text-center">
+            <dt class="text-xs sm:text-sm font-medium text-content-subtle uppercase tracking-wide"><%= t(key) %></dt>
+            <dd class="text-3xl sm:text-4xl font-bold text-primary mb-1 tabular-nums"><%= value %></dd>
+          </div>
+        <% end %>
+      </dl>
+
+      <%# Clubs %>
+      <section class="mb-10" aria-labelledby="profile-clubs">
+        <h2 id="profile-clubs" class="title title-sm text-content font-bold mb-4"><%= t(".clubs") %></h2>
+        <% if @clubs.any? %>
+          <ul class="grid gap-2 sm:grid-cols-2">
+            <% @clubs.each do |club| %>
+              <li>
+                <%= link_to book_club_path(club), class: "flex items-center gap-3 rounded-xl border border-border bg-background/50 p-3 hover:border-content-muted transition-colors" do %>
+                  <%= render "shared/club_avatar", club: club, variant: :row %>
+                  <span class="min-w-0 truncate font-medium text-content"><%= club.name %></span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="text-sm text-content-subtle"><%= t(".no_clubs") %></p>
+        <% end %>
+      </section>
+
+      <%# Bookshelf: rated books and books read with a club %>
+      <section class="mb-10" aria-labelledby="profile-shelf">
+        <h2 id="profile-shelf" class="title title-sm text-content font-bold mb-4"><%= t(".bookshelf") %></h2>
+        <% if @shelf.any? %>
+          <ul class="grid grid-cols-3 sm:grid-cols-6 gap-3 sm:gap-4">
+            <% @shelf.each do |book| %>
+              <% score = @scores[book.id].to_i %>
+              <li>
+                <%= link_to book_path(book), class: "group block", title: book.title do %>
+                  <figure class="relative aspect-[2/3] w-full overflow-hidden rounded-lg border border-border bg-background m-0 transition-[translate] group-hover:-translate-y-0.5 motion-reduce:group-hover:translate-y-0">
+                    <%= render "shared/book_cover_fallback", book: book, size_class: "text-3xl" %>
+                    <% if book.cover_image.present? %>
+                      <img src="<%= book.cover_display_url %>" alt="" loading="lazy" decoding="async"
+                           data-controller="image-fallback"
+                           data-action="error->image-fallback#fail load->image-fallback#check"
+                           class="relative h-full w-full object-cover object-center">
+                    <% end %>
+                  </figure>
+                  <p class="mt-1.5 text-xs font-medium text-content line-clamp-2 group-hover:text-primary"><%= book.title %></p>
+                  <% if score > 0 %>
+                    <%= render "users/stars", score: score %>
+                  <% end %>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="text-sm text-content-subtle"><%= t(".empty_shelf") %></p>
+        <% end %>
+      </section>
+
+      <%# Reviews %>
+      <section aria-labelledby="profile-reviews">
+        <h2 id="profile-reviews" class="title title-sm text-content font-bold mb-4"><%= t(".reviews") %></h2>
+        <% if @reviews.any? %>
+          <ol class="space-y-3">
+            <% @reviews.each do |review| %>
+              <% score = @scores[review.book_id].to_i %>
+              <li class="rounded-2xl border border-border bg-background/50 p-4 sm:p-5">
+                <div class="flex items-baseline justify-between gap-3">
+                  <%= link_to review.book.title, book_path(review.book, anchor: "reviews"), class: "title title-sm font-bold text-content hover:text-primary min-w-0 truncate" %>
+                  <time class="shrink-0 text-xs text-content-muted" datetime="<%= review.created_at.iso8601 %>"><%= l(review.created_at.to_date, format: :long) %></time>
+                </div>
+                <% if score > 0 %>
+                  <%= render "users/stars", score: score %>
+                <% end %>
+                <div class="mt-2 max-w-[65ch]">
+                  <%= render "shared/collapsible_text", text: review.body, max_lines: 4,
+                      classes: "text-sm leading-relaxed text-content break-words" %>
+                </div>
+              </li>
+            <% end %>
+          </ol>
+          <% if @reviews_count > @reviews.size %>
+            <p class="mt-3 text-xs text-content-muted"><%= t(".more_reviews", count: @reviews_count - @reviews.size) %></p>
+          <% end %>
+        <% else %>
+          <p class="text-sm text-content-subtle"><%= t(".no_reviews") %></p>
+        <% end %>
+      </section>
+
+      <% if @own %>
+        <%# Account Security Section %>
+        <div class="border-t border-border pt-8 mt-10">
+          <h3 class="title title-sm text-content font-bold mb-4"><%= t(".account_security") %></h3>
+          <div class="flex items-center justify-between p-4 rounded-xl border border-border bg-background/50">
+             <div class="flex items-center gap-4">
+                <div class="p-2 bg-surface rounded-lg border border-border shadow-sm text-content-subtle">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
+                  </svg>
+                </div>
+                <div>
+                    <p class="font-medium text-content"><%= t(".password") %></p>
+                    <p class="text-sm text-content-subtle"><%= t(".password_hint") %></p>
+                </div>
+             </div>
+             <%= link_to t(".update"), edit_user_registration_path, class: "text-sm font-semibold text-primary hover:text-accent" %>
           </div>
         </div>
-
-        <div class="flex gap-3">
-          <%= link_to edit_user_registration_path, class: "inline-flex items-center justify-center px-4 py-2 border border-border shadow-sm text-sm font-medium rounded-xl text-content bg-surface hover:bg-background transition-colors" do %>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-2 text-content-muted">
-              <path d="M5.433 13.917l1.262-3.155A4 4 0 017.58 9.42l6.92-6.918a2.121 2.121 0 013 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 01-.65-.65z" />
-              <path d="M3.5 5.75c0-.69.56-1.25 1.25-1.25H10A.75.75 0 0010 3H4.75A2.75 2.75 0 002 5.75v9.5A2.75 2.75 0 004.75 18h9.5A2.75 2.75 0 0017 15.25V10a.75.75 0 00-1.5 0v5.25c0 .69-.56 1.25-1.25 1.25h-9.5c-.69 0-1.25-.56-1.25-1.25v-9.5z" />
-            </svg>
-            Edit Profile
-          <% end %>
-
-          <%= button_to destroy_user_session_path, method: :delete, data: { turbo: false }, class: "inline-flex items-center justify-center px-4 py-2 border border-red-200 shadow-sm text-sm font-medium rounded-xl text-red-600 bg-red-50 hover:bg-red-100 hover:border-red-300 transition-colors" do %>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-2">
-               <path fill-rule="evenodd" d="M3 4.25A2.25 2.25 0 015.25 2h5.5A2.25 2.25 0 0113 4.25v2a.75.75 0 01-1.5 0v-2a.75.75 0 00-.75-.75h-5.5a.75.75 0 00-.75.75v11.5c0 .414.336.75.75.75h5.5a.75.75 0 00.75-.75v-2a.75.75 0 011.5 0v2A2.25 2.25 0 0110.75 18h-5.5A2.25 2.25 0 013 15.75V4.25z" clip-rule="evenodd" />
-               <path fill-rule="evenodd" d="M6 10a.75.75 0 01.75-.75h9.546l-1.048-.943a.75.75 0 111.004-1.114l2.5 2.25a.75.75 0 010 1.114l-2.5 2.25a.75.75 0 11-1.004-1.114l1.048-.943H6.75A.75.75 0 016 10z" clip-rule="evenodd" />
-            </svg>
-            Sign out
-          <% end %>
-        </div>
-      </div>
-
-      <%# Stats / Info Grid %>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div class="bg-background rounded-2xl p-6 border border-border flex flex-col items-center justify-center text-center">
-          <span class="text-4xl font-bold text-primary mb-1">
-             <%= current_user.try(:ratings)&.count || 0 %>
-          </span>
-          <span class="text-sm font-medium text-content-subtle uppercase tracking-wide">Books Rated</span>
-        </div>
-
-        <div class="bg-background rounded-2xl p-6 border border-border flex flex-col items-center justify-center text-center">
-          <span class="text-4xl font-bold text-primary mb-1">0</span>
-          <span class="text-sm font-medium text-content-subtle uppercase tracking-wide">Reviews Written</span>
-        </div>
-
-         <div class="bg-background rounded-2xl p-6 border border-border flex flex-col items-center justify-center text-center">
-          <span class="text-4xl font-bold text-primary mb-1">0</span>
-          <span class="text-sm font-medium text-content-subtle uppercase tracking-wide">Reading Lists</span>
-        </div>
-      </div>
-
-      <%# Account Security Section %>
-      <div class="border-t border-border pt-8">
-        <h3 class="title title-sm text-content font-bold mb-4">Account Security</h3>
-        <div class="flex items-center justify-between p-4 rounded-xl border border-border bg-background/50">
-           <div class="flex items-center gap-4">
-              <div class="p-2 bg-surface rounded-lg border border-border shadow-sm text-content-subtle">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
-                </svg>
-              </div>
-              <div>
-                  <p class="font-medium text-content">Password</p>
-                  <p class="text-sm text-content-subtle">Update your password regularly to keep your account secure.</p>
-              </div>
-           </div>
-           <%= link_to 'Update', edit_user_registration_path, class: "text-sm font-semibold text-primary hover:text-accent" %>
-        </div>
-      </div>
+      <% end %>
 
     </div>
   </div>

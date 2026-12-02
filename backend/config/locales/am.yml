@@ -1,4 +1,25 @@
 am:
+  view_profile: "የ%{name} መገለጫ ይመልከቱ"
+  users:
+    show:
+      joined: "የተቀላቀሉት %{date}"
+      edit_profile: "መገለጫ አስተካክል"
+      sign_out: "ውጣ"
+      books_rated: "የተገመገሙ መጻሕፍት"
+      reviews_written: "ግምገማዎች"
+      clubs: "ክለቦች"
+      no_clubs: "እርስዎ ሊያዩት በሚችሉት ክለብ ውስጥ ገና የሉም።"
+      bookshelf: "የመጻሕፍት መደርደሪያ"
+      empty_shelf: "ገና የተገመገመ ወይም በክለብ የተነበበ መጽሐፍ የለም።"
+      reviews: "ግምገማዎች"
+      no_reviews: "ገና ግምገማ የለም።"
+      account_security: "የመለያ ደህንነት"
+      password: "የይለፍ ቃል"
+      password_hint: "መለያዎን ደህንነቱ የተጠበቀ ለማድረግ የይለፍ ቃልዎን በየጊዜው ያዘምኑ።"
+      update: "አዘምን"
+      more_reviews:
+        one: "እና 1 ተጨማሪ ግምገማ"
+        other: "እና %{count} ተጨማሪ ግምገማዎች"
   hello: "ሰላም"
   choose_language: "ቋንቋ ይምረጡ"
   sign_in: "ግባ"

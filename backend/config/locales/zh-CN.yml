@@ -1,4 +1,25 @@
 zh-CN:
+  view_profile: "查看%{name}的个人资料"
+  users:
+    show:
+      joined: "加入于 %{date}"
+      edit_profile: "编辑资料"
+      sign_out: "退出登录"
+      books_rated: "评分书籍"
+      reviews_written: "书评"
+      clubs: "读书会"
+      no_clubs: "暂无你可见的读书会。"
+      bookshelf: "书架"
+      empty_shelf: "还没有评分或在读书会中读过的书。"
+      reviews: "书评"
+      no_reviews: "还没有书评。"
+      account_security: "账户安全"
+      password: "密码"
+      password_hint: "定期更新密码以保护账户安全。"
+      update: "更新"
+      more_reviews:
+        one: "还有 1 篇书评"
+        other: "还有 %{count} 篇书评"
   hello: "你好"
   choose_language: "选择语言"
   sign_in: "登录"

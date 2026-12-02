@@ -1,4 +1,25 @@
 zh-TW:
+  view_profile: "查看%{name}的個人資料"
+  users:
+    show:
+      joined: "加入於 %{date}"
+      edit_profile: "編輯資料"
+      sign_out: "登出"
+      books_rated: "評分書籍"
+      reviews_written: "書評"
+      clubs: "讀書會"
+      no_clubs: "暫無你可見的讀書會。"
+      bookshelf: "書架"
+      empty_shelf: "還沒有評分或在讀書會中讀過的書。"
+      reviews: "書評"
+      no_reviews: "還沒有書評。"
+      account_security: "帳戶安全"
+      password: "密碼"
+      password_hint: "定期更新密碼以保護帳戶安全。"
+      update: "更新"
+      more_reviews:
+        one: "還有 1 篇書評"
+        other: "還有 %{count} 篇書評"
   hello: "你好"
   choose_language: "選擇語言"
   sign_in: "登入"

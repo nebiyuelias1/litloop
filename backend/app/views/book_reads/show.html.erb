@@ -481,7 +481,7 @@
               focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
             ">
             <%= render "shared/avatar",
-            user: current_user,
+            user: current_user, link: false,
             classes: "w-7 h-7 ring-1 ring-border bg-primary text-primary-contrast text-[10px] font-semibold" %>
             <span class="flex-1"><%= t("ask_question") %></span>
             <svg

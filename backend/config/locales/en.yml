@@ -28,6 +28,27 @@
 #       enabled: "ON"
 
 en:
+  view_profile: "View %{name}'s profile"
+  users:
+    show:
+      joined: "Joined %{date}"
+      edit_profile: "Edit Profile"
+      sign_out: "Sign out"
+      books_rated: "Books rated"
+      reviews_written: "Reviews"
+      clubs: "Clubs"
+      no_clubs: "Not in any clubs you can see yet."
+      bookshelf: "Bookshelf"
+      empty_shelf: "No books rated or read with a club yet."
+      reviews: "Reviews"
+      no_reviews: "No reviews yet."
+      account_security: "Account Security"
+      password: "Password"
+      password_hint: "Update your password regularly to keep your account secure."
+      update: "Update"
+      more_reviews:
+        one: "and 1 more review"
+        other: "and %{count} more reviews"
   hello: "Hello"
   choose_language: "Choose language"
   sign_in: "Sign In"

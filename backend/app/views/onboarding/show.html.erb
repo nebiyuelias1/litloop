@@ -262,7 +262,7 @@
                   <% end %>
                   <blockquote class="line-clamp-4 font-serif text-lg leading-snug text-content"><%= @review.body %></blockquote>
                   <figcaption class="mt-4 flex items-center gap-3 border-t border-border pt-4">
-                    <%= render "shared/avatar", user: @review.user, classes: "w-9 h-9 bg-background text-primary text-xs font-semibold ring-1 ring-border" %>
+                    <%= render "shared/avatar", user: @review.user, link: false, classes: "w-9 h-9 bg-background text-primary text-xs font-semibold ring-1 ring-border" %>
                     <div class="min-w-0 text-sm">
                       <p class="truncate font-semibold text-content"><%= @review.user.to_s %></p>
                       <p class="truncate text-content-subtle"><%= t(".review_on", title: @review.book.title) %></p>
