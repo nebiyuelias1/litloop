@@ -28,16 +28,21 @@ class SessionChangedRouteDecisionHandler : Router.RouteDecisionHandler {
         configuration: NavigatorConfiguration,
         activity: HotwireActivity
     ): Router.Decision {
+        // Not ours to handle: let the page load and send the reset itself.
+        val mainActivity = activity as? MainActivity ?: return Router.Decision.NAVIGATE
         val landing = Uri.parse(location).getQueryParameter("to")
-            ?.takeIf { it.startsWith("/") && !it.startsWith("//") }
+            ?.takeIf { LOCAL_PATH.matches(it) }
             ?.let { baseURL.trimEnd('/') + it }
-        val mainActivity = activity as? MainActivity
         // After the navigator has finished deciding on this location.
-        mainActivity?.window?.decorView?.post { mainActivity.resetNavigation(landing) }
+        mainActivity.window.decorView.post { mainActivity.resetNavigation(landing) }
         return Router.Decision.CANCEL
     }
 
     private companion object {
         const val PATH = "/session_changed"
+
+        // As SessionChangedController#local_path: a path on this site, not
+        // "//host" or "/\host", and no whitespace or control characters.
+        val LOCAL_PATH = Regex("""^/(?![/\\])[^\s\x00-\x1f\x7f]*$""")
     }
 }

@@ -5,14 +5,18 @@
 class SessionChangedController < ApplicationController
   def show
     @to = local_path(params[:to])
-    redirect_to @to unless hotwire_native_app?
+    # Only builds that can act on the page; others would sit on a blank one.
+    redirect_to @to unless native_session_reset_supported?
   end
 
   private
 
-  # Only paths on this site, so the link can't send anyone elsewhere.
+  # Only paths on this site, so the link can't send anyone elsewhere. No
+  # whitespace or control characters either: URL parsers drop tabs and
+  # newlines, which turns "/<tab>/evil.example" into "//evil.example".
+  LOCAL_PATH = %r{\A/(?![/\\])[^\s\x00-\x1f\x7f]*\z}
+
   def local_path(path)
-    path = path.to_s
-    path.start_with?("/") && !path.start_with?("//", "/\\") ? path : root_path
+    path.to_s.match?(LOCAL_PATH) ? path.to_s : root_path
   end
 end

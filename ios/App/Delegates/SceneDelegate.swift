@@ -63,6 +63,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         return arguments[index + 1]
     }
 
+    func sceneDidDisconnect(_ scene: UIScene) {
+        NotificationCenter.default.removeObserver(self, name: .litLoopSessionChanged, object: nil)
+    }
+
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
         guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
               let url = userActivity.webpageURL else { return }
@@ -242,23 +246,45 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     // Rebuild each tab from its start location, then show the page the change
     // landed on in the tab that owns it.
     @objc private func resetNavigation(_ notification: Notification) {
-        let landing = notification.object as? URL
+        // Only pages on this site; the message can come from web content.
+        let landing = (notification.object as? URL).flatMap { isOnThisSite($0) ? $0 : nil }
         let tabs = HotwireTab.all
         let targetIndex = landing.map(tabIndex(for:)) ?? tabBarController.selectedIndex
 
-        tabBarController.load(tabs)
-        tabBarController.selectedIndex = targetIndex
-        if let landing, tabs.indices.contains(targetIndex),
-           !isSameLocation(landing, tabs[targetIndex].url) {
-            tabBarController.activeNavigator.route(landing)
+        let rebuild = { [weak self] in
+            guard let self else { return }
+            self.tabBarController.load(tabs)
+            // As at launch: hidden until the new pages ask for it.
+            TabBarComponent.hideWhileLoading(self.tabBarController)
+            self.tabBarController.selectedIndex = targetIndex
+            if let landing, tabs.indices.contains(targetIndex),
+               !self.isSamePage(landing, tabs[targetIndex].url) {
+                self.tabBarController.activeNavigator.route(landing)
+            }
+        }
+
+        // A modal sits above the tabs (e.g. Edit Profile, where the account
+        // can be deleted); rebuilding them wouldn't close it.
+        if tabBarController.presentedViewController != nil {
+            tabBarController.dismiss(animated: false, completion: rebuild)
+        } else {
+            rebuild()
         }
     }
 
-    private func isSameLocation(_ a: URL, _ b: URL) -> Bool {
+    private func isOnThisSite(_ url: URL) -> Bool {
+        url.scheme == baseURL.scheme && url.host == baseURL.host && url.port == baseURL.port
+    }
+
+    // By path alone, matching tabIndex(for:): the server adds ?locale=xx
+    // outside English, and a tab's start page reloaded as itself beats a
+    // second copy behind a Back button. (Like every tab at launch, it then
+    // shows the default language.)
+    private func isSamePage(_ a: URL, _ b: URL) -> Bool {
         func trimmedPath(_ url: URL) -> String {
-            url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/")).lowercased()
         }
-        return trimmedPath(a) == trimmedPath(b) && a.query == b.query
+        return trimmedPath(a) == trimmedPath(b)
     }
 
     private func configureTabBarAppearance() {

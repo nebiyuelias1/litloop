@@ -55,6 +55,29 @@ class LineLoginControllerTest < ActionDispatch::IntegrationTest
     assert_equal display_name, User.last.name
   end
 
+  test "app sign-in goes via /session_changed, keeping the notice for the landing page" do
+    ENV["LINE_CHANNEL_ID"], old_channel = "1234", ENV["LINE_CHANNEL_ID"]
+    verification = '{"client_id":"1234","expires_in":3600}'
+    profile = Struct.new(:body).new('{"userId":"Unative123","displayName":"Native LINE User"}')
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_req| profile }
+    app = { "User-Agent" => "Hotwire Native Android; bridge-components: [tab-bar session]" }
+
+    Net::HTTP.stub(:get, verification) do
+      Net::HTTP.stub(:start, ->(*_args, &blk) { blk.call(fake_http) }) do
+        get line_login_native_url, params: { access_token: "token" }, headers: app
+      end
+    end
+
+    assert_redirected_to session_changed_path(to: root_path)
+    assert_nil flash[:notice]
+    cookies[:onboarded] = "1" # this install has seen the tour
+    get root_path, headers: app
+    assert_match "Successfully logged in with LINE.", response.body
+  ensure
+    ENV["LINE_CHANNEL_ID"] = old_channel
+  end
+
   test "callback does not create duplicate user on second login" do
     line_user_id = "U9876543210fedcba"
     User.create!(

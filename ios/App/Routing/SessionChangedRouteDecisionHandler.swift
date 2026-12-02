@@ -13,6 +13,11 @@ import HotwireNative
 final class SessionChangedRouteDecisionHandler: RouteDecisionHandler {
     let name = "session-changed"
 
+    // As SessionChangedController#local_path: a path on this site, not
+    // "//host" or "/\host", and no whitespace or control characters.
+    // \z, not $: in ICU, $ also matches before a final newline.
+    private static let localPath = #"^/(?![/\\])[^\s\x00-\x1f\x7f]*\z"#
+
     func matches(location: URL, configuration: Navigator.Configuration) -> Bool {
         location.scheme == baseURL.scheme &&
             location.host == baseURL.host &&
@@ -24,7 +29,7 @@ final class SessionChangedRouteDecisionHandler: RouteDecisionHandler {
         let to = URLComponents(url: location, resolvingAgainstBaseURL: false)?
             .queryItems?.first(where: { $0.name == "to" })?.value
         let landing = to
-            .flatMap { $0.hasPrefix("/") && !$0.hasPrefix("//") ? $0 : nil }
+            .flatMap { $0.range(of: Self.localPath, options: .regularExpression) != nil ? $0 : nil }
             .flatMap { URL(string: $0, relativeTo: baseURL)?.absoluteURL }
         // After the navigator has finished deciding on this location.
         DispatchQueue.main.async {

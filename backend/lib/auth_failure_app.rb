@@ -10,11 +10,24 @@ class AuthFailureApp < Devise::FailureApp
 
   protected
 
+  # Only for builds that rebuild their tabs after signing in (bridge
+  # component "session"). Older ones still return to /profile, as before.
+  NATIVE_SESSION_COMPONENT = /bridge-components: \[(?:[^\]]*\s)?session(?:\s[^\]]*)?\]/
+
   def store_location!
-    # attempted_path: Warden has rewritten request.path by now.
-    return if native_app? && NATIVE_TAB_ROOTS.include?(URI(attempted_path.to_s).path)
+    return if native_session_reset_app? && NATIVE_TAB_ROOTS.include?(attempted_tab_path)
 
     super
+  end
+
+  # attempted_path: Warden has rewritten request.path by now.
+  def attempted_tab_path
+    path = attempted_path.to_s.split(/[?#]/, 2).first.to_s
+    path == "/" ? path : path.chomp("/")
+  end
+
+  def native_session_reset_app?
+    native_app? && NATIVE_SESSION_COMPONENT.match?(request.user_agent.to_s)
   end
 
   def is_flashing_format?
