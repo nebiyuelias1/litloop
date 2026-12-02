@@ -325,6 +325,38 @@ class MainActivity : HotwireActivity() {
         routeNativeSignIn("line_login/native", "access_token", accessToken)
     }
 
+    // After a sign-in or sign-out every tab still holds pages from before it,
+    // behind Back buttons (the sign-in page, or the signed-out profile).
+    // Rebuild each tab from its start location, then show the page the change
+    // landed on in the tab that owns it.
+    fun resetNavigation(url: String?) {
+        if (isFinishing || isDestroyed) return
+        val targetIndex = url?.let { findTargetTabIndex(it) }
+            ?: bottomNavigationController.view.selectedItemId.takeIf { it in mainTabs.indices }
+            ?: 0
+        pendingDeepLink = null
+
+        mainTabs.forEachIndexed { index, tab ->
+            val landing = url?.takeIf {
+                index == targetIndex && !isSameLocation(it, tab.configuration.startLocation)
+            }
+            val navigator = delegate.findNavigatorHost(tab.configuration.navigatorHostId)?.navigator
+            when {
+                navigator != null -> navigator.reset { landing?.let { navigator.route(it) } }
+                // Never opened: it starts fresh; route once it's ready.
+                landing != null -> pendingDeepLink = DeepLink(landing, index)
+            }
+        }
+        selectTabIfNeeded(targetIndex)
+    }
+
+    private fun isSameLocation(a: String, b: String): Boolean {
+        val first = Uri.parse(a)
+        val second = Uri.parse(b)
+        return (first.path ?: "").trimEnd('/') == (second.path ?: "").trimEnd('/') &&
+            first.query == second.query
+    }
+
     private fun findTargetTabIndex(url: String): Int {
         val path = Uri.parse(url).path ?: return 0
         return when {

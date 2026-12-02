@@ -28,6 +28,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         tabBarController.load(HotwireTab.all)
         // Hidden until the first page asks for it (TabBarComponent).
         TabBarComponent.hideWhileLoading(tabBarController)
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(resetNavigation(_:)),
+            name: .litLoopSessionChanged,
+            object: nil
+        )
 
         if let userActivity = connectionOptions.userActivities.first,
            userActivity.activityType == NSUserActivityTypeBrowsingWeb,
@@ -214,20 +220,45 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             return
         }
 
-        let path = webURL.path.lowercased()
-        let targetIndex: Int
-        if path.hasPrefix("/library") || path.hasPrefix("/books") {
-            targetIndex = 1
-        } else if path.hasPrefix("/book_clubs") {
-            targetIndex = 2
-        } else if path.hasPrefix("/profile") || path.hasPrefix("/users") {
-            targetIndex = 3
-        } else {
-            targetIndex = 0
-        }
-
-        tabBarController.selectedIndex = targetIndex
+        tabBarController.selectedIndex = tabIndex(for: webURL)
         tabBarController.activeNavigator.route(webURL)
+    }
+
+    private func tabIndex(for url: URL) -> Int {
+        let path = url.path.lowercased()
+        if path.hasPrefix("/library") || path.hasPrefix("/books") {
+            return 1
+        } else if path.hasPrefix("/book_clubs") {
+            return 2
+        } else if path.hasPrefix("/profile") || path.hasPrefix("/users") {
+            return 3
+        } else {
+            return 0
+        }
+    }
+
+    // After a sign-in or sign-out every tab still holds pages from before it,
+    // behind Back buttons (the sign-in page, or the signed-out profile).
+    // Rebuild each tab from its start location, then show the page the change
+    // landed on in the tab that owns it.
+    @objc private func resetNavigation(_ notification: Notification) {
+        let landing = notification.object as? URL
+        let tabs = HotwireTab.all
+        let targetIndex = landing.map(tabIndex(for:)) ?? tabBarController.selectedIndex
+
+        tabBarController.load(tabs)
+        tabBarController.selectedIndex = targetIndex
+        if let landing, tabs.indices.contains(targetIndex),
+           !isSameLocation(landing, tabs[targetIndex].url) {
+            tabBarController.activeNavigator.route(landing)
+        }
+    }
+
+    private func isSameLocation(_ a: URL, _ b: URL) -> Bool {
+        func trimmedPath(_ url: URL) -> String {
+            url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        }
+        return trimmedPath(a) == trimmedPath(b) && a.query == b.query
     }
 
     private func configureTabBarAppearance() {
