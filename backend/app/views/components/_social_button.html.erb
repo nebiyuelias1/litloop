@@ -73,13 +73,11 @@
     <% end %>
   <% end %>
 <% elsif provider.to_sym == :google %>
-  <%# Google Sign-In (OpenID Connect), sized and styled like the form's primary
-      "Sign in" button (h-12, full width, text-base) in the secondary variant.
-      Web: Google Identity Services only hands out id_tokens through its own
-      button, which is an iframe we cannot style. The google-signin controller
-      renders that button transparently over ours, stretched to cover it, so the
-      click lands on Google's button; ours supplies the look. The id_token is
-      POSTed to GoogleLoginController#oidc with the session nonce.
+  <%# Google Sign-In (OpenID Connect).
+      Web: Google Identity Services renders its own button inside an iframe and
+      blocks clicks if the iframe is hidden with opacity: 0 (anti-clickjacking),
+      so we render Google's official button directly. The id_token is POSTed to
+      GoogleLoginController#oidc with the session nonce.
       Native apps: Google blocks OAuth inside WebViews, so the button hands off
       to the platform SDK (GoogleSignIn on iOS, Credential Manager on Android)
       via litloop://google-login?nonce=…; the SDK puts the session nonce into
@@ -104,21 +102,25 @@
         <%= google_logo %>
       <% end %>
     <% else %>
-      <%= tag.div class: ["google-signin group relative w-full rounded-lg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary", classes].join(" "),
+      <%= tag.div class: ["google-signin flex min-h-[44px] w-full items-center justify-center", classes].join(" "),
                   data: {
                     controller: "google-signin",
                     google_signin_client_id_value: ENV["GOOGLE_CLIENT_ID"],
                     google_signin_nonce_value: google_oidc_nonce,
                     google_signin_url_value: google_login_oidc_path,
+                    google_signin_locale_value: I18n.locale.to_s,
                     google_signin_failed_message_value: t("auth.google.failed"),
                     google_signin_session_expired_message_value: t("auth.google.session_expired"),
                     google_signin_network_error_message_value: t("auth.google.network_error")
                   } do %>
-        <%# What people see; Google's (transparent) button sits on top. %>
-        <div class="<%= google_face_classes %> group-hover:[color:var(--color-accent)] group-hover:[border-color:color-mix(in_srgb,var(--color-accent)_40%,transparent)] group-active:scale-[0.98]" aria-hidden="true">
-          <%= google_logo %>
-        </div>
-        <div class="absolute inset-0 overflow-hidden rounded-lg opacity-0" data-google-signin-target="overlay"></div>
+        <div class="flex w-full justify-center" data-google-signin-target="button"></div>
+        <template data-google-signin-target="fallback">
+          <button type="button"
+                  class="<%= google_face_classes %> focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  data-action="click->google-signin#notifyUnavailable">
+            <%= google_logo %>
+          </button>
+        </template>
       <% end %>
     <% end %>
   <% end %>
