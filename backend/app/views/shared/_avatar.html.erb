@@ -8,13 +8,37 @@
             end
   aria_label ||= title
   classes ||= "w-9 h-9 bg-blue-600 text-white text-xs font-semibold ring-2 ring-white"
+  # Avatars link to the user's profile unless the caller opts out with link: false
+  # (e.g. when the avatar already sits inside a link or button). Profiles need
+  # sign-in, so signed-out visitors get a plain avatar rather than a detour to log in.
+  # Broadcast renders have no visitor (no Warden), so they keep the link.
+  visitor_known = request&.env&.key?("warden")
+  link = local_assigns.fetch(:link, true) && (!visitor_known || user_signed_in?) &&
+         user.respond_to?(:persisted?) && user.persisted?
 %>
-<div class="relative rounded-full flex items-center justify-center overflow-hidden <%= classes %>" title="<%= title %>" aria-label="<%= aria_label %>">
-  <%# Initials stay beneath the image; image-fallback hides a broken img on error and these show through %>
-  <%= user.name_initial %>
+<% avatar = capture do %>
+<%# Inside a profile link the link names the person, so the picture itself stays silent %>
+<%= tag.div class: "relative shrink-0 rounded-[28%] flex items-center justify-center overflow-hidden #{classes}", title: title,
+      role: (link ? nil : "img"), aria: { label: (link ? nil : aria_label) } do %>
+  <%# The drawn reader (ReaderAvatar) always sits beneath; a profile photo covers it, and
+      image-fallback hides a photo that fails to load so the reader shows through. %>
+  <% if user.respond_to?(:default_avatar_svg) %>
+    <span class="absolute inset-0 [&>svg]:h-full [&>svg]:w-full"><%= user.default_avatar_svg %></span>
+  <% else %>
+    <%= user.name_initial %>
+  <% end %>
   <% if user.respond_to?(:avatar_url) && user.avatar_url.present? %>
-    <img src="<%= user.avatar_url %>" alt="<%= aria_label %>" loading="lazy" referrerpolicy="no-referrer"
+    <img src="<%= user.avatar_url %>" alt="" loading="lazy" referrerpolicy="no-referrer"
       data-controller="image-fallback" data-action="error->image-fallback#fail"
       class="absolute inset-0 w-full h-full object-cover">
   <% end %>
-</div>
+<% end %>
+<% end %>
+<% if link %>
+  <%= link_to avatar, user_path(user),
+      class: "inline-block shrink-0 rounded-[28%] align-middle transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+      aria: { label: t("view_profile", name: title) },
+      data: { turbo_frame: "_top" } %>
+<% else %>
+  <%= avatar %>
+<% end %>

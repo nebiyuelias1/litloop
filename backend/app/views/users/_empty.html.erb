@@ -1,0 +1,7 @@
+<%# Quiet empty state with an optional next step. Locals: text, action (nil hides the link), path %>
+<div class="rounded-2xl border border-border bg-surface px-5 py-8 text-center">
+  <p class="text-sm text-content-subtle"><%= text %></p>
+  <% if action %>
+    <%= link_to action, path, class: "mt-1 inline-flex min-h-11 items-center rounded px-2 text-sm font-semibold text-primary hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" %>
+  <% end %>
+</div>

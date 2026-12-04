@@ -1,4 +1,76 @@
 am:
+  reads_view:
+    grain_label: "ካሬዎቹን አሳይ በ"
+    grains:
+      day: "ቀናት"
+      week: "ሳምንታት"
+      month: "ወራት"
+    week_of: "የ%{date} ሳምንት"
+    year_total:
+      one: "በ%{year} 1 የክለብ ንባብ"
+      other: "በ%{year} %{count} የክለብ ንባቦች"
+    less: "ያነሰ"
+    more: "የበዛ"
+    upcoming: "የሚመጡ"
+    years: "ዓመታት"
+    empty_year: "በ%{year} ምንም የክለብ ንባብ የለም።"
+    label: "ስብሰባዎችን አሳይ በ"
+    list: "ዝርዝር"
+    calendar: "ቀን መቁጠሪያ"
+    day_label:
+      one: "%{date}፣ 1 ስብሰባ"
+      other: "%{date}፣ %{count} ስብሰባዎች"
+  view_profile: "የ%{name} መገለጫ ይመልከቱ"
+  users:
+    show:
+      joined: "የተቀላቀሉት %{date}"
+      edit_profile: "መገለጫ አስተካክል"
+      sign_out: "ውጣ"
+      clubs: "ክለቦች"
+      reviews: "ግምገማዎች"
+      no_clubs: "እርስዎ ሊያዩት በሚችሉት ክለብ ውስጥ የሉም።"
+      no_clubs_own: "እስካሁን ክለብ አልተቀላቀሉም።"
+      no_reviews: "ገና ግምገማ የለም።"
+      no_reviews_own: "በመጽሐፍ ገጾች ላይ የሚጽፏቸው ግምገማዎች እዚህ ይታያሉ።"
+      sections: "የመገለጫ ክፍሎች"
+      show_more: "ተጨማሪ አሳይ"
+      find_clubs: "ክለብ ያግኙ"
+      browse_library: "ቤተ መጻሕፍቱን ይመልከቱ"
+      facts:
+        clubs_html:
+          one: "<b>1</b> ክለብ"
+          other: "<b>%{count}</b> ክለቦች"
+        reads_html:
+          one: "<b>1</b> ንባብ"
+          other: "<b>%{count}</b> ንባቦች"
+        rated_html:
+          one: "<b>1</b> ተገምግሟል"
+          other: "<b>%{count}</b> ተገምግመዋል"
+      rsvped: "ለመገኘት አረጋግጠዋል"
+      shared_club_html: "ከእርስዎ ጋር በ%{club} ውስጥ"
+      readers_going:
+        one: "1 ሰው አረጋግጧል"
+        other: "%{count} ሰዎች አረጋግጠዋል"
+      shared_clubs_html:
+        one: "ከእርስዎ ጋር በ%{club} እና በ1 ሌላ ክለብ ውስጥ"
+        other: "ከእርስዎ ጋር በ%{club} እና በ%{count} ሌሎች ክለቦች ውስጥ"
+      reads: "ንባቦች"
+      upcoming_reads: "የሚመጡ"
+      past_reads: "ያለፉ የክለብ ንባቦች"
+      no_reads: "ገና የክለብ ንባብ የለም።"
+      no_reads_own: "የሚቀላቀሏቸው ወይም የሚያስተናግዷቸው የክለብ ንባቦች እዚህ ይታያሉ።"
+      hosted: "አስተናግደዋል"
+      private_club: "የግል"
+      public_club: "ክፍት"
+      member_since: "አባል ከ %{date} ጀምሮ"
+      next_read: "ቀጣይ ንባብ፡"
+      members_count:
+        one: "1 አባል"
+        other: "%{count} አባላት"
+      roles:
+        owner: "ባለቤት"
+        admin: "አስተዳዳሪ"
+        member: "አባል"
   hello: "ሰላም"
   choose_language: "ቋንቋ ይምረጡ"
   sign_in: "ግባ"
@@ -169,7 +241,10 @@ am:
     month_names: [~, ጃንዩወሪ, ፌብሩወሪ, ማርች, ኤፕሪል, ሜይ, ጁን, ጁላይ, ኦገስት, ሴፕቴምበር, ኦክቶበር, ኖቬምበር, ዲሴምበር]
     abbr_month_names: [~, ጃን, ፌብ, ማርች, ኤፕሪ, ሜይ, ጁን, ጁላይ, ኦገስ, ሴፕቴ, ኦክቶ, ኖቬም, ዲሴም]
     formats:
+      long: "%B %-d፣ %Y"
       month_year: "%B %Y"
+      agenda_day: "%A፣ %B %-d"
+      weekday_day: "%a %-d"
     day_names: [እሑድ, ሰኞ, ማክሰኞ, ረቡዕ, ሐሙስ, ዓርብ, ቅዳሜ]
 
   time:

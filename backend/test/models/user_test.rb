@@ -104,4 +104,12 @@ class UserTest < ActiveSupport::TestCase
     assert user.confirmed?
     assert_not user.reload.valid_password?("password123"), "the pre-registered password must stop working"
   end
+
+  test "default_avatar_svg draws the user's reader" do
+    svg = users(:one).default_avatar_svg
+
+    assert svg.html_safe?
+    assert svg.start_with?("<svg")
+    assert_equal ReaderAvatar.for(users(:one)).to_svg, svg
+  end
 end

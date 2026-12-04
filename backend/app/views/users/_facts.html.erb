@@ -1,0 +1,12 @@
+<%#
+  Quiet counts under the member's name, dot-separated. Each fact keeps its own
+  dot so a wrapped line never ends on a stray separator. Locals: clubs, reads, rated
+%>
+<% facts = { clubs: clubs, reads: reads, rated: rated }.select { |_, n| n.positive? } %>
+<% if facts.any? %>
+  <p class="mt-2 flex flex-wrap gap-x-2 text-sm text-content-subtle">
+    <% facts.each_with_index do |(key, count), index| %>
+      <span class="whitespace-nowrap"><% if index.positive? %><span aria-hidden="true" class="mr-2 text-content-muted">·</span><% end %><%= t("users.show.facts.#{key}_html", count: count) %></span>
+    <% end %>
+  </p>
+<% end %>

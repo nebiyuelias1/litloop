@@ -1,4 +1,76 @@
 zh-CN:
+  reads_view:
+    grain_label: "方块显示单位"
+    grains:
+      day: "天"
+      week: "周"
+      month: "月"
+    week_of: "%{date} 这一周"
+    year_total:
+      one: "%{year} 年 1 次读书会阅读"
+      other: "%{year} 年 %{count} 次读书会阅读"
+    less: "少"
+    more: "多"
+    upcoming: "即将进行"
+    years: "年份"
+    empty_year: "%{year} 年没有读书会阅读。"
+    label: "聚会显示方式"
+    list: "列表"
+    calendar: "日历"
+    day_label:
+      one: "%{date}，1 场聚会"
+      other: "%{date}，%{count} 场聚会"
+  view_profile: "查看%{name}的个人资料"
+  users:
+    show:
+      joined: "加入于 %{date}"
+      edit_profile: "编辑资料"
+      sign_out: "退出登录"
+      clubs: "读书会"
+      reviews: "书评"
+      no_clubs: "暂无你可见的读书会。"
+      no_clubs_own: "你还没有加入读书会。"
+      no_reviews: "还没有书评。"
+      no_reviews_own: "你在书籍页面写的书评会显示在这里。"
+      sections: "个人资料分区"
+      show_more: "显示更多"
+      find_clubs: "寻找读书会"
+      browse_library: "浏览书库"
+      facts:
+        clubs_html:
+          one: "<b>1</b> 个读书会"
+          other: "<b>%{count}</b> 个读书会"
+        reads_html:
+          one: "<b>1</b> 次阅读"
+          other: "<b>%{count}</b> 次阅读"
+        rated_html:
+          one: "<b>1</b> 本评分"
+          other: "<b>%{count}</b> 本评分"
+      rsvped: "已报名"
+      shared_club_html: "和你同在 %{club}"
+      readers_going:
+        one: "1 人报名"
+        other: "%{count} 人报名"
+      shared_clubs_html:
+        one: "和你同在 %{club} 及另外 1 个读书会"
+        other: "和你同在 %{club} 及另外 %{count} 个读书会"
+      reads: "阅读"
+      upcoming_reads: "即将进行"
+      past_reads: "过往读书会阅读"
+      no_reads: "还没有读书会阅读。"
+      no_reads_own: "你参加或主持的读书会阅读会显示在这里。"
+      hosted: "主持"
+      private_club: "私密"
+      public_club: "公开"
+      member_since: "%{date} 加入"
+      next_read: "下次阅读："
+      members_count:
+        one: "1 位成员"
+        other: "%{count} 位成员"
+      roles:
+        owner: "创建者"
+        admin: "管理员"
+        member: "成员"
   hello: "你好"
   choose_language: "选择语言"
   sign_in: "登录"
@@ -160,7 +232,10 @@ zh-CN:
     month_names: [~, 一月, 二月, 三月, 四月, 五月, 六月, 七月, 八月, 九月, 十月, 十一月, 十二月]
     abbr_month_names: [~, 1月, 2月, 3月, 4月, 5月, 6月, 7月, 8月, 9月, 10月, 11月, 12月]
     formats:
+      long: "%Y年%-m月%-d日"
       month_year: "%Y年%-m月"
+      agenda_day: "%-m月%-d日 %A"
+      weekday_day: "%-d日 %a"
     day_names: [星期日, 星期一, 星期二, 星期三, 星期四, 星期五, 星期六]
 
   time:

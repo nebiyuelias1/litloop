@@ -132,6 +132,10 @@ class User < ApplicationRecord
     (name.presence || username.presence || "U").strip.first.upcase
   end
 
+  def default_avatar_svg
+    ReaderAvatar.for(self).to_svg
+  end
+
   private
 
   def normalize_name

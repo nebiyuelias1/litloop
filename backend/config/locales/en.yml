@@ -28,6 +28,78 @@
 #       enabled: "ON"
 
 en:
+  reads_view:
+    grain_label: "Show squares as"
+    grains:
+      day: "Days"
+      week: "Weeks"
+      month: "Months"
+    week_of: "Week of %{date}"
+    year_total:
+      one: "1 club read in %{year}"
+      other: "%{count} club reads in %{year}"
+    less: "Less"
+    more: "More"
+    upcoming: "Upcoming"
+    years: "Years"
+    empty_year: "No club reads in %{year}."
+    label: "Show meets as"
+    list: "List"
+    calendar: "Calendar"
+    day_label:
+      one: "%{date}, 1 meet"
+      other: "%{date}, %{count} meets"
+  view_profile: "View %{name}'s profile"
+  users:
+    show:
+      joined: "Joined %{date}"
+      edit_profile: "Edit profile"
+      sign_out: "Sign out"
+      clubs: "Clubs"
+      reviews: "Reviews"
+      no_clubs: "Not in any clubs you can see."
+      no_clubs_own: "You haven't joined a club yet."
+      no_reviews: "No reviews yet."
+      no_reviews_own: "Reviews you write on book pages will appear here."
+      sections: "Profile sections"
+      show_more: "Show more"
+      find_clubs: "Find a club"
+      browse_library: "Browse the library"
+      facts:
+        clubs_html:
+          one: "<b>1</b> club"
+          other: "<b>%{count}</b> clubs"
+        reads_html:
+          one: "<b>1</b> read"
+          other: "<b>%{count}</b> reads"
+        rated_html:
+          one: "<b>1</b> rated"
+          other: "<b>%{count}</b> rated"
+      rsvped: "RSVP'd"
+      shared_club_html: "In %{club} with you"
+      readers_going:
+        one: "1 reader signed up"
+        other: "%{count} readers signed up"
+      shared_clubs_html:
+        one: "In %{club} and 1 other club with you"
+        other: "In %{club} and %{count} other clubs with you"
+      reads: "Reads"
+      upcoming_reads: "Coming up"
+      past_reads: "Past club reads"
+      no_reads: "No club reads yet."
+      no_reads_own: "Club reads you join or host will appear here."
+      hosted: "Hosted"
+      private_club: "Private"
+      public_club: "Public"
+      member_since: "Member since %{date}"
+      next_read: "Next read:"
+      members_count:
+        one: "1 member"
+        other: "%{count} members"
+      roles:
+        owner: "Owner"
+        admin: "Admin"
+        member: "Member"
   hello: "Hello"
   choose_language: "Choose language"
   sign_in: "Sign In"
@@ -196,6 +268,8 @@ en:
   date:
     formats:
       month_year: "%B %Y"
+      agenda_day: "%A, %-d %B"
+      weekday_day: "%a %-d"
     day_names: [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday]
 
   time:

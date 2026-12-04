@@ -1,6 +1,7 @@
 <% club ||= book_read.book_club %>
 <% book ||= book_read.book %>
 <% show_club_name = local_assigns.fetch(:show_club_name, true) %>
+<% heading = local_assigns.fetch(:heading, :h2) %>
 <% can_see_details = club&.private_info_visible_to?(current_user) %>
 
 <div class="card card-side bg-surface border border-border hover:border-accent/40 transition-all group">
@@ -21,12 +22,12 @@
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 mb-1">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
         </svg>
-        <span class="text-[10px] font-bold uppercase tracking-wider"><%= t("poll", default: "Poll") %></span>
+        <span class="text-xs font-bold uppercase tracking-wider"><%= t("poll", default: "Poll") %></span>
       </div>
     <% elsif book_read.swap? %>
       <div class="absolute inset-0 flex flex-col items-center justify-center text-accent p-2 text-center">
         <%= render "shared/book_swap_icon", classes: "w-8 h-8 mb-1" %>
-        <span class="text-[10px] font-bold uppercase tracking-wider"><%= t("book_swap") %></span>
+        <span class="text-xs font-bold uppercase tracking-wider"><%= t("book_swap") %></span>
       </div>
     <% else %>
       <%= render "shared/cover_fallback", icon: "library", size_class: "text-3xl" %>
@@ -46,9 +47,9 @@
       <% end %>
 
       <%# Book Title / Session Header %>
-      <h2 class="title title-sm font-bold text-content leading-tight line-clamp-2 group-hover:text-accent transition-colors">
+      <%= content_tag heading, class: "title title-sm font-bold text-content leading-tight line-clamp-2 group-hover:text-accent transition-colors" do %>
         <%= book&.title || (can_see_details ? book_read.poll&.text : nil) || book_read.book_swap&.title || t("new_reading_session", default: "New Reading Session") %>
-      </h2>
+      <% end %>
 
       <%# Author / Subtext %>
       <p class="text-xs sm:text-sm text-content-subtle mt-0.5 truncate">
@@ -71,7 +72,7 @@
               <path d="M3 9h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
             </svg>
             <span class="truncate">
-              <%= book_read.meetup_time&.strftime("%b %d, %Y at %l:%M %p") %>
+              <%= l(book_read.meetup_time, format: :club_read) if book_read.meetup_time %>
             </span>
           </div>
 

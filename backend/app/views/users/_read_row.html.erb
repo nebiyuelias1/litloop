@@ -1,0 +1,67 @@
+<%#
+  A past club read on a member's profile: the book, the club it was read in,
+  when and where they met, and whether this member hosted or attended.
+  Locals: read (BookRead), user, score (Integer, 0 when unrated), attendees (Integer), first (Boolean)
+%>
+<% focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" %>
+<% club = read.book_club %>
+<div role="listitem" class="<%= 'border-t border-border' unless first %>">
+  <%= link_to book_club_book_read_path(club, read), data: { turbo_frame: "_top" },
+      class: "group flex gap-4 rounded-xl px-2 py-4 #{focus}" do %>
+    <span class="relative block min-h-24 w-[4.5rem] shrink-0 self-stretch overflow-hidden rounded-md border border-border bg-background">
+      <% if read.book %>
+        <%= render "shared/book_cover_fallback", book: read.book, size_class: "text-base" %>
+        <% if read.book.cover_image.present? %>
+          <img src="<%= read.book.cover_display_url %>" alt="" loading="lazy" decoding="async"
+               data-controller="image-fallback"
+               data-action="error->image-fallback#fail load->image-fallback#check"
+               class="absolute inset-0 h-full w-full object-cover object-center">
+        <% end %>
+      <% elsif read.swap? %>
+        <span class="absolute inset-0 flex items-center justify-center text-accent"><%= render "shared/book_swap_icon", classes: "h-6 w-6" %></span>
+      <% else %>
+        <%= render "shared/cover_fallback", icon: "library", size_class: "text-xl" %>
+      <% end %>
+    </span>
+    <div class="min-w-0 flex-1">
+      <div class="flex min-w-0 items-center gap-2">
+        <%= render "shared/club_avatar", club: club %>
+        <span class="truncate text-xs font-bold uppercase tracking-wider text-accent"><%= club.name %></span>
+      </div>
+      <h4 class="title title-sm mt-1.5 line-clamp-2 font-bold leading-tight text-content group-hover:text-primary"><%= read.display_title %></h4>
+      <% if read.book&.author.present? %>
+        <p class="mt-0.5 truncate text-xs text-content-subtle"><%= t("by_author", author: (read.book.author_unknown? ? t("unknown_author") : read.book.author)) %></p>
+      <% end %>
+      <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-content-subtle">
+        <span class="flex items-center gap-1.5">
+          <svg class="h-3.5 w-3.5 shrink-0 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3" stroke-width="1.7"></rect>
+            <path d="M3 9h18M8 3v4M16 3v4" stroke-width="1.7" stroke-linecap="round"></path>
+          </svg>
+          <%= l(read.meetup_time, format: :club_read) %>
+        </span>
+        <% if read.meetup_location.present? %>
+          <span class="flex min-w-0 items-center gap-1.5">
+            <svg class="h-3.5 w-3.5 shrink-0 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span class="truncate"><%= read.meetup_location %></span>
+          </span>
+        <% end %>
+      </div>
+      <p class="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+        <span class="rounded-lg bg-background px-2 py-0.5 font-medium <%= read.host_id == user.id ? 'text-primary' : 'text-content-subtle' %>">
+          <%= read.host_id == user.id ? t("users.show.hosted") : t("users.show.rsvped") %>
+        </span>
+        <% if attendees.positive? %>
+          <span class="tabular-nums text-content-muted"><%= t("users.show.readers_going", count: attendees) %></span>
+        <% end %>
+        <% if score.positive? %>
+          <span aria-hidden="true" class="text-content-muted">·</span>
+          <%= render "users/stars", score: score, classes: "" %>
+        <% end %>
+      </p>
+    </div>
+  <% end %>
+</div>
