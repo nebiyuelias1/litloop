@@ -6,7 +6,8 @@
   book_read: book_read,
   book: book_read.book,
   club: club,
-  show_club_name: show_club_name %>
+  show_club_name: show_club_name,
+  heading: local_assigns.fetch(:heading, :h2) %>
   <%= link_to book_club_book_read_path(club, book_read),
        data: { turbo_frame: "_top" },
        class: "absolute inset-0 z-10",

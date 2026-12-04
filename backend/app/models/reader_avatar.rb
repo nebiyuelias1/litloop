@@ -5,6 +5,10 @@
 # Every feature is picked from a digest of the seed, so a user always gets the
 # same reader, and nothing about them leaves the app. The book's drop cap is
 # the user's own initial, in whatever script their name is written in.
+#
+# The reader is drawn as a book illustration: ink lines on a paper-coloured
+# face and ink hair, from hairstyles that don't read as a man's or a woman's.
+# A default nobody chose shouldn't assign anyone a skin tone or a gender.
 class ReaderAvatar
   INK = "#282219".freeze
   PAPER = "#fdfbf6".freeze
@@ -14,17 +18,18 @@ class ReaderAvatar
 
   TINTS = %w[#efe0bd #d7e0d3 #ead5cf #d6dde6 #e3dbc9 #f3e6cf].freeze
   CLOTHS = %w[#134e4a #8c3130 #2c3e5c #4a5229 #5b2f4a #6b4423].freeze
-  SKINS = %w[#f1d3b3 #d9a77c #a86b45 #7a4a2c #e7bf98 #5c3a24].freeze
-  HAIR_COLORS = %w[#282219 #3b2a1d #6b4423 #1c1712 #a8743f #4a3324].freeze
+  # Faces and hands share the page colour; hair is ink.
+  SKIN = PAPER
+  HAIR = INK
   CAT_COLORS = [ INK, "#c98a4b", "#9a9187" ].freeze
 
   SCENES = %i[drop_cap_book hardback book_stack tea_break manuscript_scroll writer book_cat].freeze
   # Scenes that leave the lower face visible get a smile.
   SCENES_SHOWING_MOUTH = %i[book_stack tea_break writer].freeze
-  HAIR_STYLES = %i[short bun curly long headwrap side_part braids buzz].freeze
+  HAIR_STYLES = %i[short curly side_part buzz tousled beanie].freeze
   EXPRESSIONS = %i[neutral side_glance content wink surprised].freeze
   GLASSES = %i[none round square].freeze
-  EXTRAS = %i[none pencil earrings flower].freeze
+  EXTRAS = %i[none pencil].freeze
 
   STROKE = %(stroke="#{INK}" stroke-linejoin="round" stroke-linecap="round").freeze
 
@@ -46,11 +51,9 @@ class ReaderAvatar
       # Most readers go without glasses or accessories, so the ones that
       # have them stand out.
       glasses: @bytes[3] < 154 ? :none : GLASSES[1 + @bytes[3] % 2],
-      extra: @bytes[4] < 128 ? :none : EXTRAS[1 + @bytes[4] % 3],
+      extra: @bytes[4] < 128 ? :none : :pencil,
       tint: TINTS[@bytes[5] % TINTS.size],
       cloth_index: @bytes[6] % CLOTHS.size,
-      skin: SKINS[@bytes[7] % SKINS.size],
-      hair_color: HAIR_COLORS[@bytes[8] % HAIR_COLORS.size],
       cat: CAT_COLORS[@bytes[9] % CAT_COLORS.size]
     }
   end
@@ -70,38 +73,31 @@ class ReaderAvatar
 
   private
 
-  def skin = features[:skin]
+  def skin = SKIN
   def cloth = CLOTHS[features[:cloth_index]]
   def cloth_at(offset) = CLOTHS[(features[:cloth_index] + offset) % CLOTHS.size]
 
   # --- Hair: [drawn behind the head, drawn over it] -------------------------
 
   def hair
-    c = features[:hair_color]
+    c = HAIR
     case features[:hair]
     when :short
       [ "", %(<path d="M30 48c0-14 9-21 20-21s20 7 20 21c-4-6-10-9-20-9s-16 3-20 9z" fill="#{c}"/>) ]
-    when :bun
-      [ %(<circle cx="50" cy="24" r="8" fill="#{c}"/>),
-        %(<path d="M30 50c0-14 9-22 20-22s20 8 20 22c-5-8-12-11-20-11s-15 3-20 11z" fill="#{c}"/>) ]
     when :curly
       curls = [ [ 30, 38 ], [ 38, 29 ], [ 50, 26 ], [ 62, 29 ], [ 70, 38 ], [ 74, 50 ], [ 26, 50 ], [ 34, 32 ], [ 66, 32 ] ]
       [ %(<g fill="#{c}">#{curls.map { |x, y| %(<circle cx="#{x}" cy="#{y}" r="10"/>) }.join}</g>),
         %(<path d="M31 46c3-7 10-10 19-10s16 3 19 10c-6-2-12-3-19-3s-13 1-19 3z" fill="#{c}"/>) ]
-    when :long
-      [ %(<path d="M27 50c0-17 10-25 23-25s23 8 23 25v30H27z" fill="#{c}"/>),
-        %(<path d="M31 48c3-11 10-15 19-15 7 0 12 3 16 9-8-1-17-3-24-8-2 6-6 11-11 14z" fill="#{c}"/>) ]
-    when :headwrap
-      [ "", %(<path d="M28 50c-1-17 10-26 22-26s23 9 22 26c-3-3-6-5-9-6-3-6-8-8-13-8s-10 2-13 8c-3 1-6 3-9 6z" fill="#{RUBRIC}"/>) +
-            %(<path d="M30 44c6-5 13-7 20-7s14 2 20 7" stroke="#{GILT}" stroke-width="1.8" fill="none"/>) ]
     when :side_part
       [ "", %(<path d="M30 45c2-12 10-18 20-18 11 0 18 6 20 18-6-5-9-8-11-12-5 6-14 9-29 12z" fill="#{c}"/>) ]
-    when :braids
-      [ %(<path d="M30 50c-4 8-4 18-2 26M70 50c4 8 4 18 2 26" stroke="#{c}" stroke-width="6" stroke-linecap="round" fill="none"/>) +
-          %(<path d="M29 62l4 2M28 70l4 1M71 62l-4 2M72 70l-4 1" stroke="#{PAPER}" stroke-width="1" opacity=".6"/>),
-        %(<path d="M30 49c0-14 9-21 20-21s20 7 20 21c-3-7-10-11-20-11s-17 4-20 11z" fill="#{c}"/>) ]
     when :buzz
       [ "", %(<path d="M33 40c4-9 10-12 17-12s13 3 17 12c-5-3-11-4-17-4s-12 1-17 4z" fill="#{c}"/>) ]
+    when :tousled
+      [ "", %(<path d="M29 48c-1-13 8-21 21-21 12 0 21 7 21 19l-4-3-2 4-5-5-3 4-6-5-4 5-5-4-3 5-4-3z" fill="#{c}"/>) ]
+    when :beanie
+      [ "", %(<path d="M29 47c0-13 9-21 21-21s21 8 21 21z" fill="#{cloth_at(2)}" #{STROKE} stroke-width="2"/>) +
+            %(<rect x="27" y="43" width="46" height="7" rx="3" fill="#{cloth_at(2)}" #{STROKE} stroke-width="2"/>) +
+            %(<circle cx="50" cy="25" r="3.5" fill="#{GILT}" #{STROKE} stroke-width="1.5"/>) ]
     end
   end
 
@@ -150,13 +146,6 @@ class ReaderAvatar
     when :pencil
       %(<path d="M66 30l10 18" stroke="#e2b443" stroke-width="3.2" stroke-linecap="round"/>) +
         %(<path d="M75 46l1.6 3.2" stroke="#{INK}" stroke-width="1.6" stroke-linecap="round"/>)
-    when :earrings
-      %(<circle cx="31" cy="62" r="1.8" fill="#{GILT}"/><circle cx="69" cy="62" r="1.8" fill="#{GILT}"/>)
-    when :flower
-      petals = [ 0, 72, 144, 216, 288 ].map do |angle|
-        %(<ellipse rx="2.4" ry="4" transform="rotate(#{angle}) translate(0 -3.5)" fill="#e9a3a0" stroke="#{INK}" stroke-width="0.8"/>)
-      end
-      %(<g transform="translate(66 34)">#{petals.join}<circle r="1.8" fill="#{GILT}"/></g>)
     else ""
     end
   end

@@ -20,7 +20,8 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: @me.to_s
     assert_includes response.body, @me.anonymized_email
-    assert_select "a[href=?]", edit_user_registration_path
+    assert_select "header a[href=?][aria-label]", edit_user_registration_path
+    assert_select "header form[action=?] button[aria-label]", destroy_user_session_path
   end
 
   test "someone else's profile shows them, without their email or account controls" do
@@ -40,7 +41,6 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
 
     assert_includes response.body, reviews(:two).body
     assert_select "a[href=?]", book_club_path(book_clubs(:two))
-    assert_select "a[href=?]", book_path(books(:two))
   end
 
   test "private clubs only show to viewers who can see them" do
@@ -61,5 +61,89 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     get book_path(books(:two))
 
     assert_select "a[href=?][aria-label]", user_path(@other)
+  end
+
+  test "clubs tab is open by default and ?tab= opens another" do
+    sign_in @me
+    get user_path(@other)
+    assert_select "[role=tab][aria-selected=true]#profile-tab-clubs"
+    assert_select "#profile-panel-reads[hidden]"
+
+    get user_path(@other, tab: "reviews")
+    assert_select "[role=tab][aria-selected=true]#profile-tab-reviews"
+    assert_select "#profile-panel-clubs[hidden]"
+  end
+
+  test "review pages load in place" do
+    (UsersController::REVIEWS_PAGE_SIZE + 1).times do |i|
+      Review.create!(user: @other, book: books(:one), body: "Review number #{i}")
+    end
+
+    sign_in @me
+    get user_path(@other, tab: "reviews")
+    assert_select "turbo-frame#user-reviews-page-2"
+
+    get reviews_user_path(@other, page: 2)
+    assert_response :success
+    assert_select "turbo-frame#user-reviews-page-2 article", minimum: 1
+  end
+
+  test "your own empty profile points to a next step" do
+    sign_in users(:three)
+    get profile_path
+
+    assert_select "#profile-panel-clubs a[href=?]", book_clubs_path
+    assert_select "#profile-panel-reads a[href=?]", book_clubs_path
+    assert_select "#profile-panel-reviews a[href=?]", books_path
+  end
+
+  test "reads tab shows upcoming reads and past reads with their club and event" do
+    past = book_reads(:two)
+    past.update_column(:meetup_time, 3.days.ago)
+
+    sign_in @me
+    get user_path(@other, tab: "reads")
+
+    assert_select "#profile-panel-reads a[href=?]", book_club_book_read_path(book_clubs(:two), past) do
+      assert_select "*", text: /#{Regexp.escape(book_clubs(:two).name)}/
+      assert_select "*", text: /Dreamers cafe/
+      assert_select "*", text: I18n.t("users.show.hosted")
+    end
+  end
+
+  test "reads in a private club stay hidden from viewers outside it" do
+    secret = BookClub.create!(name: "Secret Circle", owner: @other, is_private: true,
+                              application_form_url: "https://example.com/apply")
+    read = BookRead.create!(book_club: secret, host: @other, book: books(:one),
+                            meetup_time: 2.days.from_now, meetup_location: "Hidden Room")
+    read.update_column(:meetup_time, 2.days.ago)
+
+    sign_in users(:three)
+    get user_path(@other, tab: "reads")
+    assert_not_includes response.body, "Hidden Room"
+
+    get reads_user_path(@other, page: 1)
+    assert_not_includes response.body, "Hidden Room"
+  end
+
+  test "a visitor sees the clubs they share with the member" do
+    BookClubMember.create!(user: @me, book_club: book_clubs(:two)) unless book_clubs(:two).has_member?(@me)
+
+    sign_in @me
+    get user_path(@other)
+    assert_select "header a[href=?]", book_club_path(book_clubs(:two)), text: book_clubs(:two).name
+
+    get profile_path
+    assert_select "header a[href=?]", book_club_path(book_clubs(:two)), count: 0
+  end
+
+  test "past reads show the member's own rating and RSVP-based wording" do
+    past = book_reads(:two)
+    past.update_column(:meetup_time, 3.days.ago)
+    Rating.find_or_initialize_by(user: @other, book: past.book).update!(score: 4)
+
+    sign_in @me
+    get user_path(@other, tab: "reads")
+    assert_select "#profile-panel-reads [role=img][aria-label=?]", I18n.t("books.show.rated_out_of_5", score: 4)
   end
 end

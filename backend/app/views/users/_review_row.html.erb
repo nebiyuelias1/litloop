@@ -1,0 +1,32 @@
+<%# A review on the member's profile, led by the book it is about. Locals: review, score, first %>
+<% focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" %>
+<article role="listitem" class="flex gap-4 py-5 first:pt-0 last:pb-0 <%= 'border-t border-border' unless first %>">
+  <%= link_to book_path(review.book, anchor: "reviews"), class: "shrink-0 self-start rounded-md", tabindex: -1, aria: { hidden: true } do %>
+    <span class="relative block aspect-[2/3] w-12 overflow-hidden rounded-md border border-border bg-background">
+      <%= render "shared/book_cover_fallback", book: review.book, size_class: "text-base" %>
+      <% if review.book.cover_image.present? %>
+        <img src="<%= review.book.cover_display_url %>" alt="" loading="lazy" decoding="async"
+             data-controller="image-fallback"
+             data-action="error->image-fallback#fail load->image-fallback#check"
+             class="relative h-full w-full object-cover object-center">
+      <% end %>
+    </span>
+  <% end %>
+  <div class="min-w-0 flex-1">
+    <h3>
+      <%= link_to review.book.title, book_path(review.book, anchor: "reviews"),
+          class: "title title-sm line-clamp-2 rounded font-bold text-content hover:text-primary #{focus}" %>
+    </h3>
+    <div class="mt-1 flex items-center gap-2 text-xs text-content-muted">
+      <% if score > 0 %>
+        <%= render "users/stars", score: score, classes: "" %>
+        <span aria-hidden="true">·</span>
+      <% end %>
+      <time datetime="<%= review.created_at.iso8601 %>"><%= l(review.created_at.to_date, format: :long) %></time>
+    </div>
+    <div class="mt-2 max-w-[65ch]">
+      <%= render "shared/collapsible_text", text: review.body, max_lines: 4,
+          classes: "text-sm leading-relaxed text-content break-words" %>
+    </div>
+  </div>
+</article>

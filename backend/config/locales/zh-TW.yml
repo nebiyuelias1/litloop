@@ -1,25 +1,76 @@
 zh-TW:
+  reads_view:
+    grain_label: "方塊顯示單位"
+    grains:
+      day: "天"
+      week: "週"
+      month: "月"
+    week_of: "%{date} 這一週"
+    year_total:
+      one: "%{year} 年 1 次讀書會閱讀"
+      other: "%{year} 年 %{count} 次讀書會閱讀"
+    less: "少"
+    more: "多"
+    upcoming: "即將進行"
+    years: "年份"
+    empty_year: "%{year} 年沒有讀書會閱讀。"
+    label: "聚會顯示方式"
+    list: "列表"
+    calendar: "日曆"
+    day_label:
+      one: "%{date}，1 場聚會"
+      other: "%{date}，%{count} 場聚會"
   view_profile: "查看%{name}的個人資料"
   users:
     show:
       joined: "加入於 %{date}"
       edit_profile: "編輯資料"
       sign_out: "登出"
-      books_rated: "評分書籍"
-      reviews_written: "書評"
       clubs: "讀書會"
-      no_clubs: "暫無你可見的讀書會。"
-      bookshelf: "書架"
-      empty_shelf: "還沒有評分或在讀書會中讀過的書。"
       reviews: "書評"
+      no_clubs: "暫無你可見的讀書會。"
+      no_clubs_own: "你還沒有加入讀書會。"
       no_reviews: "還沒有書評。"
-      account_security: "帳戶安全"
-      password: "密碼"
-      password_hint: "定期更新密碼以保護帳戶安全。"
-      update: "更新"
-      more_reviews:
-        one: "還有 1 篇書評"
-        other: "還有 %{count} 篇書評"
+      no_reviews_own: "你在書籍頁面寫的書評會顯示在這裡。"
+      sections: "個人資料分區"
+      show_more: "顯示更多"
+      find_clubs: "尋找讀書會"
+      browse_library: "瀏覽書庫"
+      facts:
+        clubs_html:
+          one: "<b>1</b> 個讀書會"
+          other: "<b>%{count}</b> 個讀書會"
+        reads_html:
+          one: "<b>1</b> 次閱讀"
+          other: "<b>%{count}</b> 次閱讀"
+        rated_html:
+          one: "<b>1</b> 本評分"
+          other: "<b>%{count}</b> 本評分"
+      rsvped: "已報名"
+      shared_club_html: "和你同在 %{club}"
+      readers_going:
+        one: "1 人報名"
+        other: "%{count} 人報名"
+      shared_clubs_html:
+        one: "和你同在 %{club} 及另外 1 個讀書會"
+        other: "和你同在 %{club} 及另外 %{count} 個讀書會"
+      reads: "閱讀"
+      upcoming_reads: "即將進行"
+      past_reads: "過往讀書會閱讀"
+      no_reads: "還沒有讀書會閱讀或評分的書。"
+      no_reads_own: "你參加或主持的讀書會閱讀，以及你評分的書，會顯示在這裡。"
+      hosted: "主持"
+      private_club: "私密"
+      public_club: "公開"
+      member_since: "%{date} 加入"
+      next_read: "下次閱讀："
+      members_count:
+        one: "1 位成員"
+        other: "%{count} 位成員"
+      roles:
+        owner: "創建者"
+        admin: "管理員"
+        member: "成員"
   hello: "你好"
   choose_language: "選擇語言"
   sign_in: "登入"
@@ -182,6 +233,8 @@ zh-TW:
     abbr_month_names: [~, 1月, 2月, 3月, 4月, 5月, 6月, 7月, 8月, 9月, 10月, 11月, 12月]
     formats:
       month_year: "%Y年%-m月"
+      agenda_day: "%-m月%-d日 %A"
+      weekday_day: "%-d日 %a"
     day_names: [週日, 週一, 週二, 週三, 週四, 週五, 週六]
 
   time:

@@ -157,7 +157,7 @@
                 <ul class="w-full max-w-sm space-y-3">
                   <% @clubs.each_with_index do |club, i| %>
                     <li class="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3.5 <%= %w[ml-0 ml-4 ml-8][i] %>">
-                      <%= render "shared/club_avatar", club: club, variant: :row %>
+                      <%= render "shared/club_avatar", club: club, size: :md %>
                       <div class="min-w-0 flex-1">
                         <p class="title-sm truncate font-bold text-content"><%= club.name %></p>
                         <p class="mt-0.5 text-xs text-content-subtle"><%= t("member_count", count: club.book_club_members_count) %></p>

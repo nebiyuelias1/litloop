@@ -1,0 +1,28 @@
+<%#
+  Section tabs for a member profile, styled like the club page's tabs.
+  Locals: active (String), counts ({ "clubs" => n, "reads" => n, "reviews" => n })
+%>
+<div class="border-b border-border">
+  <div role="tablist" aria-label="<%= t("users.show.sections") %>" class="-mb-px flex gap-6 overflow-x-auto">
+    <% counts.each do |name, count| %>
+      <% selected = name == active %>
+      <button
+        type="button"
+        role="tab"
+        id="profile-tab-<%= name %>"
+        aria-controls="profile-panel-<%= name %>"
+        aria-selected="<%= selected %>"
+        tabindex="<%= selected ? 0 : -1 %>"
+        data-club-tabs-target="tab"
+        data-tab="<%= name %>"
+        data-action="click->club-tabs#select keydown->club-tabs#keydown"
+        class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent pb-3.5 pt-2.5 text-sm font-medium text-content-subtle transition-colors hover:text-content focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-selected:border-content aria-selected:font-semibold aria-selected:text-content">
+        <%= t("users.show.#{name}") %>
+        <% if count.positive? %>
+          <span class="sr-only">,</span>
+          <span class="rounded-full bg-accent/15 px-2 py-0.5 text-xs font-bold tabular-nums text-accent"><%= count %></span>
+        <% end %>
+      </button>
+    <% end %>
+  </div>
+</div>

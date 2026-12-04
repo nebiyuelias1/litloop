@@ -1,0 +1,24 @@
+<%#
+  One page of a member's reviews, then a "Show more" frame that loads the next
+  page in place. Locals: page (UsersController::Page), scores, user
+%>
+<% content = capture do %>
+  <% page.items.each_with_index do |review, index| %>
+    <%= render "users/review_row", review: review, score: scores[review.book_id].to_i,
+        first: page.number == 1 && index.zero? %>
+  <% end %>
+  <% if page.next_number %>
+    <%= turbo_frame_tag "user-reviews-page-#{page.next_number}", class: "group/more contents" do %>
+      <div class="flex justify-center border-t border-border pt-5">
+        <%= link_to t("users.show.show_more"), reviews_user_path(user, page: page.next_number),
+            data: { turbo_frame: "user-reviews-page-#{page.next_number}" },
+            class: "btn-secondary group-aria-busy/more:pointer-events-none group-aria-busy/more:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>
+<% if page.number > 1 %>
+  <%= turbo_frame_tag "user-reviews-page-#{page.number}", class: "contents" do %><%= content %><% end %>
+<% else %>
+  <%= content %>
+<% end %>

@@ -1,160 +1,137 @@
 <% content_for :title, @user.name.presence || t("titles.my_profile") %>
-<div class="max-w-4xl mx-auto py-8 sm:py-12">
-  <div class="bg-surface rounded-3xl shadow-sm border border-border overflow-hidden">
+<%
+  panel = "rounded-2xl border border-border bg-surface"
+  focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  panel_focus = "rounded-2xl focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+  counts = { "clubs" => @clubs.size, "reads" => @reads_count, "reviews" => @reviews_count }
+%>
+<div class="mx-auto max-w-4xl">
 
-    <%# Profile Header / Banner %>
-    <div class="bg-linear-to-r from-primary to-accent h-32 sm:h-48 relative">
-      <div class="absolute -bottom-12 sm:-bottom-16 left-6 sm:left-10">
-        <%= render "shared/avatar", user: @user, link: false,
-            classes: "w-24 h-24 sm:w-32 sm:h-32 border-4 border-surface bg-surface shadow-md text-4xl font-bold text-primary uppercase" %>
+  <%# Bookplate: who this reader is, and for a visitor, where your paths cross %>
+  <header class="relative rounded-3xl border border-border bg-surface p-5 sm:p-7">
+    <% if @own %>
+      <%# Own-profile controls: icon buttons, top right, side by side %>
+      <div class="absolute right-3 top-3 flex items-center gap-1 sm:right-4 sm:top-4">
+        <%= link_to edit_user_registration_path,
+            class: "inline-flex h-11 w-11 items-center justify-center rounded-xl text-content-subtle transition-colors hover:bg-background #{focus} hover:text-primary",
+            aria: { label: t(".edit_profile") }, title: t(".edit_profile") do %>
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+          </svg>
+        <% end %>
+        <%= button_to destroy_user_session_path, method: :delete,
+            data: { turbo: false }, form: { class: "contents" },
+            class: "inline-flex h-11 w-11 items-center justify-center rounded-xl text-content-subtle transition-colors hover:bg-background #{focus} hover:text-error",
+            aria: { label: t(".sign_out") }, title: t(".sign_out") do %>
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
+          </svg>
+        <% end %>
       </div>
-    </div>
+    <% end %>
 
-    <%# Profile Details %>
-    <div class="pt-16 sm:pt-20 pb-8 px-6 sm:px-10">
-      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-8">
-        <div>
-          <h1 class="title title-lg text-content font-bold">
-            <%= @user.to_s %>
-          </h1>
+    <div class="flex items-center gap-4 sm:gap-7">
+      <%= render "shared/avatar", user: @user, link: false,
+          classes: "w-20 h-20 sm:w-32 sm:h-32 border border-border bg-background text-3xl font-bold text-primary" %>
+
+      <div class="min-w-0 flex-1 <%= 'pr-20' if @own %>">
+        <h1 class="title break-words text-2xl font-bold text-content sm:text-[2.5rem] sm:font-normal sm:leading-[1.1]"><%= @user.to_s %></h1>
+        <p class="mt-1.5 text-xs text-content-muted">
+          <%= t(".joined", date: l(@user.created_at.to_date, format: :long)) %>
           <% if @own %>
-            <p class="text-content-subtle font-medium"><%= @user.anonymized_email %></p>
+            <span class="hidden sm:inline" aria-hidden="true">·</span>
+            <span class="block break-words sm:inline"><%= @user.anonymized_email %></span>
           <% end %>
-          <p class="mt-2 text-xs text-content-muted"><%= t(".joined", date: l(@user.created_at.to_date, format: :long)) %></p>
-        </div>
-
-        <% if @own %>
-          <div class="flex gap-3">
-            <%= link_to edit_user_registration_path, class: "inline-flex items-center justify-center px-4 py-2 border border-border shadow-sm text-sm font-medium rounded-xl text-content bg-surface hover:bg-background transition-colors" do %>
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-2 text-content-muted" aria-hidden="true">
-                <path d="M5.433 13.917l1.262-3.155A4 4 0 017.58 9.42l6.92-6.918a2.121 2.121 0 013 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 01-.65-.65z" />
-                <path d="M3.5 5.75c0-.69.56-1.25 1.25-1.25H10A.75.75 0 0010 3H4.75A2.75 2.75 0 002 5.75v9.5A2.75 2.75 0 004.75 18h9.5A2.75 2.75 0 0017 15.25V10a.75.75 0 00-1.5 0v5.25c0 .69-.56 1.25-1.25 1.25h-9.5c-.69 0-1.25-.56-1.25-1.25v-9.5z" />
-              </svg>
-              <%= t(".edit_profile") %>
+        </p>
+        <%= render "users/facts", clubs: @clubs.size, reads: @reads_count, rated: @rated_count %>
+        <% if @shared_clubs.any? %>
+          <p class="mt-2 text-sm text-content-subtle">
+            <% first = link_to(@shared_clubs.first.name, book_club_path(@shared_clubs.first), class: "rounded font-semibold text-primary hover:text-accent #{focus}") %>
+            <% if @shared_clubs.size == 1 %>
+              <%= t(".shared_club_html", club: first) %>
+            <% else %>
+              <%= t(".shared_clubs_html", club: first, count: @shared_clubs.size - 1) %>
             <% end %>
-
-            <%= button_to destroy_user_session_path, method: :delete, data: { turbo: false }, class: "inline-flex items-center justify-center px-4 py-2 border border-red-200 shadow-sm text-sm font-medium rounded-xl text-red-600 bg-red-50 hover:bg-red-100 hover:border-red-300 transition-colors" do %>
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-2" aria-hidden="true">
-                 <path fill-rule="evenodd" d="M3 4.25A2.25 2.25 0 015.25 2h5.5A2.25 2.25 0 0113 4.25v2a.75.75 0 01-1.5 0v-2a.75.75 0 00-.75-.75h-5.5a.75.75 0 00-.75.75v11.5c0 .414.336.75.75.75h5.5a.75.75 0 00.75-.75v-2a.75.75 0 011.5 0v2A2.25 2.25 0 0110.75 18h-5.5A2.25 2.25 0 013 15.75V4.25z" clip-rule="evenodd" />
-                 <path fill-rule="evenodd" d="M6 10a.75.75 0 01.75-.75h9.546l-1.048-.943a.75.75 0 111.004-1.114l2.5 2.25a.75.75 0 010 1.114l-2.5 2.25a.75.75 0 11-1.004-1.114l1.048-.943H6.75A.75.75 0 016 10z" clip-rule="evenodd" />
-              </svg>
-              <%= t(".sign_out") %>
-            <% end %>
-          </div>
+          </p>
         <% end %>
       </div>
-
-      <%# Stats %>
-      <dl class="grid grid-cols-3 gap-3 sm:gap-6 mb-10">
-        <% [ [ @scores.size, ".books_rated" ], [ @reviews_count, ".reviews_written" ], [ @clubs.size, ".clubs" ] ].each do |value, key| %>
-          <div class="bg-background rounded-2xl p-4 sm:p-6 border border-border flex flex-col-reverse items-center justify-center text-center">
-            <dt class="text-xs sm:text-sm font-medium text-content-subtle uppercase tracking-wide"><%= t(key) %></dt>
-            <dd class="text-3xl sm:text-4xl font-bold text-primary mb-1 tabular-nums"><%= value %></dd>
-          </div>
-        <% end %>
-      </dl>
-
-      <%# Clubs %>
-      <section class="mb-10" aria-labelledby="profile-clubs">
-        <h2 id="profile-clubs" class="title title-sm text-content font-bold mb-4"><%= t(".clubs") %></h2>
-        <% if @clubs.any? %>
-          <ul class="grid gap-2 sm:grid-cols-2">
-            <% @clubs.each do |club| %>
-              <li>
-                <%= link_to book_club_path(club), class: "flex items-center gap-3 rounded-xl border border-border bg-background/50 p-3 hover:border-content-muted transition-colors" do %>
-                  <%= render "shared/club_avatar", club: club, variant: :row %>
-                  <span class="min-w-0 truncate font-medium text-content"><%= club.name %></span>
-                <% end %>
-              </li>
-            <% end %>
-          </ul>
-        <% else %>
-          <p class="text-sm text-content-subtle"><%= t(".no_clubs") %></p>
-        <% end %>
-      </section>
-
-      <%# Bookshelf: rated books and books read with a club %>
-      <section class="mb-10" aria-labelledby="profile-shelf">
-        <h2 id="profile-shelf" class="title title-sm text-content font-bold mb-4"><%= t(".bookshelf") %></h2>
-        <% if @shelf.any? %>
-          <ul class="grid grid-cols-3 sm:grid-cols-6 gap-3 sm:gap-4">
-            <% @shelf.each do |book| %>
-              <% score = @scores[book.id].to_i %>
-              <li>
-                <%= link_to book_path(book), class: "group block", title: book.title do %>
-                  <figure class="relative aspect-[2/3] w-full overflow-hidden rounded-lg border border-border bg-background m-0 transition-[translate] group-hover:-translate-y-0.5 motion-reduce:group-hover:translate-y-0">
-                    <%= render "shared/book_cover_fallback", book: book, size_class: "text-3xl" %>
-                    <% if book.cover_image.present? %>
-                      <img src="<%= book.cover_display_url %>" alt="" loading="lazy" decoding="async"
-                           data-controller="image-fallback"
-                           data-action="error->image-fallback#fail load->image-fallback#check"
-                           class="relative h-full w-full object-cover object-center">
-                    <% end %>
-                  </figure>
-                  <p class="mt-1.5 text-xs font-medium text-content line-clamp-2 group-hover:text-primary"><%= book.title %></p>
-                  <% if score > 0 %>
-                    <%= render "users/stars", score: score %>
-                  <% end %>
-                <% end %>
-              </li>
-            <% end %>
-          </ul>
-        <% else %>
-          <p class="text-sm text-content-subtle"><%= t(".empty_shelf") %></p>
-        <% end %>
-      </section>
-
-      <%# Reviews %>
-      <section aria-labelledby="profile-reviews">
-        <h2 id="profile-reviews" class="title title-sm text-content font-bold mb-4"><%= t(".reviews") %></h2>
-        <% if @reviews.any? %>
-          <ol class="space-y-3">
-            <% @reviews.each do |review| %>
-              <% score = @scores[review.book_id].to_i %>
-              <li class="rounded-2xl border border-border bg-background/50 p-4 sm:p-5">
-                <div class="flex items-baseline justify-between gap-3">
-                  <%= link_to review.book.title, book_path(review.book, anchor: "reviews"), class: "title title-sm font-bold text-content hover:text-primary min-w-0 truncate" %>
-                  <time class="shrink-0 text-xs text-content-muted" datetime="<%= review.created_at.iso8601 %>"><%= l(review.created_at.to_date, format: :long) %></time>
-                </div>
-                <% if score > 0 %>
-                  <%= render "users/stars", score: score %>
-                <% end %>
-                <div class="mt-2 max-w-[65ch]">
-                  <%= render "shared/collapsible_text", text: review.body, max_lines: 4,
-                      classes: "text-sm leading-relaxed text-content break-words" %>
-                </div>
-              </li>
-            <% end %>
-          </ol>
-          <% if @reviews_count > @reviews.size %>
-            <p class="mt-3 text-xs text-content-muted"><%= t(".more_reviews", count: @reviews_count - @reviews.size) %></p>
-          <% end %>
-        <% else %>
-          <p class="text-sm text-content-subtle"><%= t(".no_reviews") %></p>
-        <% end %>
-      </section>
-
-      <% if @own %>
-        <%# Account Security Section %>
-        <div class="border-t border-border pt-8 mt-10">
-          <h3 class="title title-sm text-content font-bold mb-4"><%= t(".account_security") %></h3>
-          <div class="flex items-center justify-between p-4 rounded-xl border border-border bg-background/50">
-             <div class="flex items-center gap-4">
-                <div class="p-2 bg-surface rounded-lg border border-border shadow-sm text-content-subtle">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
-                  </svg>
-                </div>
-                <div>
-                    <p class="font-medium text-content"><%= t(".password") %></p>
-                    <p class="text-sm text-content-subtle"><%= t(".password_hint") %></p>
-                </div>
-             </div>
-             <%= link_to t(".update"), edit_user_registration_path, class: "text-sm font-semibold text-primary hover:text-accent" %>
-          </div>
-        </div>
-      <% end %>
-
     </div>
+  </header>
+
+  <%# Clubs, reads and reviews, one at a time, as on the club page; the open tab is kept in ?tab= %>
+  <div class="mt-6" data-controller="club-tabs" data-club-tabs-url-param-value="tab">
+    <%= render "users/tabs", active: @tab, counts: counts %>
+
+    <section role="tabpanel" id="profile-panel-clubs" aria-labelledby="profile-tab-clubs" tabindex="0"
+             data-club-tabs-target="panel" data-tab="clubs" class="mt-5 <%= panel_focus %>" <%= "hidden" unless @tab == "clubs" %>>
+      <h2 class="sr-only"><%= t(".clubs") %></h2>
+      <% if @clubs.any? %>
+        <div role="list" class="<%= panel %> divide-y divide-border px-3 sm:px-4">
+          <% @clubs.each do |club| %>
+            <%= render "users/club_row", club: club, membership: @memberships.fetch(club.id),
+                next_read: @next_reads[club.id] %>
+          <% end %>
+        </div>
+      <% else %>
+        <%= render "users/empty", text: t(@own ? ".no_clubs_own" : ".no_clubs"),
+            action: (t(".find_clubs") if @own), path: book_clubs_path %>
+      <% end %>
+    </section>
+
+    <section role="tabpanel" id="profile-panel-reads" aria-labelledby="profile-tab-reads" tabindex="0"
+             data-club-tabs-target="panel" data-tab="reads" class="mt-5 space-y-8 <%= panel_focus %>" <%= "hidden" unless @tab == "reads" %>>
+      <% if @reads_count.zero? && !@reads_calendar %>
+        <h2 class="sr-only"><%= t(".reads") %></h2>
+        <%= render "users/empty", text: t(@own ? ".no_reads_own" : ".no_reads"),
+            action: (t(".find_clubs") if @own), path: book_clubs_path %>
+      <% else %>
+        <%= turbo_frame_tag "profile-reads", class: "block space-y-4", data: { turbo_action: "advance" } do %>
+          <div class="flex justify-end">
+            <%= render "shared/reads_view_toggle", view: @reads_view,
+                list_url: user_path(@user, tab: "reads"), calendar_url: user_path(@user, tab: "reads", view: "calendar") %>
+          </div>
+          <% if @reads_calendar %>
+            <h2 class="sr-only"><%= t(".reads") %></h2>
+            <%= render "shared/reads_calendar", calendar: @reads_calendar, show_club: true,
+                url: ->(year:, grain:) { user_path(@user, tab: "reads", view: "calendar", year: year, grain: grain) } %>
+          <% else %>
+          <% if @upcoming_reads.any? %>
+            <div>
+              <h2 class="title mb-3 text-xl font-bold text-content"><%= t(".upcoming_reads") %></h2>
+              <div class="grid gap-4 md:grid-cols-2">
+                <% @upcoming_reads.each do |read| %>
+                  <%= render "shared/book_read_card_link", book_read: read, heading: :h3 %>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+
+          <% if @past_reads_page.items.any? %>
+            <div>
+              <h2 class="title mb-3 text-xl font-bold text-content"><%= t(".past_reads") %></h2>
+              <div role="list" class="<%= panel %> px-2 sm:px-3">
+                <%= render "users/past_reads_page", page: @past_reads_page, scores: @scores, user: @user %>
+              </div>
+            </div>
+          <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </section>
+
+    <section role="tabpanel" id="profile-panel-reviews" aria-labelledby="profile-tab-reviews" tabindex="0"
+             data-club-tabs-target="panel" data-tab="reviews" class="mt-5 <%= panel_focus %>" <%= "hidden" unless @tab == "reviews" %>>
+      <h2 class="sr-only"><%= t(".reviews") %></h2>
+      <% if @reviews_page.items.any? %>
+        <div role="list" class="<%= panel %> p-5 sm:p-6">
+          <%= render "users/reviews_page", page: @reviews_page, scores: @scores, user: @user %>
+        </div>
+      <% else %>
+        <%= render "users/empty", text: t(@own ? ".no_reviews_own" : ".no_reviews"),
+            action: (t(".browse_library") if @own), path: books_path %>
+      <% end %>
+    </section>
   </div>
+
 </div>

@@ -111,7 +111,12 @@ Rails.application.routes.draw do
   end
 
   authenticate :user do
-    resources :users, only: [ :index, :show ]
+    resources :users, only: [ :index, :show ] do
+      member do
+        get :reads
+        get :reviews
+      end
+    end
     get "profile", to: "users#show", as: :profile
   end
 
