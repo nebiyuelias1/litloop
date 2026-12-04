@@ -83,7 +83,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     get user_path(@other, tab: "reviews")
     assert_select "turbo-frame#user-reviews-page-2"
 
-    get reviews_user_path(@other, page: 2)
+    get reviews_user_path(@other, page: 2), headers: { "Turbo-Frame" => "frame" }
     assert_response :success
     assert_select "turbo-frame#user-reviews-page-2 article", minimum: 1
   end
@@ -122,7 +122,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     get user_path(@other, tab: "reads")
     assert_not_includes response.body, "Hidden Room"
 
-    get reads_user_path(@other, page: 1)
+    get reads_user_path(@other, page: 1), headers: { "Turbo-Frame" => "frame" }
     assert_not_includes response.body, "Hidden Room"
   end
 
@@ -145,5 +145,39 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     sign_in @me
     get user_path(@other, tab: "reads")
     assert_select "#profile-panel-reads [role=img][aria-label=?]", I18n.t("books.show.rated_out_of_5", score: 4)
+  end
+
+  test "signed-out visitors see avatars without a link to the sign-in-only profile" do
+    get book_path(books(:two))
+    assert_response :success
+    assert_select "a[href=?]", user_path(@other), count: 0
+  end
+
+  test "show-more pages opened outside their frame go to the profile tab" do
+    sign_in @me
+    get reads_user_path(@other, page: 2)
+    assert_redirected_to user_path(@other, tab: "reads")
+
+    get reviews_user_path(@me, page: 2)
+    assert_redirected_to profile_path(tab: "reviews")
+  end
+
+  test "a malformed page number falls back to the first page" do
+    sign_in @me
+    get reviews_user_path(@other, "page[]": 2), headers: { "Turbo-Frame" => "frame" }
+    assert_response :success
+  end
+
+  test "the reads frame is in the response even when there are no reads" do
+    sign_in users(:three)
+    get user_path(users(:three), tab: "reads")
+    assert_select "turbo-frame#profile-reads a[href=?]", book_clubs_path
+  end
+
+  test "someone else's profile is titled with their name, never My Profile" do
+    @other.update_columns(name: nil)
+    sign_in @me
+    get user_path(@other)
+    assert_select "title", text: /#{Regexp.escape(@other.to_s)}/
   end
 end

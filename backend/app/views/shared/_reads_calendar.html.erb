@@ -62,7 +62,7 @@
       </div>
     <% when "week" %>
       <%# One bar per week, month names over the week each month starts in %>
-      <div class="overflow-x-auto pb-1" data-reads-calendar-target="scroller">
+      <div class="relative overflow-x-auto pb-1" data-reads-calendar-target="scroller">
         <div class="inline-flex flex-col gap-1">
           <div class="grid grid-flow-col auto-cols-[11px] gap-[3px] text-xs leading-none text-content-subtle" aria-hidden="true">
             <% calendar.buckets.each_index do |index| %>
@@ -78,7 +78,7 @@
       </div>
     <% else %>
       <%# Days: a column per week, a row per weekday, as on GitHub %>
-      <div class="overflow-x-auto pb-1" data-reads-calendar-target="scroller">
+      <div class="relative overflow-x-auto pb-1" data-reads-calendar-target="scroller">
         <div class="inline-grid grid-cols-[auto_auto] gap-y-1">
           <span class="sticky left-0 z-10 -ml-1 bg-surface pl-1 pr-2"></span>
           <div class="grid grid-flow-col auto-cols-[10px] gap-[3px] text-xs leading-none text-content-subtle" aria-hidden="true">
@@ -118,7 +118,7 @@
       </span>
     </div>
 
-    <div class="mt-4 border-t border-border pt-2">
+    <div class="mt-4 border-t border-border pt-2" aria-live="polite">
       <% if calendar.total.zero? %>
         <p class="px-1 py-3 text-sm text-content-subtle"><%= t("reads_view.empty_year", year: calendar.year) %></p>
       <% end %>

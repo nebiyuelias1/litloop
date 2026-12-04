@@ -28,7 +28,7 @@
         <%= render "shared/club_avatar", club: club %>
         <span class="truncate text-xs font-bold uppercase tracking-wider text-accent"><%= club.name %></span>
       </div>
-      <h3 class="title title-sm mt-1.5 line-clamp-2 font-bold leading-tight text-content group-hover:text-primary"><%= read.display_title %></h3>
+      <h4 class="title title-sm mt-1.5 line-clamp-2 font-bold leading-tight text-content group-hover:text-primary"><%= read.display_title %></h4>
       <% if read.book&.author.present? %>
         <p class="mt-0.5 truncate text-xs text-content-subtle"><%= t("by_author", author: (read.book.author_unknown? ? t("unknown_author") : read.book.author)) %></p>
       <% end %>

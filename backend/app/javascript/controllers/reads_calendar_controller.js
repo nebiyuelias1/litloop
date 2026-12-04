@@ -9,17 +9,31 @@ export default class extends Controller {
 
   connect() {
     this.show(this.selectedValue);
-    this.reveal(this.selectedValue);
+    if (!this.hasScrollerTarget) return;
+
+    // A calendar in a hidden tab has no width yet; scroll once it is shown.
+    this.observer = new ResizeObserver(() => {
+      if (this.scrollerTarget.clientWidth === 0) return;
+      this.reveal(this.selectedValue);
+      this.observer.disconnect();
+    });
+    this.observer.observe(this.scrollerTarget);
+  }
+
+  disconnect() {
+    this.observer?.disconnect();
   }
 
   reveal(date) {
-    if (!this.hasScrollerTarget) return;
-
     const scroller = this.scrollerTarget;
     const day = this.dayTargets.find((target) => target.dataset.date === date);
-    scroller.scrollLeft = day
-      ? day.offsetLeft - scroller.clientWidth / 2
-      : scroller.scrollWidth;
+    if (!day) {
+      scroller.scrollLeft = scroller.scrollWidth;
+      return;
+    }
+    // Position within the scroller, whatever it sits inside.
+    const offset = day.getBoundingClientRect().left - scroller.getBoundingClientRect().left + scroller.scrollLeft;
+    scroller.scrollLeft = offset - scroller.clientWidth / 2;
   }
 
   select(event) {

@@ -1,4 +1,4 @@
-<% content_for :title, @user.name.presence || t("titles.my_profile") %>
+<% content_for :title, (@own && @user.name.blank?) ? t("titles.my_profile") : @user.to_s %>
 <%
   panel = "rounded-2xl border border-border bg-surface"
   focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -81,27 +81,29 @@
 
     <section role="tabpanel" id="profile-panel-reads" aria-labelledby="profile-tab-reads" tabindex="0"
              data-club-tabs-target="panel" data-tab="reads" class="mt-5 space-y-8 <%= panel_focus %>" <%= "hidden" unless @tab == "reads" %>>
-      <% if @reads_count.zero? && !@reads_calendar %>
+      <%# Always render the frame, so List/Calendar links (which target it) find it in every response %>
+      <%= turbo_frame_tag "profile-reads", class: "block space-y-4", data: { turbo_action: "advance" } do %>
         <h2 class="sr-only"><%= t(".reads") %></h2>
-        <%= render "users/empty", text: t(@own ? ".no_reads_own" : ".no_reads"),
-            action: (t(".find_clubs") if @own), path: book_clubs_path %>
-      <% else %>
-        <%= turbo_frame_tag "profile-reads", class: "block space-y-4", data: { turbo_action: "advance" } do %>
+        <% if @reads_count.positive? || @reads_calendar %>
           <div class="flex justify-end">
-            <%= render "shared/reads_view_toggle", view: @reads_view,
-                list_url: user_path(@user, tab: "reads"), calendar_url: user_path(@user, tab: "reads", view: "calendar") %>
+            <%= render "shared/reads_view_toggle", view: (@reads_calendar ? "calendar" : "list"),
+                list_url: profile_url_for(tab: "reads"), calendar_url: profile_url_for(tab: "reads", view: "calendar") %>
           </div>
-          <% if @reads_calendar %>
-            <h2 class="sr-only"><%= t(".reads") %></h2>
-            <%= render "shared/reads_calendar", calendar: @reads_calendar, show_club: true,
-                url: ->(year:, grain:) { user_path(@user, tab: "reads", view: "calendar", year: year, grain: grain) } %>
-          <% else %>
+        <% end %>
+
+        <% if @reads_calendar %>
+          <%= render "shared/reads_calendar", calendar: @reads_calendar, show_club: true,
+              url: ->(year:, grain:) { profile_url_for(tab: "reads", view: "calendar", year: year, grain: grain) } %>
+        <% elsif @reads_count.zero? %>
+          <%= render "users/empty", text: t(@own ? ".no_reads_own" : ".no_reads"),
+              action: (t(".find_clubs") if @own), path: book_clubs_path %>
+        <% else %>
           <% if @upcoming_reads.any? %>
             <div>
-              <h2 class="title mb-3 text-xl font-bold text-content"><%= t(".upcoming_reads") %></h2>
+              <h3 class="title mb-3 text-xl font-bold text-content"><%= t(".upcoming_reads") %></h3>
               <div class="grid gap-4 md:grid-cols-2">
                 <% @upcoming_reads.each do |read| %>
-                  <%= render "shared/book_read_card_link", book_read: read, heading: :h3 %>
+                  <%= render "shared/book_read_card_link", book_read: read, heading: :h4 %>
                 <% end %>
               </div>
             </div>
@@ -109,12 +111,11 @@
 
           <% if @past_reads_page.items.any? %>
             <div>
-              <h2 class="title mb-3 text-xl font-bold text-content"><%= t(".past_reads") %></h2>
+              <h3 class="title mb-3 text-xl font-bold text-content"><%= t(".past_reads") %></h3>
               <div role="list" class="<%= panel %> px-2 sm:px-3">
                 <%= render "users/past_reads_page", page: @past_reads_page, scores: @scores, user: @user %>
               </div>
             </div>
-          <% end %>
           <% end %>
         <% end %>
       <% end %>

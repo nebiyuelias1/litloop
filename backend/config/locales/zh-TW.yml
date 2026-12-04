@@ -57,8 +57,8 @@ zh-TW:
       reads: "閱讀"
       upcoming_reads: "即將進行"
       past_reads: "過往讀書會閱讀"
-      no_reads: "還沒有讀書會閱讀或評分的書。"
-      no_reads_own: "你參加或主持的讀書會閱讀，以及你評分的書，會顯示在這裡。"
+      no_reads: "還沒有讀書會閱讀。"
+      no_reads_own: "你參加或主持的讀書會閱讀會顯示在這裡。"
       hosted: "主持"
       private_club: "私密"
       public_club: "公開"
@@ -232,6 +232,7 @@ zh-TW:
     month_names: [~, 一月, 二月, 三月, 四月, 五月, 六月, 七月, 八月, 九月, 十月, 十一月, 十二月]
     abbr_month_names: [~, 1月, 2月, 3月, 4月, 5月, 6月, 7月, 8月, 9月, 10月, 11月, 12月]
     formats:
+      long: "%Y年%-m月%-d日"
       month_year: "%Y年%-m月"
       agenda_day: "%-m月%-d日 %A"
       weekday_day: "%-d日 %a"

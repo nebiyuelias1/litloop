@@ -123,7 +123,7 @@ class ReadsCalendar
   def reads_by_date
     @reads_by_date ||= @scope
       .where(meetup_time: first_day.in_time_zone.beginning_of_day..last_day.in_time_zone.end_of_day)
-      .includes(:book, :poll, :book_swap, book_club: { photo_attachment: :blob })
+      .includes(:book, :poll, :book_swap, :book_club)
       .order(:meetup_time)
       .group_by { |read| read.meetup_time.in_time_zone.to_date }
   end

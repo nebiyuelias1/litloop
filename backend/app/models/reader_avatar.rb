@@ -29,7 +29,6 @@ class ReaderAvatar
   HAIR_STYLES = %i[short curly side_part buzz tousled beanie].freeze
   EXPRESSIONS = %i[neutral side_glance content wink surprised].freeze
   GLASSES = %i[none round square].freeze
-  EXTRAS = %i[none pencil].freeze
 
   STROKE = %(stroke="#{INK}" stroke-linejoin="round" stroke-linecap="round").freeze
 
@@ -51,7 +50,7 @@ class ReaderAvatar
       # Most readers go without glasses or accessories, so the ones that
       # have them stand out.
       glasses: @bytes[3] < 154 ? :none : GLASSES[1 + @bytes[3] % 2],
-      extra: @bytes[4] < 128 ? :none : :pencil,
+      extra: @bytes[4] < 205 ? :none : :pencil, # about 1 reader in 5
       tint: TINTS[@bytes[5] % TINTS.size],
       cloth_index: @bytes[6] % CLOTHS.size,
       cat: CAT_COLORS[@bytes[9] % CAT_COLORS.size]
