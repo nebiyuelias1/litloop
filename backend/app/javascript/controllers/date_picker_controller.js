@@ -21,8 +21,11 @@ export default class extends Controller {
     this.renderCalendar()
     this.updateDisplay()
 
+    // composedPath, not contains: picking a day redraws the grid, so the
+    // clicked button is no longer in the page by the time this runs, and
+    // contains() would read it as a click outside (closing the time selects).
     this.clickOutsideHandler = (event) => {
-      if (!this.element.contains(event.target)) {
+      if (!event.composedPath().includes(this.element)) {
         this.closePopover()
       }
     }

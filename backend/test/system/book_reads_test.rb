@@ -206,10 +206,14 @@ class BookReadsTest < ApplicationSystemTestCase
 
     fieldset.find("[data-date-picker-target='daysGrid'] button[data-day='#{target.day}']").click
 
-    if fieldset.has_selector?("[data-date-picker-target='hourSelect']", visible: true)
+    # Date-only pickers close on the day; date-and-time ones stay open for
+    # the time. wait: 0, as the time selects are there at once or not at all.
+    if fieldset.has_selector?("[data-date-picker-target='hourSelect']", visible: true, wait: 0)
       fieldset.find("[data-date-picker-target='hourSelect']").select(hour.to_s.rjust(2, "0"))
       fieldset.find("[data-date-picker-target='minuteSelect']").select(minute.to_s.rjust(2, "0"))
-      fieldset.find("div[data-action='click->date-picker#togglePopover']").click
+      # Close it by clicking outside; the open popover covers its own field.
+      page.document.find("h1").click
+      fieldset.assert_no_selector("[data-date-picker-target='popover']", visible: true)
     end
   end
 
