@@ -99,6 +99,14 @@
   opacity: 1;
 }
 
+/* Button focus per DESIGN.md: 2px Deep Spruce outline, 2px offset, not
+   DaisyUI's default navy. Applies to every primary and secondary button. */
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 /* Title utilities */
 .title {
   font-family: var(--font-serif);
