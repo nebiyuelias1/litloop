@@ -1,8 +1,32 @@
 class BookClubMembersController < ApplicationController
-  before_action :store_return_location!, unless: :user_signed_in?
-  before_action :authenticate_user!
+  before_action :store_return_location!, unless: :user_signed_in?, except: [ :index ]
+  before_action :authenticate_user!, except: [ :index ]
   before_action :set_book_club
   before_action :require_admin, only: [ :update, :destroy ]
+
+  def index
+    unless @book_club.private_info_visible_to?(current_user)
+      respond_to do |format|
+        format.turbo_stream { head :forbidden }
+        format.html { redirect_to @book_club, alert: t("book_clubs.members_dialog.not_authorized") }
+      end
+      return
+    end
+
+    page_number = params[:page].to_s.to_i.clamp(1, 10_000)
+    page_size = BookClubMember::DIALOG_PAGE_SIZE
+    offset = (page_number - 1) * page_size
+    rows = @book_club.book_club_members.includes(:user).ordered_for(@book_club).offset(offset).limit(page_size + 1).to_a
+
+    @members = rows.first(page_size)
+    @next_page = rows.size > page_size ? page_number + 1 : nil
+    @current_user_is_admin = user_signed_in? && @book_club.book_club_members.exists?(user: current_user, role: :admin)
+
+    respond_to do |format|
+      format.turbo_stream
+      format.html { redirect_to @book_club }
+    end
+  end
 
   def create
     @membership = @book_club.book_club_members.find_or_initialize_by(user: current_user)

@@ -61,79 +61,12 @@
 <% end %>
 
 <% if can_see_private %>
-  <% current_user_is_admin =
-    @club.book_club_members.find_by(user: current_user)&.admin? %>
-  <% current_user_is_owner = @club.owner == current_user %>
-
-  <%= render layout: "shared/dialog",
-    locals: {
-      id: "members_dialog",
-      title: "Club Members (<span data-members-count>#{@club.members.size}</span>)".html_safe,
-      box_class: "bg-surface border border-border shadow-xl rounded-2xl max-w-2xl p-6 relative"
-    } do %>
-    <div id="pending_requests_section">
-      <% if current_user_is_owner && @club.pending_membership_requests.any? %>
-        <div class="mb-6 border-b border-border pb-6">
-          <h4 class="text-sm font-semibold text-content mb-4">Pending Join Requests (<span data-pending-requests-count><%= @club.pending_membership_requests.count %></span>)</h4>
-          <div id="pending_requests_list" class="space-y-3">
-            <% @club.pending_membership_requests.each do |request| %>
-              <div id="<%= dom_id(request) %>" class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                  <%= render "shared/avatar",
-                  user: request.user,
-                  classes:
-                    "w-8 h-8 bg-blue-600 text-white text-xs font-semibold ring-2 ring-white" %>
-                  <span class="text-sm text-content"><%= request.user %></span>
-                </div>
-                <div class="flex gap-2">
-                  <%= button_to "Approve",
-                  approve_book_club_membership_request_path(@club, request),
-                  method: :patch,
-                  form: {
-                    data: {
-                      turbo_frame: "_top",
-                    },
-                  },
-                  class: "btn btn-primary btn-sm" %>
-                  <%= render "components/button",
-                  label: "Reject",
-                  type: "link",
-                  url: reject_book_club_membership_request_path(@club, request),
-                  variant: "negative",
-                  size: "sm",
-                  full_width: false,
-                  data: {
-                    turbo_submits_with: "Rejecting...",
-                    turbo_method: :patch,
-                  } %>
-                </div>
-              </div>
-            <% end %>
-          </div>
-        </div>
-      <% end %>
-    </div>
-
-    <% body_content = capture do %>
-      <% @club.book_club_members.includes(:user).order(role: :desc, created_at: :asc).each_with_index do |membership, row_idx| %>
-        <%= render "book_club_members/member_row",
-        membership: membership,
-        club: @club,
-        is_last: row_idx == @club.book_club_members.size - 1,
-        current_user_is_admin: current_user_is_admin %>
-      <% end %>
-    <% end %>
-
-    <% columns = %w[Member Role Joined] %>
-    <% columns << "Actions" if current_user_is_admin %>
-
-    <%= render "shared/table/table",
-    columns: columns,
-    body_content: body_content,
-    hoverable: true,
-    sticky_header: false,
-    bordered: false,
-    container: false,
-    tbody_id: "members_tbody" %>
-  <% end %>
+  <%= render "book_clubs/members_dialog",
+      club: @club,
+      members: @members,
+      members_count: @members_count,
+      next_page: @members_next_page,
+      current_user_is_admin: @current_user_is_admin,
+      current_user_is_owner: @current_user_is_owner,
+      pending_requests: @pending_membership_requests %>
 <% end %>

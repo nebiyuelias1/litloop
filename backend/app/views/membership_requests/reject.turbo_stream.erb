@@ -1,9 +1,7 @@
 <%= turbo_stream.remove dom_id(@membership_request) %>
 
 <% if @book_club.pending_membership_requests.none? %>
-  <%= turbo_stream.update "pending_requests_section" do %>
-    <div id="pending_requests_section"></div>
-  <% end %>
+  <%= turbo_stream.update "pending_requests_section", "" %>
 <% end %>
 
 <%# Keep the owner's pending indicator badge and the dialog header count in sync %>

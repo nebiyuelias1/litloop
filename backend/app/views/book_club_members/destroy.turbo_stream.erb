@@ -1,7 +1,13 @@
-<%= turbo_stream.remove dom_id(@membership) %>
+<% if @membership.destroyed? %>
+  <%= turbo_stream.remove dom_id(@membership) %>
 
-<%# Keep the show-page avatar stack, member count and role badge in sync %>
-<%= render "book_clubs/membership_summary_streams", club: @book_club %>
+  <%= turbo_stream.update_all "[data-members-count]" do %>
+    <%= @book_club.book_club_members.count %>
+  <% end %>
+
+  <%# Keep the show-page avatar stack, member count and role badge in sync %>
+  <%= render "book_clubs/membership_summary_streams", club: @book_club %>
+<% end %>
 
 <%= turbo_stream.append "toast_triggers" do %>
   <div data-controller="flash-toast" data-flash-toast-message-value="<%= flash.now[:notice] || flash.now[:alert] %>" data-flash-toast-type-value="<%= flash.now[:alert] ? 'error' : 'success' %>"></div>

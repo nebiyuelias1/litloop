@@ -270,6 +270,7 @@ en:
       month_year: "%B %Y"
       agenda_day: "%A, %-d %B"
       weekday_day: "%a %-d"
+      member_joined: "%b %-d, %Y"
     day_names: [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday]
 
   time:
@@ -510,3 +511,23 @@ en:
       required: "*Required"
       show_password: "Show password"
       hide_password: "Hide password"
+  book_clubs:
+    members_dialog:
+      title: "Club Members"
+      pending_requests: "Pending Join Requests"
+      member_column: "Member"
+      role_column: "Role"
+      joined_column: "Joined"
+      joined_on: "Joined %{date}"
+      no_name: "No Name Provided"
+      reject: "Reject"
+      rejecting: "Rejecting…"
+      member_actions: "Actions for %{name}"
+      make_admin: "Make Admin"
+      demote_to_member: "Demote to Member"
+      remove_member: "Remove Member"
+      remove_member_confirm: "Are you sure you want to remove this member?"
+      show_more: "Show more"
+      loading: "Loading…"
+      empty: "No members yet."
+      not_authorized: "You do not have permission to view this club's members."

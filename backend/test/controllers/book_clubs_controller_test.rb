@@ -452,4 +452,34 @@ class BookClubsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "a#schedule_another_session", count: 0
   end
+
+  test "show paginates members inside members dialog when club exceeds page size" do
+    club = book_clubs(:one)
+    (BookClubMember::DIALOG_PAGE_SIZE + 2).times do |i|
+      member = User.create!(
+        email: "club_member_#{i}@example.com",
+        password: "password",
+        name: "Club Member #{format('%02d', i)}",
+        confirmed_at: Time.current
+      )
+      club.book_club_members.create!(user: member, role: :member, created_at: Time.current + i.seconds)
+    end
+
+    get book_club_url(club)
+    assert_response :success
+
+    assert_select "#members_dialog ul#members_list > li", count: BookClubMember::DIALOG_PAGE_SIZE
+    assert_select "#members_pagination form[action='#{book_club_members_path(club)}']"
+    assert_select "#members_pagination input[name='page'][value='2']"
+  end
+
+  test "show omits show more button when all members fit on page one" do
+    club = book_clubs(:one)
+
+    get book_club_url(club)
+    assert_response :success
+
+    assert_select "#members_dialog ul#members_list > li", count: club.book_club_members.count
+    assert_select "#members_pagination form", count: 0
+  end
 end

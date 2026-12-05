@@ -1,5 +1,5 @@
 <%= turbo_stream.replace dom_id(@membership) do %>
-  <%= render "book_club_members/member_row", membership: @membership, club: @book_club, is_last: false, current_user_is_admin: true %>
+  <%= render "book_club_members/member_row", membership: @membership, club: @book_club, current_user_is_admin: true %>
 <% end %>
 
 <%= turbo_stream.append "toast_triggers" do %>

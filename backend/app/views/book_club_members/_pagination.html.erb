@@ -1,0 +1,19 @@
+<%#
+  Pagination control for the club members dialog.
+  Locals:
+    - club: BookClub
+    - next_page: Integer | nil
+%>
+<div id="members_pagination">
+  <% if next_page %>
+    <div class="mt-2 flex justify-center border-t border-border pt-4">
+      <%= button_to t("book_clubs.members_dialog.show_more"),
+          book_club_members_path(club),
+          method: :get,
+          params: { page: next_page },
+          form: { data: { turbo_stream: true } },
+          data: { turbo_submits_with: t("book_clubs.members_dialog.loading") },
+          class: "btn-secondary cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" %>
+    </div>
+  <% end %>
+</div>

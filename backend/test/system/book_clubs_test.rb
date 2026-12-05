@@ -177,4 +177,44 @@ class BookClubsTest < ApplicationSystemTestCase
     assert_selector "#book_club_show_join_button.btn"
     assert_selector "button[onclick*='members_dialog'] .-space-x-2 .w-6.h-6", visible: :all
   end
+
+  test "club members dialog paginates cleanly without horizontal overflow on mobile" do
+    total_extra = BookClubMember::DIALOG_PAGE_SIZE + 3
+    total_extra.times do |i|
+      member = User.create!(
+        email: "mobile_member_#{i}@example.com",
+        password: "password",
+        name: "Reader Number #{format('%02d', i)}",
+        confirmed_at: Time.current
+      )
+      @club.book_club_members.create!(user: member, role: :member, created_at: Time.current + i.seconds)
+    end
+
+    page.current_window.resize_to(375, 812)
+    visit book_club_path(@club)
+
+    find("button[onclick*='members_dialog']").click
+    assert_selector "#members_dialog[open]"
+
+    within "#members_dialog" do
+      assert_selector "ul#members_list > li", count: BookClubMember::DIALOG_PAGE_SIZE
+      assert_button "Show more"
+
+      # Verify zero horizontal overflow inside the dialog on a 375px mobile screen
+      overflow = page.evaluate_script(<<~JS)
+        (() => {
+          const dialog = document.getElementById("members_dialog");
+          const scrollArea = dialog.querySelector(".overflow-y-auto");
+          return scrollArea.scrollWidth - scrollArea.clientWidth;
+        })()
+      JS
+      assert_operator overflow, :<=, 0, "Expected no horizontal overflow inside members dialog on mobile, got #{overflow}px"
+
+      click_button "Show more"
+
+      assert_selector "ul#members_list > li", count: total_extra + 1
+      assert_no_button "Show more"
+      assert_text "Reader Number #{format('%02d', total_extra - 1)}"
+    end
+  end
 end

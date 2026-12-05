@@ -265,4 +265,119 @@ class BookClubMembersControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to @book_club
   end
+
+  test "turbo stream destroy removes member row and updates members count" do
+    sign_in @owner
+    member = @book_club.book_club_members.create!(user: @user, role: :member)
+
+    assert_difference("BookClubMember.count", -1) do
+      delete book_club_member_url(@book_club, member), as: :turbo_stream
+    end
+
+    assert_response :success
+    assert_match(/turbo-stream action="remove" target="book_club_member_#{member.id}"/, @response.body)
+    assert_match(/turbo-stream action="update" targets="\[data-members-count\]"/, @response.body)
+  end
+
+  test "turbo stream destroy on owner does not remove owner row" do
+    sign_in @owner
+    owner_membership = @book_club.book_club_members.find_by(user: @owner)
+
+    assert_no_difference("BookClubMember.count") do
+      delete book_club_member_url(@book_club, owner_membership), as: :turbo_stream
+    end
+
+    assert_response :success
+    assert_no_match(/turbo-stream action="remove" target="book_club_member_#{owner_membership.id}"/, @response.body)
+    assert_match(/Cannot remove the club owner/, @response.body)
+  end
+
+  test "turbo stream leave private club removes members dialog" do
+    @book_club.update!(is_private: true, application_form_url: "https://example.com/form")
+    sign_in @user
+    @book_club.book_club_members.create!(user: @user)
+
+    post book_club_membership_url(@book_club), as: :turbo_stream
+
+    assert_response :success
+    assert_match(/turbo-stream action="remove" target="members_dialog"/, @response.body)
+  end
+
+  test "index paginates club members via turbo stream in owner, admin, member order" do
+    sign_in @owner
+    total_extra = BookClubMember::DIALOG_PAGE_SIZE + 2
+    created_memberships = total_extra.times.map do |i|
+      u = User.create!(
+        email: "paged_member_#{i}@example.com",
+        password: "password",
+        name: "Paged Member #{format('%02d', i)}",
+        confirmed_at: Time.current
+      )
+      @book_club.book_club_members.create!(user: u, role: :member, created_at: Time.current + i.seconds)
+    end
+    # Promote the last created member to admin; they should sort ahead of regular members
+    promoted_membership = created_memberships.last
+    promoted_membership.update!(role: :admin)
+
+    get book_club_members_url(@book_club, page: 1), as: :turbo_stream
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", @response.media_type
+    assert_match(/turbo-stream action="append" target="members_list"/, @response.body)
+    assert_includes @response.body, @owner.name
+    assert_includes @response.body, promoted_membership.user.name
+    # Show more button points to page 2
+    assert_match(/name="page" value="2"/, @response.body)
+
+    # Page 2 returns the remaining 3 members (1 owner + 22 extra = 23 total -> 20 on page 1, 3 on page 2)
+    get book_club_members_url(@book_club, page: 2), as: :turbo_stream
+    assert_response :success
+    assert_includes @response.body, created_memberships[-2].user.name
+    assert_includes @response.body, created_memberships[-3].user.name
+    assert_includes @response.body, created_memberships[-4].user.name
+    # Last page has no Show more button
+    assert_no_match(/name="page" value="3"/, @response.body)
+  end
+
+  test "index allows signed-out visitor for public club" do
+    get book_club_members_url(@book_club, page: 1), as: :turbo_stream
+    assert_response :success
+    assert_includes @response.body, @owner.name
+  end
+
+  test "index blocks non-member and signed-out visitor for private club" do
+    @book_club.update!(is_private: true, application_form_url: "https://example.com/form")
+
+    get book_club_members_url(@book_club, page: 1), as: :turbo_stream
+    assert_response :forbidden
+
+    sign_in @user
+    get book_club_members_url(@book_club, page: 1), as: :turbo_stream
+    assert_response :forbidden
+
+    get book_club_members_url(@book_club, page: 1)
+    assert_redirected_to @book_club
+  end
+
+  test "index allows member of private club" do
+    @book_club.update!(is_private: true, application_form_url: "https://example.com/form")
+    @book_club.book_club_members.create!(user: @user)
+    sign_in @user
+
+    get book_club_members_url(@book_club, page: 1), as: :turbo_stream
+    assert_response :success
+    assert_includes @response.body, @user.name
+  end
+
+  test "index handles invalid page params gracefully" do
+    get book_club_members_url(@book_club, page: "invalid"), as: :turbo_stream
+    assert_response :success
+
+    get book_club_members_url(@book_club, page: [ "2" ]), as: :turbo_stream
+    assert_response :success
+  end
+
+  test "index redirects html requests back to the club" do
+    get book_club_members_url(@book_club, page: 2)
+    assert_redirected_to @book_club
+  end
 end

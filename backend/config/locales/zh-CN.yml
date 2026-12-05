@@ -236,6 +236,7 @@ zh-CN:
       month_year: "%Y年%-m月"
       agenda_day: "%-m月%-d日 %A"
       weekday_day: "%-d日 %a"
+      member_joined: "%Y年%-m月%-d日"
     day_names: [星期日, 星期一, 星期二, 星期三, 星期四, 星期五, 星期六]
 
   time:
@@ -515,3 +516,23 @@ zh-CN:
       required: "*必填"
       show_password: "显示密码"
       hide_password: "隐藏密码"
+  book_clubs:
+    members_dialog:
+      title: "读书会成员"
+      pending_requests: "待处理的加入申请"
+      member_column: "成员"
+      role_column: "身份"
+      joined_column: "加入时间"
+      joined_on: "加入于 %{date}"
+      no_name: "未填写姓名"
+      reject: "拒绝"
+      rejecting: "正在拒绝…"
+      member_actions: "%{name} 的操作"
+      make_admin: "设为管理员"
+      demote_to_member: "降为普通成员"
+      remove_member: "移除成员"
+      remove_member_confirm: "确定要移除这位成员吗？"
+      show_more: "显示更多"
+      loading: "正在加载…"
+      empty: "暂无成员。"
+      not_authorized: "你没有权限查看该读书会的成员。"
