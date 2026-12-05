@@ -19,7 +19,29 @@ module ChromeResetWithoutWildcardOrigin
 end
 Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetWithoutWildcardOrigin)
 
+# Book search falls back to Google Books when the local catalogue has few
+# matches. In the browser tests that meant real API calls: slow, rate limited
+# (429s on CI) and a tripped circuit breaker. Search only the local books here;
+# the provider has its own tests with stubbed HTTP.
+module NoGoogleBooksInSystemTests
+  def search = []
+end
+BookLookup::Providers::GoogleBooks.prepend(NoGoogleBooksInSystemTests)
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
+  include Warden::Test::Helpers
+
+  # Rails only runs tests in parallel from 50 tests up, and there are fewer
+  # system tests, so they ran one after another. Run them in parallel, each
+  # worker with its own database, app server and Chrome. Capped, as each
+  # Chrome is heavy; SYSTEM_TEST_WORKERS (or PARALLEL_WORKERS) overrides it.
+  # The remote Selenium setup serves the app on one fixed port, so it stays serial.
+  unless ENV["CAPYBARA_SERVER_PORT"]
+    parallelize workers: Integer(ENV.fetch("SYSTEM_TEST_WORKERS", [ Concurrent.processor_count, 4 ].min)), threshold: 0
+  end
+
+  teardown { Warden.test_reset! }
+
   # Slower CI machines (e.g. the self-hosted Mac mini) can take longer than
   # Capybara's 2s default to finish a Turbo navigation. CI raises it via
   # CAPYBARA_MAX_WAIT; local runs keep the default.
@@ -56,21 +78,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
   private
 
-  # Signs in through the real UI. Turbo drives the form submissions with
-  # async fetches, so we wait for each navigation to settle before
-  # returning - otherwise a pending redirect can race and override the
-  # test's next visit (landing on the wrong page).
+  # Signs the user in directly (Warden's test mode), taking effect on the next
+  # page visit, without going through the sign-in form. "signing in through
+  # the form" in auth_test.rb covers the form itself.
   def login_as(user)
-    # Sign out lives in Settings (signed-out visitors are sent to sign in).
-    visit edit_user_registration_path
-    if page.has_button?("Sign out")
-      click_on "Sign out"
-      assert_no_button "Sign out"
-    end
-    visit new_user_session_path
-    fill_in "Email", with: user.email
-    fill_in "Password", with: "password123"
-    click_on "Sign in"
-    assert_no_button "Sign in"
+    Warden.test_mode!
+    super(user, scope: :user)
   end
 end
