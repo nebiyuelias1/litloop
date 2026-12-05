@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+import { sendNativeShare, supportsNativeShare } from "controllers/bridge/share_controller";
 
 // Same 24x24 line paths as app/views/shared/_book_swap_icon.html.erb (two books trading places).
 const BOOK_SWAP_ICON_PATHS = [
@@ -67,6 +68,20 @@ export default class extends Controller {
     this.setLoading(true);
     try {
       const canvas = await this.drawFlyerCanvas();
+      const filename = `meetup-story-flyer-${this.bookReadIdValue}.png`;
+      const title = this.shareTitleValue || "Book Club Meetup Flyer";
+      const text =
+        this.shareTextValue ||
+        `Join us at ${this.clubNameValue} for a discussion on "${this.titleValue}"!`;
+
+      if (supportsNativeShare()) {
+        const dataUrl = canvas.toDataURL("image/png");
+        const image = dataUrl.split(",")[1];
+        if (image && sendNativeShare("image", { image, filename, title, text })) {
+          return;
+        }
+      }
+
       const blob = await new Promise((resolve) =>
         canvas.toBlob(resolve, "image/png"),
       );
@@ -76,14 +91,13 @@ export default class extends Controller {
         return;
       }
 
-      const filename = `meetup-story-flyer-${this.bookReadIdValue}.png`;
       const file = new File([blob], filename, { type: "image/png" });
 
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           files: [file],
-          title: this.shareTitleValue || "Book Club Meetup Flyer",
-          text: this.shareTextValue || `Join us at ${this.clubNameValue} for a discussion on "${this.titleValue}"!`,
+          title,
+          text,
         });
       } else {
         await this.download();
@@ -106,22 +120,30 @@ export default class extends Controller {
   }
 
   async shareUrl(url) {
+    const resolvedUrl = new URL(url, window.location.origin).href;
     const shareData = {
       title: this.titleValue,
-      url: url,
+      url: resolvedUrl,
     };
 
-    try {
-      if (navigator.share) {
+    if (sendNativeShare("link", shareData)) {
+      return;
+    }
+
+    if (navigator.share) {
+      try {
         await navigator.share(shareData);
         this.notify(this.linkSharedMsgValue || "Link shared successfully!");
         return;
+      } catch (error) {
+        if (error?.name === "AbortError") return;
       }
+    }
 
-      await navigator.clipboard.writeText(url);
+    try {
+      await navigator.clipboard.writeText(resolvedUrl);
       this.notify(this.linkCopiedMsgValue || "Link copied to clipboard!");
     } catch (error) {
-      if (error?.name === "AbortError") return;
       console.error("Failed to share link:", error);
       this.notify(this.linkErrorMsgValue || "Failed to share link.", "error");
     }

@@ -20,7 +20,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         Hotwire.config.applicationUserAgentPrefix = "LitLoop google-sign-in;"
 
         // Before any web view loads, so the user agent lists them.
-        Hotwire.registerBridgeComponents([TabBarComponent.self, NavigationBarComponent.self, SessionComponent.self])
+        Hotwire.registerBridgeComponents([
+            TabBarComponent.self,
+            NavigationBarComponent.self,
+            SessionComponent.self,
+            ShareComponent.self
+        ])
         // Hotwire's defaults, after ours.
         Hotwire.registerRouteDecisionHandlers([
             SessionChangedRouteDecisionHandler(),
