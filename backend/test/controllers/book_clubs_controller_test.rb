@@ -475,7 +475,7 @@ class BookClubsControllerTest < ActionDispatch::IntegrationTest
     get_clubs_page(filter: "all", q: "%")
 
     assert_select "#book_club_#{book_clubs(:one).id}", 0
-    assert_match "No clubs match", response.body
+    assert_match %r{target="book_clubs_status"><template>No clubs match “%”.</template>}, response.body
   end
 
   test "clubs page open filter hides private clubs" do
