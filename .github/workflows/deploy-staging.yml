@@ -30,13 +30,13 @@ jobs:
       - name: Run tests
         run: bin/rails test
 
-      # TODO: Figure out why system tests are not working on mac mini runner
-      # while working fine locally
-      # - name: Run system tests
-      #   run: bin/rails test:system
+  # Browser tests on the Mac mini (system-tests.yml); a failure stops the deploy.
+  system-tests:
+    uses: ./.github/workflows/system-tests.yml
+    secrets: inherit
 
   deploy:
-    needs: test
+    needs: [test, system-tests]
     runs-on: self-hosted
     environment: staging
     env:

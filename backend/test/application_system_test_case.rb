@@ -61,7 +61,8 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # returning - otherwise a pending redirect can race and override the
   # test's next visit (landing on the wrong page).
   def login_as(user)
-    visit profile_path
+    # Sign out lives in Settings (signed-out visitors are sent to sign in).
+    visit edit_user_registration_path
     if page.has_button?("Sign out")
       click_on "Sign out"
       assert_no_button "Sign out"

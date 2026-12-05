@@ -2,12 +2,14 @@ name: System Tests
 
 # Browser (Capybara + headless Chrome) tests on the self-hosted Mac mini.
 
+# Runs on pull requests, and from Deploy (deploy-staging.yml), which only
+# deploys main once these pass.
 on:
-  push:
-    branches: [main]
+  pull_request:
     paths:
       - "backend/**"
       - ".github/workflows/system-tests.yml"
+  workflow_call:
   workflow_dispatch:
 
 permissions:
