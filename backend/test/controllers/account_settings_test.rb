@@ -130,6 +130,48 @@ class AccountSettingsTest < ActionDispatch::IntegrationTest
     assert_not User.exists?(@me.id)
   end
 
+  test "deleting the account also deletes an empty club whose read has a finished poll" do
+    club = book_clubs(:one)
+    BookClubMember.where(book_club: club).where.not(user: @me).delete_all
+    polls(:one).update_columns(finalized_at: Time.current, selected_poll_option_id: poll_options(:one).id)
+    sign_in @me
+
+    delete user_registration_path
+
+    assert_not BookClub.exists?(club.id)
+    assert_not Poll.exists?(polls(:one).id)
+    assert_not User.exists?(@me.id)
+  end
+
+  test "signing out keeps a saved language in the URL" do
+    @me.update_column(:locale, "am")
+    sign_in @me
+    delete destroy_user_session_path
+
+    assert_redirected_to root_path(locale: "am")
+  end
+
+  test "a rejected profile save keeps the password length hint" do
+    sign_in @me
+    patch user_profile_path, params: { user: { bio: "x" * (User::BIO_MAX_LENGTH + 1) } }
+
+    assert_response :unprocessable_content
+    assert_match I18n.t("auth.fields.password_hint", count: Devise.password_length.min), response.body
+  end
+
+  test "the emailed password link opens for a member who is still signed in" do
+    @me.update_columns(password_set_at: nil)
+    token = @me.send_reset_password_instructions
+    sign_in @me
+
+    get edit_user_password_path(reset_password_token: token)
+    assert_response :success
+    put user_password_path, params: { user: { reset_password_token: token,
+      password: "chosen-password-1", password_confirmation: "chosen-password-1" } }
+
+    assert @me.reload.password_set?
+  end
+
   test "the bio saves tidied up and shows under the name on the profile" do
     sign_in @me
     patch user_profile_path, params: { user: { bio: "  Slow reader.\r\n\r\n\r\n\r\nPoetry on Sundays.  " } }

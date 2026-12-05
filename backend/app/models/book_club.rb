@@ -77,7 +77,7 @@ class BookClub < ApplicationRecord
   end
 
   def pending_membership_requests
-    membership_requests.where(status: :pending).includes(:user)
+    membership_requests.where(status: :pending).includes(user: { photo_attachment: :blob })
   end
 
   private

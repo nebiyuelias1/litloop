@@ -30,7 +30,7 @@ class BookClubsController < ApplicationController
     @upcoming_reads = @club.book_reads.includes(:book, :poll, :book_swap).where("meetup_time >= ?", now).order(meetup_time: :asc)
     @current_read = @upcoming_reads.first
     @past_reads = @club.book_reads
-      .includes(:book, :book_swap, :host, :discussion_questions, book_read_rsvps: :user)
+      .includes(:book, :book_swap, :host, :discussion_questions, book_read_rsvps: { user: { photo_attachment: :blob } })
       .where("meetup_time < ?", now)
       .order(meetup_time: :desc)
   end
@@ -71,7 +71,7 @@ class BookClubsController < ApplicationController
   def set_book_clubs
     # TODO: Filter by city or have search by city, by name, topic mechanism
     @joined_club_ids = current_user ? BookClubMember.where(user_id: current_user.id).pluck(:book_club_id) : []
-    @clubs = BookClub.by_relevance
+    @clubs = BookClub.by_relevance.includes(members: { photo_attachment: :blob })
   end
 
   def club_params

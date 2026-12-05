@@ -16,7 +16,7 @@
   width = local_assigns.fetch(:size, :md).to_sym == :lg ? "sm:max-w-2xl" : "sm:max-w-md"
   box_attributes = local_assigns.fetch(:box_attributes, {})
 %>
-<dialog id="<%= id %>" class="modal modal-bottom sm:modal-middle" aria-labelledby="<%= "#{id}_title" if title.present? %>">
+<dialog id="<%= id %>" class="modal modal-bottom sm:modal-middle"<% if title.present? %> aria-labelledby="<%= id %>_title"<% end %>>
   <%# Below sm the sheet spans the screen (DaisyUI's bottom sheet right-aligns a
       narrower box); from sm it is a centered card. %>
   <div class="modal-box relative flex max-h-[85dvh] w-full max-w-none flex-col gap-0 rounded-t-2xl rounded-b-none border border-b-0 border-border bg-surface p-0 shadow-xl sm:rounded-2xl sm:border-b <%= width %> <%= local_assigns[:box_class] %>" <%= tag.attributes(box_attributes) %>>

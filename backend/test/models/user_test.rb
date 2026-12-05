@@ -66,6 +66,15 @@ class UserTest < ActiveSupport::TestCase
     assert_not user.reload.password_set?
   end
 
+  test "a photo removed in Settings stays removed at the next Google sign-in" do
+    user = User.from_google_auth(google_claims)
+    assert_equal "https://lh3.googleusercontent.com/a/photo", user.avatar_url
+
+    user.remove_picture!
+    User.from_google_auth(google_claims)
+    assert_nil user.reload.avatar_url
+  end
+
   test "from_google_auth creates a confirmed user" do
     user = User.from_google_auth(google_claims)
 

@@ -115,7 +115,7 @@
     </div>
 
     <% body_content = capture do %>
-      <% @club.book_club_members.includes(:user).order(role: :desc, created_at: :asc).each_with_index do |membership, row_idx| %>
+      <% @club.book_club_members.includes(user: { photo_attachment: :blob }).order(role: :desc, created_at: :asc).each_with_index do |membership, row_idx| %>
         <%= render "book_club_members/member_row",
         membership: membership,
         club: @club,

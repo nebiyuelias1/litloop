@@ -49,7 +49,7 @@ class OnboardingController < ApplicationController
   def latest_public_review
     Review.where(parent_id: nil)
       .where("LENGTH(body) BETWEEN 40 AND 400")
-      .includes(:user, :book)
+      .includes(:book, user: { photo_attachment: :blob })
       .order(created_at: :desc)
       .first
   end

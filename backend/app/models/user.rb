@@ -116,9 +116,12 @@ class User < ApplicationRecord
       user.skip_confirmation!
     end
 
+    # The Google photo only when Google is first linked: later sign-ins leave
+    # the picture alone, so one the member removed in Settings stays removed.
+    first_link = user.google_uid.blank?
     user.google_uid = google_uid
     user.name = claims["name"].presence || email.split("@").first if user.name.blank?
-    user.avatar_url = claims["picture"] if user.avatar_url.blank? && claims["picture"].present?
+    user.avatar_url = claims["picture"] if first_link && user.avatar_url.blank? && claims["picture"].present?
     user.save!
     user
   end
@@ -248,8 +251,7 @@ class User < ApplicationRecord
     self.name = name.to_s.strip.presence
   end
 
-  # Windows line endings to \n (so they count once, as the field's counter
-  # does), trailing spaces off, at most one blank line in a row.
+  # A password set by assign_random_password isn't one the member knows.
   def track_password_choice
     self.password_set_at = (Time.current unless @random_password)
     @random_password = false
@@ -259,6 +261,8 @@ class User < ApplicationRecord
     self.locale ||= I18n.locale.to_s
   end
 
+  # Windows line endings to \n (so they count once, as the field's counter
+  # does), trailing spaces off, at most one blank line in a row.
   def normalize_bio
     self.bio = bio.to_s.gsub("\r\n", "\n").gsub(/[ \t]+$/, "").gsub(/\n{3,}/, "\n\n").strip.presence
   end

@@ -62,14 +62,22 @@ class ApplicationController < ActionController::Base
   def remember_chosen_locale
     return unless request.get? && params[CHOOSE_LOCALE_PARAM].present?
 
-    if user_signed_in? && current_user.locale != I18n.locale.to_s
+    if user_signed_in? && chosen_here? && current_user.locale != I18n.locale.to_s
       current_user.update_column(:locale, I18n.locale.to_s)
       @saved_locale = I18n.locale
       session[:reset_native_navigation] = true if hotwire_native_app?
     end
 
-    query = request.query_parameters.except(CHOOSE_LOCALE_PARAM)
-    redirect_to [ request.path, query.to_query.presence ].compact.join("?")
+    # url_for, not request.path: a path like //other.site would leave this site.
+    redirect_to url_for(request.query_parameters.except(CHOOSE_LOCALE_PARAM).merge(only_path: true))
+  end
+
+  # A GET that saves, so only from this site's own pages (or a typed URL), and
+  # never Turbo's hover prefetch. Browsers without Sec-Fetch-Site still save.
+  def chosen_here?
+    return false if request.headers["X-Sec-Purpose"].to_s.include?("prefetch") || request.headers["Sec-Purpose"].to_s.include?("prefetch")
+
+    request.headers["Sec-Fetch-Site"].blank? || %w[same-origin none].include?(request.headers["Sec-Fetch-Site"])
   end
 
   def available_locale(code)
@@ -162,8 +170,10 @@ class ApplicationController < ActionController::Base
     native_session_changed_path(stored_location_for(resource) || super)
   end
 
+  # Signed out, the saved language is gone: carry it in the URL instead.
   def after_sign_out_path_for(scope)
-    native_session_changed_path(super)
+    path = (I18n.locale == I18n.default_locale) ? super : root_path(locale: I18n.locale)
+    native_session_changed_path(path)
   end
 
   # Apps that know /session_changed catch it before it loads, rebuild their
@@ -244,6 +254,8 @@ class ApplicationController < ActionController::Base
   # requests and browsers keep the 422. (Sign in fails in AuthFailureApp#recall.)
   def show_form_errors_in_native_app
     return unless response.status == 422 && hotwire_native_app?
+    # Only full HTML pages: fetch() callers (ratings, likes) read the 422.
+    return unless response.media_type == "text/html" && !request.xhr?
     return if request.headers["X-Turbo-Request-Id"].present?
 
     response.status = 200

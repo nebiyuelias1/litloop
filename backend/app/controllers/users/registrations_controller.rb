@@ -20,6 +20,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
       # Drop a rejected upload so the page keeps showing the saved picture.
       resource.attachment_changes.delete("photo")
       clean_up_passwords resource
+      set_minimum_password_length
       render :edit, status: :unprocessable_entity
     end
   end

@@ -80,4 +80,39 @@ class SavedLocaleTest < ActionDispatch::IntegrationTest
 
     assert_equal "zh-CN", User.find_by(email: "new-reader@example.com").locale
   end
+
+  test "Turbo's hover prefetch doesn't save a language" do
+    sign_in @me
+    get book_clubs_path(locale: "am", choose_locale: 1), headers: { "X-Sec-Purpose" => "prefetch" }
+
+    assert_nil @me.reload.locale
+  end
+
+  test "a link from another site doesn't save a language" do
+    sign_in @me
+    get book_clubs_path(locale: "am", choose_locale: 1), headers: { "Sec-Fetch-Site" => "cross-site" }
+
+    assert_redirected_to book_clubs_path(locale: "am")
+    assert_nil @me.reload.locale
+  end
+
+  test "a choice from this site's own page still saves" do
+    sign_in @me
+    get book_clubs_path(locale: "am", choose_locale: 1), headers: { "Sec-Fetch-Site" => "same-origin" }
+
+    assert_equal "am", @me.reload.locale
+  end
+
+  test "the redirect stays on this site" do
+    get "/", params: { locale: "am", choose_locale: 1 }, env: { "PATH_INFO" => "//book_clubs" }
+
+    assert_response :redirect
+    # Not "//book_clubs", which a browser reads as the host "book_clubs"
+    assert_equal "http://www.example.com/book_clubs?locale=am", response.location
+  end
+
+  test "the language menu isn't prefetched on hover" do
+    get new_user_session_path
+    assert_select "ul[data-turbo-prefetch=false] a[lang=am]"
+  end
 end

@@ -21,7 +21,7 @@ class BooksController < ApplicationController
   end
 
   def show
-    @reviews = @book.reviews.includes(:user).where(parent_id: nil).order(created_at: :desc)
+    @reviews = @book.reviews.includes(user: { photo_attachment: :blob }).where(parent_id: nil).order(created_at: :desc)
     @liked_review_ids = if current_user
       ReviewLike.where(user_id: current_user.id, review_id: @reviews).pluck(:review_id)
     else

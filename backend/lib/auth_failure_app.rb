@@ -14,7 +14,8 @@ class AuthFailureApp < Devise::FailureApp
   # our page. Answer those with 200 so the form and its message show.
   def recall
     super
-    response[0] = 200 if response[0] == 422 && native_app? && request.headers["X-Turbo-Request-Id"].blank?
+    response[0] = 200 if response[0] == 422 && native_app? && request.format.html? &&
+      request.headers["X-Turbo-Request-Id"].blank?
   end
 
   protected

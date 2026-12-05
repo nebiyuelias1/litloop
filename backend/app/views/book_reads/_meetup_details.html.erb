@@ -1,6 +1,6 @@
 <%
   private_info_visible = local_assigns.fetch(:private_info_visible) { book_club.private_info_visible_to?(current_user) }
-  rsvp_users ||= book_read.book_read_rsvps.going.includes(:user).map(&:user)
+  rsvp_users ||= book_read.book_read_rsvps.going.includes(user: { photo_attachment: :blob }).map(&:user)
   waitlisted_count ||= book_read.book_read_rsvps.waitlisted.count
   past_read = book_read.meetup_time.present? && book_read.meetup_time.past?
 %>
