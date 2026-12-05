@@ -9,15 +9,19 @@
     - club: BookClub
     - joined_club_ids: Array<Integer> (optional; avoids a membership query per card)
     - next_reads: Hash{club_id => BookRead} (optional; avoids a read query per card)
+    - pending_request_ids: Hash{club_id => request_id} (optional; the viewer's pending
+      join requests, avoids a request query per private card)
 %>
 <%
+  is_owner = current_user.present? && club.owner_id == current_user.id
   is_member =
     if local_assigns[:joined_club_ids]
       joined_club_ids.include?(club.id)
     else
-      current_user && club.has_member?(current_user)
+      current_user.present? && club.has_member?(current_user)
     end
-  can_see_private = club.private_info_visible_to?(current_user)
+  # Same rule as BookClub#private_info_visible_to?, from what the card already knows
+  can_see_private = !club.is_private || is_owner || is_member
   next_read =
     if !can_see_private
       nil
@@ -26,7 +30,14 @@
     else
       BookClub.next_reads_for([ club ])[club.id]
     end
-  pending_request = !is_member && club.is_private && club.membership_requests.find_by(user: current_user, status: :pending) if current_user
+  pending_request_id =
+    if current_user && club.is_private && !is_member
+      if local_assigns.key?(:pending_request_ids)
+        pending_request_ids[club.id]
+      else
+        club.membership_requests.where(user: current_user, status: :pending).pick(:id)
+      end
+    end
   action_class = "btn w-full"
 %>
 <div id="<%= dom_id(club) %>" class="@container h-full w-full">
@@ -96,14 +107,14 @@
 
     <%# Controls sit above the stretched link (z-20 over z-10) so they stay clickable %>
     <div class="relative z-20 mt-auto shrink-0 @xl:mt-0 @xl:w-40">
-      <% if user_signed_in? && club.owner == current_user %>
+      <% if is_owner %>
         <%= link_to t(".edit"), edit_book_club_path(club),
         data: { turbo_frame: "_top" },
         class: "#{action_class} btn-secondary" %>
       <% elsif club.is_private && !is_member %>
-        <% if pending_request %>
+        <% if pending_request_id %>
           <%= button_to t(".cancel_request"),
-          cancel_book_club_membership_request_path(club, pending_request),
+          cancel_book_club_membership_request_path(club, pending_request_id),
           method: :delete,
           form: { data: { turbo_frame: "_top" } },
           data: {
@@ -137,7 +148,7 @@
     </div>
   </article>
 
-  <% if club.is_private && !is_member && user_signed_in? && !pending_request %>
+  <% if club.is_private && !is_member && user_signed_in? && !pending_request_id %>
     <%= render "book_clubs/apply_dialog", club: club %>
   <% end %>
 </div>

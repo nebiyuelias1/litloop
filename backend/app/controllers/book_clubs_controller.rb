@@ -11,6 +11,7 @@ class BookClubsController < ApplicationController
       set_page_and_extract_portion_from @clubs
       @total_clubs = @clubs.count if @page.first?
       @next_reads = BookClub.next_reads_for(@page.records)
+      @pending_request_ids = pending_request_ids_for(@page.records)
 
       @next_page = @page.next_param
       @has_next_page = !@page.last?
@@ -60,6 +61,7 @@ class BookClubsController < ApplicationController
     set_book_clubs
     @clubs = @clubs.limit(50)
     @next_reads = BookClub.next_reads_for(@clubs)
+    @pending_request_ids = pending_request_ids_for(@clubs)
 
     render partial: "home/book_clubs_carousel"
   end
@@ -101,7 +103,15 @@ class BookClubsController < ApplicationController
   def set_book_clubs
     # TODO: Filter by city or have search by city, by name, topic mechanism
     @joined_club_ids = current_user ? BookClubMember.where(user_id: current_user.id).pluck(:book_club_id) : []
-    @clubs = BookClub.by_relevance.includes(members: { photo_attachment: :blob })
+    @clubs = BookClub.by_relevance.includes(photo_attachment: :blob, members: { photo_attachment: :blob })
+  end
+
+  # { club_id => request_id } for the viewer's pending join requests among these clubs.
+  def pending_request_ids_for(clubs)
+    return {} unless current_user
+
+    MembershipRequest.where(user: current_user, status: :pending, book_club_id: clubs.map(&:id))
+      .pluck(:book_club_id, :id).to_h
   end
 
   def club_params
