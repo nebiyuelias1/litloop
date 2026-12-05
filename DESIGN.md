@@ -252,7 +252,7 @@ Borders are hairlines in Deckle Edge, never black or high-contrast. Images are c
 ### Chips / Tabs
 - **Status badge:** `8px` radius, `4px 8px` padding, `12px` medium text. Neutral badges use Vellum with Faded Ink text; club privacy badges use an Oxblood tint at 15% with a 40% oxblood border.
 - **Section tabs:** Underline tabs with a `2px` active border in Ink, `14px` medium labels, and a quiet Oxblood count pill. They are not boxed.
-- **Filter chips:** Single-select scope chips under a list's search field (clubs page: My Clubs, All Clubs, Meeting Soon, Open to Join). Full pills, `40px` tall, `14px` medium; inactive is Book Page with a Deckle Edge border and Faded Ink text, active is Deep Spruce fill with Primary Contrast text and `aria-current`. They scroll horizontally on phones. The search field above them is the standard input (`components/_input`), not the Search Hero pill.
+- **Filter chips:** Single-select scope chips under a list's search field (clubs page: My Clubs, All Clubs, Meeting Soon, Open to Join). Full pills, `44px` tall, `14px` medium; inactive is Book Page with a Deckle Edge border and Faded Ink text, active is Deep Spruce fill with Primary Contrast text and `aria-current`. They wrap onto a second row on narrow screens rather than scrolling out of view. The search field above them is the standard input (`components/_input`), not the Search Hero pill.
 
 ### Navigation
 - **Desktop header:** Vellum, sticky, `64px`, `1px` Deep Spruce bottom border. The logo is the primary brand element; links use `14px` medium text, Deep Spruce default, Oxblood hover, and solid icons when active.

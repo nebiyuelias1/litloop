@@ -39,8 +39,9 @@
   <% end %>
 
   <%# One active scope at a time; links keep the current search %>
-  <nav aria-label="<%= t(".filters_label") %>" class="-mx-4 mb-4 mt-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-    <ul class="flex w-max gap-2">
+  <%# Chips wrap rather than scroll, so none is clipped off-screen on phones %>
+  <nav aria-label="<%= t(".filters_label") %>" class="mb-4 mt-2">
+    <ul class="flex flex-wrap gap-2">
       <% filters.each do |filter| %>
         <% active = filter == club_filter %>
         <li>
@@ -48,7 +49,7 @@
           book_clubs_path({ filter: filter, q: club_query.presence }.compact),
           aria: { current: (active ? "page" : nil) },
           data: { club_filter_link: true, turbo_action: "replace" },
-          class: "inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary #{active ? "border-primary bg-primary text-primary-contrast" : "border-border bg-surface text-content-subtle hover:border-primary/40 hover:text-primary"}" %>
+          class: "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary #{active ? "border-primary bg-primary text-primary-contrast" : "border-border bg-surface text-content-subtle hover:border-primary/40 hover:text-primary"}" %>
         </li>
       <% end %>
     </ul>
