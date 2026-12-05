@@ -618,3 +618,4 @@ zh-CN:
     more_members:
       one: "还有 1 位成员"
       other: "还有 %{count} 位成员"
+  see_all: "查看全部"

@@ -613,3 +613,4 @@ en:
     more_members:
       one: "1 more member"
       other: "%{count} more members"
+  see_all: "See All"

@@ -1,15 +1,15 @@
 <%= turbo_frame_tag "upcoming_book_reads" do %>
   <div class="flex flex-col w-full">
     <div class="flex items-baseline justify-between mb-4">
-      <div class="title title-sm font-bold text-content">
+      <h2 class="title text-title font-bold text-content">
         <%= t("upcoming_reads") %>
-      </div>
+      </h2>
     </div>
 
     <div id="upcoming_book_reads_list" class="flex flex-col gap-3">
       <% if @page.records.any? %>
         <% @page.records.each do |book_read| %>
-          <%= render "shared/book_read_card_link", book_read: book_read %>
+          <%= render "shared/book_read_card_link", book_read: book_read, heading: :h3 %>
         <% end %>
       <% else %>
         <div

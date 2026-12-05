@@ -618,3 +618,4 @@ zh-TW:
     more_members:
       one: "還有 1 位成員"
       other: "還有 %{count} 位成員"
+  see_all: "查看全部"

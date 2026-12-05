@@ -627,3 +627,4 @@ am:
     more_members:
       one: "ተጨማሪ 1 አባል"
       other: "ተጨማሪ %{count} አባላት"
+  see_all: "ሁሉንም ይመልከቱ"
