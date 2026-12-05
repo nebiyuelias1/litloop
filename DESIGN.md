@@ -239,6 +239,7 @@ Borders are hairlines in Deckle Edge, never black or high-contrast. Images are c
 - **Character:** Calm and legible. A field is a sheet with a hairline edge, not a glowing control.
 - **Style:** DaisyUI fieldset with a `14px` medium label, optional `12px` Required marker in error color, Book Page field, `8px` radius, `1px` Deckle Edge border, `40px` height.
 - **Focus:** Border shifts to Deep Spruce with a `2px` primary ring at 20% opacity. The ring is always visible on keyboard focus.
+- **Placeholder:** Faded Marginalia (`content-muted`, 5.2:1 on Book Page), set once for every `.input` and `.textarea`; never DaisyUI's default grey.
 - **Hints / Errors:** `12px` Faded Marginalia hint below the field; `12px` error text in the semantic error color. Password fields get a quiet eye toggle at 70% opacity.
 - **Select / Textarea:** Same field shell. Select uses the native chevron and keeps the same radius and focus ring; textarea uses relaxed line height and a `16px` radius when framed as a card.
 

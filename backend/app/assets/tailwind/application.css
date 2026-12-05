@@ -90,6 +90,15 @@
   border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
 }
 
+/* Field placeholders: Faded Marginalia (content-muted, 5.2:1 on Book Page)
+   instead of DaisyUI's default grey (3.1:1), so hint text passes WCAG AA. */
+.input::placeholder,
+.input ::placeholder,
+.textarea::placeholder {
+  color: var(--color-content-muted);
+  opacity: 1;
+}
+
 /* Title utilities */
 .title {
   font-family: var(--font-serif);
