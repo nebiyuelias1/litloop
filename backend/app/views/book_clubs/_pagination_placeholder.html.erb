@@ -1,9 +1,12 @@
+<%# Lazy frame for the next page of clubs; keeps the active filter and search across pages %>
 <div id="pagination_placeholder">
   <% if @has_next_page %>
-    <%= turbo_frame_tag "book_clubs_page_#{@next_page}", src: book_clubs_path(page: @next_page, format: :turbo_stream), loading: :lazy do %>
-      <div class="flex flex-col gap-6 mt-6">
+    <%= turbo_frame_tag "book_clubs_page_#{@next_page}",
+    src: book_clubs_path({ filter: club_filter, q: club_query.presence, page: @next_page, format: :turbo_stream }.compact),
+    loading: :lazy do %>
+      <div class="mt-3 flex flex-col gap-3" aria-hidden="true">
         <% 3.times do %>
-          <%= render partial: "shared/book_club_skeleton" %>
+          <%= render "shared/book_club_skeleton" %>
         <% end %>
       </div>
     <% end %>

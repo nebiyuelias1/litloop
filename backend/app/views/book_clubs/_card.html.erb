@@ -1,132 +1,142 @@
 <%#
-  Book Club Card Component
+  Club card: who the club is, how big it is, what it reads next, and the
+  viewer's one action. The same partial serves the clubs page, the home
+  carousel and the join/leave turbo-stream swaps, so its layout follows the
+  width it is given (container query), not the page: stacked in a 320px
+  carousel slot or on a phone, a row with the action on the right from 36rem.
+
   Locals:
     - club: BookClub
+    - joined_club_ids: Array<Integer> (optional; avoids a membership query per card)
+    - next_reads: Hash{club_id => BookRead} (optional; avoids a read query per card)
 %>
-  <% is_member =
+<%
+  is_member =
     if local_assigns[:joined_club_ids]
       joined_club_ids.include?(club.id)
     else
       current_user && club.has_member?(current_user)
-    end %>
-  <% card_class = card_class if local_assigns[:card_class] %>
+    end
+  can_see_private = club.private_info_visible_to?(current_user)
+  next_read =
+    if !can_see_private
+      nil
+    elsif local_assigns.key?(:next_reads)
+      next_reads[club.id]
+    else
+      BookClub.next_reads_for([ club ])[club.id]
+    end
+  pending_request = !is_member && club.is_private && club.membership_requests.find_by(user: current_user, status: :pending) if current_user
+  action_class = "btn w-full"
+%>
+<div id="<%= dom_id(club) %>" class="@container h-full w-full">
+  <article class="group relative flex h-full flex-col gap-4 rounded-2xl border border-border bg-surface p-4 transition-colors duration-200 hover:border-primary/40 @xl:flex-row @xl:items-center @xl:gap-6 @xl:p-5">
+    <%# Seal beside name and facts; description and next read span the card when narrow, stay indented when wide %>
+    <div class="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 @xl:items-start @xl:gap-x-4">
+      <div class="@xl:row-span-3">
+        <%= render "shared/club_avatar", club: club, size: :lg %>
+      </div>
 
-  <div id="<%= dom_id(club) %>" class="w-full h-full">
+      <div class="min-w-0">
+        <h3 class="title title-sm line-clamp-2 font-bold text-content transition-colors group-hover:text-primary"><%= club.name %></h3>
 
-    <div
-      class="
-        card bg-base-100 border border-border w-full h-full relative
-        <%= card_class %>
-      ">
-
-      <figure class="relative h-32 bg-background">
-        <%# Club icon sits beneath the image; image-fallback hides a broken img on error %>
-        <%= render "shared/cover_fallback", icon: "clubs", size_class: "text-5xl" %>
-        <% if club.cover_photo.attached? %>
-          <%= image_tag club.cover_photo,
-            data: { controller: "image-fallback", action: "error->image-fallback#fail" },
-            class: "relative w-full h-32 object-cover" %>
-        <% end %>
-      </figure>
-
-      <div class="card-body">
-        <!-- Club Name -->
-        <div class="card-title title-sm font-bold text-content">
-          <%= club.name %>
-        </div>
-        <!-- Club Description -->
-        <p class="line-clamp-2 min-h-[38px]">
-          <%= club.description.presence %>
-        </p>
-        <!-- Members list block -->
-        <div class="flex items-center gap-2 mb-1 mt-auto">
-          <% if club.private_info_visible_to?(current_user) %>
+        <div class="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-content-subtle">
+          <% if can_see_private && club.members.any? %>
             <%= render "shared/avatar_group",
             users: club.members,
-            limit: 5,
-            size_classes: "w-6 h-6",
-            text_size: "text-[9px]",
-            container_classes: "" %>
+            limit: 4,
+            size_classes: "h-5 w-5",
+            text_size: "text-xs",
+            ring_class: "ring-1 ring-surface",
+            container_classes: "mr-0.5" %>
           <% end %>
-          <span class="text-xs">
-            <%= t("member_count", count: club.members.count) %>
-          </span>
-        </div>
-        <!-- Action Row -->
-        <div class="card-actions justify-self-end relative z-20">
-          <% if user_signed_in? && club.owner == current_user %>
-            <%= link_to "Edit Club",
-            edit_book_club_path(club),
-            data: {
-              turbo_frame: "_top",
-            },
-            class:
-              "grow w-full btn btn-outline disabled:opacity-50 disabled:cursor-not-allowed" %>
-          <% elsif club.is_private && !is_member %>
-            <% if club.pending_request_from?(current_user) %>
-              <%= button_to "Cancel Join Request",
-              cancel_book_club_membership_request_path(
-                club,
-                club.membership_requests.find_by(user: current_user, status: :pending),
-              ),
-              method: :delete,
-              form: {
-                class: "grow",
-                data: {
-                  turbo_frame: "_top",
-                },
-              },
-              data: {
-                turbo_submits_with: "Cancelling...",
-                turbo_confirm: "Are you sure you want to cancel your join request?",
-              },
-              class:
-                "w-full btn btn-outline border-error/30 text-error hover:bg-error/10 hover:border-error/50 font-medium shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed" %>
-            <% elsif !user_signed_in? %>
-              <%= link_to "Apply to Join",
-              new_user_session_path,
-              data: {
-                turbo_frame: "_top",
-              },
-              class:
-                "grow w-full btn btn-primary disabled:opacity-50 disabled:cursor-not-allowed" %>
-            <% else %>
-              <button
-                type="button"
-                onclick="document.getElementById('apply_dialog_<%= club.id %>').showModal()"
-                class="
-                  grow w-full btn btn-primary disabled:opacity-50 disabled:cursor-not-allowed
-                ">
-                Apply to Join
-              </button>
-            <% end %>
+          <span class="tabular-nums"><%= t("member_count", count: club.book_club_members_count) %></span>
+          <span aria-hidden="true" class="text-content-muted">·</span>
+          <% if club.is_private %>
+            <span class="inline-flex items-center gap-1">
+              <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <rect x="5" y="11" width="14" height="10" rx="2" stroke-width="1.7"></rect>
+                <path d="M8 11V8a4 4 0 0 1 8 0v3" stroke-width="1.7" stroke-linecap="round"></path>
+              </svg>
+              <%= t(".private") %>
+            </span>
           <% else %>
-            <%= render "book_clubs/membership_toggle_button",
-            club: club,
-            is_member: is_member,
-            join_label: t("join_club"),
-            leave_label: t("joined_club"),
-            joining_label: t("joining_club"),
-            leaving_label: t("leaving_club"),
-            join_button_class:
-              "w-full btn btn-primary disabled:opacity-50 disabled:cursor-not-allowed",
-            leave_button_class:
-              "w-full btn btn-outline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
-            form_class: "grow" %>
+            <span><%= t(".public") %></span>
           <% end %>
         </div>
       </div>
-      <!-- Stretched link: makes the whole card clickable without wrapping
-      interactive content (buttons, dialogs) inside an anchor -->
-      <%= link_to book_club_path(club),
-      data: { turbo_frame: "_top" },
-      class: "absolute inset-0 z-10",
-      aria: { label: club.name } do %>
-        <span class="sr-only"><%= club.name %></span>
+
+      <% if club.description.present? %>
+        <p class="col-span-2 mt-3 line-clamp-2 text-sm leading-relaxed text-content-subtle @xl:col-span-1 @xl:col-start-2 @xl:mt-2"><%= club.description %></p>
+      <% end %>
+
+      <% if next_read %>
+        <p class="col-span-2 mt-2.5 flex min-w-0 items-start gap-1.5 text-xs leading-snug text-content @xl:col-span-1 @xl:col-start-2">
+          <svg class="mt-px h-3.5 w-3.5 shrink-0 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3" stroke-width="1.7"></rect>
+            <path d="M3 9h18M8 3v4M16 3v4" stroke-width="1.7" stroke-linecap="round"></path>
+          </svg>
+          <span class="min-w-0">
+            <span class="font-semibold"><%= t(".next_read") %></span>
+            <%= next_read.display_title %>
+            <span aria-hidden="true" class="text-content-muted">·</span>
+            <span class="whitespace-nowrap text-content-subtle"><%= l(next_read.meetup_time, format: :club_read) %></span>
+          </span>
+        </p>
       <% end %>
     </div>
 
-    <% if club.is_private && !is_member && user_signed_in? && !club.pending_request_from?(current_user) %>
-      <%= render "book_clubs/apply_dialog", club: club %>
+    <%# Controls sit above the stretched link (z-20 over z-10) so they stay clickable %>
+    <div class="relative z-20 mt-auto shrink-0 @xl:mt-0 @xl:w-40">
+      <% if user_signed_in? && club.owner == current_user %>
+        <%= link_to t(".edit"), edit_book_club_path(club),
+        data: { turbo_frame: "_top" },
+        class: "#{action_class} btn-secondary" %>
+      <% elsif club.is_private && !is_member %>
+        <% if pending_request %>
+          <%= button_to t(".cancel_request"),
+          cancel_book_club_membership_request_path(club, pending_request),
+          method: :delete,
+          form: { data: { turbo_frame: "_top" } },
+          data: {
+            turbo_submits_with: t(".cancelling"),
+            turbo_confirm: t(".cancel_request_confirm"),
+          },
+          class: "#{action_class} btn-outline border-error/30 text-error hover:border-error/50 hover:bg-error/10" %>
+        <% elsif !user_signed_in? %>
+          <%= link_to t(".apply"), new_user_session_path,
+          data: { turbo_frame: "_top" },
+          class: "#{action_class} btn-primary" %>
+        <% else %>
+          <button
+            type="button"
+            onclick="document.getElementById('apply_dialog_<%= club.id %>').showModal()"
+            class="<%= action_class %> btn-primary">
+            <%= t(".apply") %>
+          </button>
+        <% end %>
+      <% else %>
+        <%= render "book_clubs/membership_toggle_button",
+        club: club,
+        is_member: is_member,
+        join_label: t("join_club"),
+        leave_label: t("joined_club"),
+        joining_label: t("joining_club"),
+        leaving_label: t("leaving_club"),
+        join_button_class: "#{action_class} btn-primary",
+        leave_button_class: "#{action_class} btn-secondary" %>
+      <% end %>
+    </div>
+
+    <%# Stretched link: the whole card opens the club without wrapping the buttons in an anchor %>
+    <%= link_to book_club_path(club),
+    data: { turbo_frame: "_top" },
+    class: "absolute inset-0 z-10 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" do %>
+      <span class="sr-only"><%= club.name %></span>
     <% end %>
-  </div>
+  </article>
+
+  <% if club.is_private && !is_member && user_signed_in? && !pending_request %>
+    <%= render "book_clubs/apply_dialog", club: club %>
+  <% end %>
+</div>

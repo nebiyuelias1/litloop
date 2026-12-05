@@ -1,43 +1,77 @@
 <% content_for :title, t("titles.book_clubs") %>
-<div class="relative min-h-[calc(100vh-8rem)]">
-  <div class="flex items-center justify-between mb-3">
-    <h1 class="title title-lg text-content font-bold">Book Clubs</h1>
-  </div>
+<% filters = (current_user ? %w[my all] : %w[all]) + %w[upcoming open] %>
+<% list_params = { filter: club_filter, q: club_query.presence }.compact %>
+<div
+  class="mx-auto w-full max-w-[56rem] pb-24 sm:pb-0"
+  data-controller="club-search"
+  data-club-search-url-value="<%= book_clubs_path %>"
+  data-club-search-filter-value="<%= club_filter %>">
+  <header class="mb-5 flex items-center justify-between gap-4">
+    <h1 class="title title-lg font-bold text-content"><%= t(".title") %></h1>
+    <% if user_signed_in? %>
+      <%# Wrapper owns visibility: .btn-secondary is unlayered CSS and would override a hidden utility on the link %>
+      <div class="hidden sm:block">
+        <%= link_to new_book_club_path, class: "btn btn-secondary gap-1.5" do %>
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-width="2" d="M12 5v14m7-7H5" />
+          </svg>
+          <%= t(".new_club") %>
+        <% end %>
+      </div>
+    <% end %>
+  </header>
 
-  <% if current_user %>
-    <div role="tablist" class="tabs tabs-box mb-3">
-      <%= link_to "My Clubs",
-      book_clubs_path(filter: "my"),
-      class: "grow tab #{"tab-active" if params[:filter] != "all"}" %>
-      <%= link_to "All Clubs",
-      book_clubs_path(filter: "all"),
-      class: "grow tab #{"tab-active" if params[:filter] == "all"}" %>
-    </div>
+  <%= form_with url: book_clubs_path, method: :get, role: "search",
+  data: { turbo_action: "replace", action: "submit->club-search#submit" } do %>
+    <%= hidden_field_tag :filter, club_filter, id: nil %>
+    <%= render "components/input",
+    field_type: :search,
+    name: :q,
+    id: "club_search_query",
+    label: t(".search_label"),
+    classes: "[&_legend]:sr-only",
+    value: club_query,
+    placeholder: t(".search_placeholder"),
+    autocomplete: "off",
+    icon: '<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>',
+    data: { club_search_target: "input", action: "input->club-search#perform" } %>
   <% end %>
 
-  <div id="book_clubs_list" class="flex flex-col gap-6">
-  </div>
+  <%# One active scope at a time; links keep the current search %>
+  <nav aria-label="<%= t(".filters_label") %>" class="-mx-4 mb-4 mt-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <ul class="flex w-max gap-2">
+      <% filters.each do |filter| %>
+        <% active = filter == club_filter %>
+        <li>
+          <%= link_to t(".filters.#{filter}"),
+          book_clubs_path({ filter: filter, q: club_query.presence }.compact),
+          aria: { current: (active ? "page" : nil) },
+          data: { club_filter_link: true, turbo_action: "replace" },
+          class: "inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary #{active ? "border-primary bg-primary text-primary-contrast" : "border-border bg-surface text-content-subtle hover:border-primary/40 hover:text-primary"}" %>
+        </li>
+      <% end %>
+    </ul>
+  </nav>
+
+  <div id="book_clubs_list" class="flex flex-col gap-3" aria-live="polite"></div>
 
   <div id="pagination_placeholder">
-    <% if @has_next_page %>
-      <%= turbo_frame_tag "book_clubs_page#{@next_page}", src: book_clubs_path(filter: params[:filter], format: :turbo_stream, page: @next_page), loading: :lazy do %>
-        <%= render partial: "book_clubs/pagination_placeholder" %>
-      <% end %>
+    <%= turbo_frame_tag "book_clubs_page_1",
+    src: book_clubs_path(list_params.merge(page: 1, format: :turbo_stream)),
+    loading: :lazy do %>
+      <%= render "book_clubs/list_skeleton" %>
     <% end %>
   </div>
 
+  <template data-club-search-target="skeleton"><%= render "book_clubs/list_skeleton" %></template>
+
+  <%# Phones: create sits in the thumb zone above the bottom bar; from sm it is the header button %>
   <% if user_signed_in? %>
-    <%= link_to new_book_club_path, class: "fixed bottom-24 right-8 w-14 h-14 bg-primary text-primary-contrast rounded-full flex items-center justify-center shadow-lg hover:bg-primary hover:scale-105 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary group z-50", aria: { label: "Create a new book club" } do %>
-      <svg
-        class="w-8 h-8 group-hover:rotate-90 transition-transform duration-300"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor">
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M12 4v16m8-8H4" />
+    <%= link_to new_book_club_path,
+    class: "fixed bottom-24 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-contrast shadow-lg transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:hidden",
+    aria: { label: t(".new_club") } do %>
+      <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-width="2" d="M12 5v14m7-7H5" />
       </svg>
     <% end %>
   <% end %>

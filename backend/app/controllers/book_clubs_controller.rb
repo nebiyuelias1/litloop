@@ -6,17 +6,13 @@ class BookClubsController < ApplicationController
   def index
     if turbo_frame_request?
       set_book_clubs
-      is_my_clubs_filter_active = params["filter"] != "all" && current_user.present?
-      if is_my_clubs_filter_active
-        @clubs = @clubs.where(id: @joined_club_ids).or(BookClub.where(owner_id: current_user.id))
-      end
+      @clubs = filter_clubs(@clubs)
+      @clubs = search_clubs(@clubs) if club_query.present?
       set_page_and_extract_portion_from @clubs
+      @next_reads = BookClub.next_reads_for(@page.records)
 
       @next_page = @page.next_param
       @has_next_page = !@page.last?
-    else
-      @next_page = 1
-      @has_next_page = true
     end
 
     respond_to do |format|
@@ -62,11 +58,44 @@ class BookClubsController < ApplicationController
   def discover
     set_book_clubs
     @clubs = @clubs.limit(50)
+    @next_reads = BookClub.next_reads_for(@clubs)
 
     render partial: "home/book_clubs_carousel"
   end
 
+  CLUB_FILTERS = %w[my all upcoming open].freeze
+
   private
+
+  # Active chip on the clubs page. Members land on their own clubs; visitors on all.
+  def club_filter
+    @club_filter ||= begin
+      requested = params[:filter].presence_in(CLUB_FILTERS)
+      requested = nil if requested == "my" && !current_user
+      requested || (current_user ? "my" : "all")
+    end
+  end
+  helper_method :club_filter
+
+  def club_query
+    @club_query ||= params[:q].to_s.strip.first(100)
+  end
+  helper_method :club_query
+
+  def filter_clubs(clubs)
+    case club_filter
+    when "my" then clubs.where(id: @joined_club_ids).or(BookClub.where(owner_id: current_user.id))
+    when "upcoming" then clubs.where(id: BookRead.where(meetup_time: Time.current..).select(:book_club_id))
+    when "open" then clubs.public_clubs
+    else clubs
+    end
+  end
+
+  # Name or description contains the query (SQLite LIKE: case-insensitive for ASCII).
+  def search_clubs(clubs)
+    pattern = "%#{BookClub.sanitize_sql_like(club_query)}%"
+    clubs.where("book_clubs.name LIKE :pattern OR book_clubs.description LIKE :pattern", pattern: pattern)
+  end
 
   def set_book_clubs
     # TODO: Filter by city or have search by city, by name, topic mechanism

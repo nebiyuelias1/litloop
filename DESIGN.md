@@ -244,14 +244,14 @@ Borders are hairlines in Deckle Edge, never black or high-contrast. Images are c
 
 ### Cards / Containers
 - **Book card:** No card frame. The cover sits on the vellum in a tall `2:3` frame, the proportion of a printed book; wider scans fill it with object-cover and lose a little at the sides with a `12px` radius and a `1px` Deckle Edge border, like a book shelved face-out; serif title, author, and a quiet metadata line (rating and review count only when they exist, then year) sit below. A small Oxblood stamp on the cover counts the clubs reading the book now (meetup still ahead), e.g. "2 clubs reading"; clubs whose meetup has passed appear quietly in the metadata line as "Read by N clubs". Books without a cover show a plain-cloth binding: the title in serif on a themed band. Hover lifts the cover `4px` and lifts the title to Deep Spruce.
-- **Club card:** Book Page, `16px` radius, `128px` cover band, `16px` body padding. A stretched link makes the whole card clickable at `z-10`; membership buttons sit above it at `z-20`.
+- **Club card:** Book Page, `16px` radius, `1px` Deckle Edge border, no cover band. The club seal (`club_avatar`, `56px`) sits beside the serif name and a facts line (member faces when visible, member count, Public or Private with a lock); the description (two lines) and, for viewers who may see it, the next read with an Oxblood calendar icon follow. The card follows its container, not the page: stacked with a full-width action in a `320px` carousel slot or on a phone, a row with a `160px` action column from a `36rem` container. A stretched link makes the whole card clickable at `z-10`; membership buttons sit above it at `z-20`. Hover shifts the border toward Deep Spruce and the name to Deep Spruce.
 - **Reading card:** Book Page, `24px` radius, `16px` padding, `112px` cover, Oxblood metadata icons, and a capacity bar when the read has a maximum. This is the signature container; it should feel like a catalogue card with a live wax seal.
 - **Panel:** Book Page or Vellum, `16-24px` radius, `1px` Deckle Edge border, `24-32px` internal padding. Section dividers use the same hairline.
 
 ### Chips / Tabs
 - **Status badge:** `8px` radius, `4px 8px` padding, `12px` medium text. Neutral badges use Vellum with Faded Ink text; club privacy badges use an Oxblood tint at 15% with a 40% oxblood border.
 - **Section tabs:** Underline tabs with a `2px` active border in Ink, `14px` medium labels, and a quiet Oxblood count pill. They are not boxed.
-- **Filter tabs:** DaisyUI `tabs-box` for My Clubs / All Clubs, using the theme's selector radius and a clear active state.
+- **Filter chips:** Single-select scope chips under a list's search field (clubs page: My Clubs, All Clubs, Meeting Soon, Open to Join). Full pills, `40px` tall, `14px` medium; inactive is Book Page with a Deckle Edge border and Faded Ink text, active is Deep Spruce fill with Primary Contrast text and `aria-current`. They scroll horizontally on phones. The search field above them is the standard input (`components/_input`), not the Search Hero pill.
 
 ### Navigation
 - **Desktop header:** Vellum, sticky, `64px`, `1px` Deep Spruce bottom border. The logo is the primary brand element; links use `14px` medium text, Deep Spruce default, Oxblood hover, and solid icons when active.

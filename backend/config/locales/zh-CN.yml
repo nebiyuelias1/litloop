@@ -581,3 +581,31 @@ zh-CN:
             photo:
               invalid_type: "必须是 JPEG、PNG、WEBP 或 GIF 图片"
               too_large: "太大了（最大 5 MB）"
+  book_clubs:
+    index:
+      title: "读书俱乐部"
+      new_club: "创建读书会"
+      no_my_clubs: "你还没有加入读书会。"
+      browse_all: "浏览全部读书会"
+      no_clubs: "还没有读书会。"
+      start_club: "创建读书会"
+      search_label: "搜索读书会"
+      search_placeholder: "按名称或主题搜索读书会"
+      filters_label: "筛选读书会"
+      no_results: "没有与“%{query}”匹配的读书会。"
+      clear_search: "清除搜索"
+      no_filtered: "这里还没有读书会。"
+      filters:
+        my: "我的读书会"
+        all: "全部读书会"
+        upcoming: "即将聚会"
+        open: "可直接加入"
+    card:
+      public: "公开"
+      private: "私密"
+      next_read: "下次阅读："
+      edit: "编辑读书会"
+      apply: "申请加入"
+      cancel_request: "取消加入申请"
+      cancelling: "正在取消..."
+      cancel_request_confirm: "确定要取消加入申请吗？"

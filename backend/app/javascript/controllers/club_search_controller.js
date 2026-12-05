@@ -1,0 +1,79 @@
+import { Controller } from "@hotwired/stimulus"
+import { Turbo } from "@hotwired/turbo-rails"
+
+// Clubs page search-as-you-type. Without JavaScript the form is a plain GET
+// that reloads the page. With it, typing (debounced) or submitting refetches the
+// first page of clubs as a turbo-stream and renders it in place, so the field
+// keeps focus; the URL is replaced so reload and back keep the search. An
+// in-flight request is aborted when a newer query starts, so a slow response
+// can never overwrite fresher results.
+export default class extends Controller {
+  static targets = ["input", "skeleton"]
+  static values = { url: String, filter: String }
+
+  connect() {
+    this.lastQuery = this.inputTarget.value.trim()
+  }
+
+  disconnect() {
+    clearTimeout(this.timeout)
+    this.request?.abort()
+  }
+
+  perform() {
+    clearTimeout(this.timeout)
+    this.timeout = setTimeout(() => this.search(), 300)
+  }
+
+  submit(event) {
+    event.preventDefault()
+    clearTimeout(this.timeout)
+    this.search()
+  }
+
+  async search() {
+    const query = this.inputTarget.value.trim()
+    if (query === this.lastQuery) return
+    this.lastQuery = query
+
+    const params = new URLSearchParams({ filter: this.filterValue })
+    if (query) params.set("q", query)
+
+    history.replaceState(history.state, "", `${this.urlValue}?${params}`)
+    this.syncFilterLinks(query)
+    this.showLoading()
+
+    this.request?.abort()
+    const request = (this.request = new AbortController())
+    params.set("page", "1")
+
+    try {
+      const response = await fetch(`${this.urlValue}.turbo_stream?${params}`, {
+        headers: { Accept: "text/vnd.turbo-stream.html", "Turbo-Frame": "book_clubs_page_1" },
+        signal: request.signal,
+      })
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      Turbo.renderStreamMessage(await response.text())
+    } catch (error) {
+      if (error.name !== "AbortError") window.location.assign(`${this.urlValue}?${params}`)
+    }
+  }
+
+  // Skeletons are the loading state. Dropping the old lazy next-page frame
+  // stops it appending clubs from the previous query.
+  showLoading() {
+    document.getElementById("book_clubs_list")?.replaceChildren()
+    const placeholder = document.getElementById("pagination_placeholder")
+    placeholder?.replaceChildren(this.skeletonTarget.content.cloneNode(true))
+  }
+
+  // Filter chips keep the current query when followed.
+  syncFilterLinks(query) {
+    this.element.querySelectorAll("[data-club-filter-link]").forEach((link) => {
+      const url = new URL(link.href)
+      if (query) url.searchParams.set("q", query)
+      else url.searchParams.delete("q")
+      link.href = url.toString()
+    })
+  }
+}

@@ -1,13 +1,24 @@
 <% if @page.first? %>
   <%= turbo_stream.update "book_clubs_list" do %>
+    <% if @page.records.empty? %>
+      <% if club_query.present? %>
+        <%= render "users/empty", text: t(".no_results", query: club_query), action: t(".clear_search"), path: book_clubs_path(filter: club_filter) %>
+      <% elsif club_filter == "my" %>
+        <%= render "users/empty", text: t(".no_my_clubs"), action: t(".browse_all"), path: book_clubs_path(filter: "all") %>
+      <% elsif club_filter != "all" %>
+        <%= render "users/empty", text: t(".no_filtered"), action: t(".browse_all"), path: book_clubs_path(filter: "all") %>
+      <% else %>
+        <%= render "users/empty", text: t(".no_clubs"), action: (t(".start_club") if current_user), path: new_book_club_path %>
+      <% end %>
+    <% end %>
     <% @page.records.each do |club| %>
-      <%= render "book_clubs/card", club: club, joined_club_ids: @joined_club_ids %>
+      <%= render "book_clubs/card", club: club, joined_club_ids: @joined_club_ids, next_reads: @next_reads %>
     <% end %>
   <% end %>
 <% else %>
   <%= turbo_stream.append "book_clubs_list" do %>
     <% @page.records.each do |club| %>
-      <%= render "book_clubs/card", club: club, joined_club_ids: @joined_club_ids %>
+      <%= render "book_clubs/card", club: club, joined_club_ids: @joined_club_ids, next_reads: @next_reads %>
     <% end %>
   <% end %>
 <% end %>
