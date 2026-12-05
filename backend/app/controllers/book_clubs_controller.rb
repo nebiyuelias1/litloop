@@ -72,13 +72,18 @@ class BookClubsController < ApplicationController
 
   private
 
-  # Active chip on the clubs page. Members land on their own clubs; visitors on all.
+  # Active chip on the clubs page. Members with clubs land on their own; visitors
+  # and members who have not joined one yet land on all, where they can find one.
   def club_filter
     @club_filter ||= begin
       requested = params[:filter].presence_in(CLUB_FILTERS)
       requested = nil if requested == "my" && !current_user
-      requested || (current_user ? "my" : "all")
+      requested || (viewer_has_clubs? ? "my" : "all")
     end
+  end
+
+  def viewer_has_clubs?
+    current_user.present? && (current_user.book_club_members.exists? || current_user.owned_book_clubs.exists?)
   end
   helper_method :club_filter
 

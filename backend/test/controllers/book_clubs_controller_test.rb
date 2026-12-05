@@ -543,4 +543,11 @@ class BookClubsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#book_clubs_list[aria-live]", 0
     assert_select "h2.sr-only", text: "All Clubs"
   end
+  test "clubs page defaults members without clubs to all clubs" do
+    sign_in users(:three)
+    get book_clubs_path
+
+    assert_select "nav[aria-label='Filter clubs'] a[aria-current=page]", text: "All Clubs"
+    assert_select "turbo-frame#book_clubs_page_1[src*='filter=all']"
+  end
 end
