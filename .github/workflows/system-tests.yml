@@ -28,7 +28,9 @@ jobs:
       RAILS_ENV: test
       # Give Turbo navigations time to settle.
       CAPYBARA_MAX_WAIT: "10"
-      GOOGLE_BOOKS_API_KEY: ${{ secrets.GOOGLE_BOOKS_API_KEY }}
+      # Four Chromes at once overload the Mac mini (pages took over 10s to
+      # render); two keep it responsive.
+      SYSTEM_TEST_WORKERS: "2"
     defaults:
       run:
         working-directory: ./backend

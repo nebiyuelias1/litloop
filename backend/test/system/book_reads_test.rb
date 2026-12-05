@@ -75,19 +75,19 @@ class BookReadsTest < ApplicationSystemTestCase
     within "#poll_options" do
       # Enter first option
       within ".poll-option-field:nth-child(1)" do
-        fill_in "Enter book title or search...", with: "The Great Gatsby"
+        type_poll_option "The Great Gatsby"
       end
 
       # Enter second option
       within ".poll-option-field:nth-child(2)" do
-        fill_in "Enter book title or search...", with: "1984"
+        type_poll_option "1984"
       end
 
       click_button "Add Another Option"
 
       # Enter third option
       within ".poll-option-field:nth-child(3)" do
-        fill_in "Enter book title or search...", with: "Brave New World"
+        type_poll_option "Brave New World"
       end
     end
 
@@ -184,6 +184,17 @@ class BookReadsTest < ApplicationSystemTestCase
 
   private
 
+  # Typing searches books, and the results list then opens over what's below
+  # (e.g. "Add Another Option"). Wait for it, then close it with a click
+  # outside, as a person would, so the next click can't land on it.
+  def type_poll_option(title)
+    fill_in "Enter book title or search...", with: title
+    results = find("[data-book-autocomplete-target='results']", visible: :all)
+    results.assert_matches_selector(:css, ":not(.hidden)")
+    page.document.find("h1").click # page.document: outside the within block
+    results.assert_matches_selector(:css, ".hidden", visible: :all)
+  end
+
   def pick_datetime(label, target, hour:, minute:)
     fieldset = find("fieldset[data-controller='date-picker']", text: label)
     fieldset.find("div[data-action='click->date-picker#togglePopover']").click
@@ -195,10 +206,14 @@ class BookReadsTest < ApplicationSystemTestCase
 
     fieldset.find("[data-date-picker-target='daysGrid'] button[data-day='#{target.day}']").click
 
-    if fieldset.has_selector?("[data-date-picker-target='hourSelect']", visible: true)
+    # Date-only pickers close on the day; date-and-time ones stay open for
+    # the time. wait: 0, as the time selects are there at once or not at all.
+    if fieldset.has_selector?("[data-date-picker-target='hourSelect']", visible: true, wait: 0)
       fieldset.find("[data-date-picker-target='hourSelect']").select(hour.to_s.rjust(2, "0"))
       fieldset.find("[data-date-picker-target='minuteSelect']").select(minute.to_s.rjust(2, "0"))
-      fieldset.find("div[data-action='click->date-picker#togglePopover']").click
+      # Close it by clicking outside; the open popover covers its own field.
+      page.document.find("h1").click
+      fieldset.assert_no_selector("[data-date-picker-target='popover']", visible: true)
     end
   end
 
