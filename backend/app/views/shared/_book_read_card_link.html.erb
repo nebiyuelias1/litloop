@@ -1,7 +1,9 @@
 <% club ||= book_read.book_club %>
 <% show_club_name = local_assigns.fetch(:show_club_name, true) %>
 
-<div class="relative">
+<%# min-w-0: in a grid or flex row the card would otherwise grow to fit its
+    one-line (truncated) description and location instead of ellipsizing them. %>
+<div class="relative min-w-0">
   <%= render "shared/book_read_card",
   book_read: book_read,
   book: book_read.book,
