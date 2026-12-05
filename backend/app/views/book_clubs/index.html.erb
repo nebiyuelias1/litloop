@@ -38,7 +38,7 @@
     data: { club_search_target: "input", action: "input->club-search#perform" } %>
   <% end %>
 
-  <%# One active scope at a time; links keep the current search %>
+  <%# One active scope at a time; links keep the current search and push history, so Back returns to the previous filter %>
   <%# Chips wrap rather than scroll, so none is clipped off-screen on phones %>
   <nav aria-label="<%= t(".filters_label") %>" class="mb-4 mt-2">
     <ul class="flex flex-wrap gap-2">
@@ -48,7 +48,7 @@
           <%= link_to t(".filters.#{filter}"),
           book_clubs_path({ filter: filter, q: club_query.presence }.compact),
           aria: { current: (active ? "page" : nil) },
-          data: { club_filter_link: true, turbo_action: "replace" },
+          data: { club_filter_link: true },
           class: "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary #{active ? "border-primary bg-primary text-primary-contrast" : "border-border bg-surface text-content-subtle hover:border-primary/40 hover:text-primary"}" %>
         </li>
       <% end %>
