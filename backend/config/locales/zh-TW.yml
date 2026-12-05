@@ -595,6 +595,10 @@ zh-TW:
       no_results: "沒有與「%{query}」相符的讀書會。"
       clear_search: "清除搜尋"
       no_filtered: "這裡還沒有讀書會。"
+      searching: "正在搜尋…"
+      results:
+        one: "1 個讀書會"
+        other: "%{count} 個讀書會"
       filters:
         my: "我的讀書會"
         all: "全部讀書會"
@@ -609,3 +613,7 @@ zh-TW:
       cancel_request: "取消加入申請"
       cancelling: "正在取消..."
       cancel_request_confirm: "確定要取消加入申請嗎？"
+  avatar_group:
+    more_members:
+      one: "還有 1 位成員"
+      other: "還有 %{count} 位成員"

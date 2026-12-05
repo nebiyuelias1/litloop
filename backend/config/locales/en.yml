@@ -590,6 +590,10 @@ en:
       no_results: "No clubs match “%{query}”."
       clear_search: "Clear search"
       no_filtered: "No clubs here yet."
+      searching: "Searching…"
+      results:
+        one: "1 club"
+        other: "%{count} clubs"
       filters:
         my: "My Clubs"
         all: "All Clubs"
@@ -604,3 +608,7 @@ en:
       cancel_request: "Cancel Join Request"
       cancelling: "Cancelling..."
       cancel_request_confirm: "Are you sure you want to cancel your join request?"
+  avatar_group:
+    more_members:
+      one: "1 more member"
+      other: "%{count} more members"

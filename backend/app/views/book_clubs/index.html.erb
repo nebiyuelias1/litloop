@@ -5,7 +5,8 @@
   class="mx-auto w-full max-w-[56rem] pb-24 sm:pb-0"
   data-controller="club-search"
   data-club-search-url-value="<%= book_clubs_path %>"
-  data-club-search-filter-value="<%= club_filter %>">
+  data-club-search-filter-value="<%= club_filter %>"
+  data-club-search-searching-value="<%= t(".searching") %>">
   <header class="mb-5 flex items-center justify-between gap-4">
     <h1 class="title title-lg font-bold text-content"><%= t(".title") %></h1>
     <% if user_signed_in? %>
@@ -53,7 +54,10 @@
     </ul>
   </nav>
 
-  <div id="book_clubs_list" class="flex flex-col gap-3" aria-live="polite"></div>
+  <h2 class="sr-only"><%= t(".filters.#{club_filter}") %></h2>
+  <%# Screen readers hear a short result line here, never the whole list %>
+  <p id="book_clubs_status" role="status" class="sr-only" data-club-search-target="status"></p>
+  <div id="book_clubs_list" class="flex flex-col gap-3"></div>
 
   <div id="pagination_placeholder">
     <%= turbo_frame_tag "book_clubs_page_1",

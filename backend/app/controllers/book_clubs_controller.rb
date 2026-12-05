@@ -9,6 +9,7 @@ class BookClubsController < ApplicationController
       @clubs = filter_clubs(@clubs)
       @clubs = search_clubs(@clubs) if club_query.present?
       set_page_and_extract_portion_from @clubs
+      @total_clubs = @clubs.count if @page.first?
       @next_reads = BookClub.next_reads_for(@page.records)
 
       @next_page = @page.next_param

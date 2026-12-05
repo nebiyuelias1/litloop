@@ -604,6 +604,10 @@ am:
       no_results: "ከ“%{query}” ጋር የሚዛመድ ክለብ የለም።"
       clear_search: "ፍለጋውን አጽዳ"
       no_filtered: "እዚህ እስካሁን ክለብ የለም።"
+      searching: "በመፈለግ ላይ…"
+      results:
+        one: "1 ክለብ"
+        other: "%{count} ክለቦች"
       filters:
         my: "የእኔ ክለቦች"
         all: "ሁሉም ክለቦች"
@@ -618,3 +622,7 @@ am:
       cancel_request: "የመቀላቀል ጥያቄን ሰርዝ"
       cancelling: "በመሰረዝ ላይ..."
       cancel_request_confirm: "የመቀላቀል ጥያቄዎን መሰረዝ ይፈልጋሉ?"
+  avatar_group:
+    more_members:
+      one: "ተጨማሪ 1 አባል"
+      other: "ተጨማሪ %{count} አባላት"

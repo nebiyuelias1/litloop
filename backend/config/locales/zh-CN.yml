@@ -595,6 +595,10 @@ zh-CN:
       no_results: "没有与“%{query}”匹配的读书会。"
       clear_search: "清除搜索"
       no_filtered: "这里还没有读书会。"
+      searching: "正在搜索…"
+      results:
+        one: "1 个读书会"
+        other: "%{count} 个读书会"
       filters:
         my: "我的读书会"
         all: "全部读书会"
@@ -609,3 +613,7 @@ zh-CN:
       cancel_request: "取消加入申请"
       cancelling: "正在取消..."
       cancel_request_confirm: "确定要取消加入申请吗？"
+  avatar_group:
+    more_members:
+      one: "还有 1 位成员"
+      other: "还有 %{count} 位成员"

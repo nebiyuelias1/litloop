@@ -524,4 +524,13 @@ class BookClubsControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Filter clubs'] a[href*='q=abc']", 4
     assert_select "turbo-frame#book_clubs_page_1[src*='filter=upcoming'][src*='q=abc']"
   end
+  test "clubs page announces a short result count instead of reading the list" do
+    get_clubs_page(filter: "all")
+    assert_match %r{<turbo-stream action="update" target="book_clubs_status"><template>#{BookClub.count} clubs</template>}, response.body
+
+    get book_clubs_path
+    assert_select "p#book_clubs_status[role=status]"
+    assert_select "#book_clubs_list[aria-live]", 0
+    assert_select "h2.sr-only", text: "All Clubs"
+  end
 end

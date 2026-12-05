@@ -1,4 +1,5 @@
 <% if @page.first? %>
+  <%= turbo_stream.update "book_clubs_status", t(".results", count: @total_clubs) %>
   <%= turbo_stream.update "book_clubs_list" do %>
     <% if @page.records.empty? %>
       <% if club_query.present? %>

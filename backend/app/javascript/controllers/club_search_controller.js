@@ -8,8 +8,8 @@ import { Turbo } from "@hotwired/turbo-rails"
 // in-flight request is aborted when a newer query starts, so a slow response
 // can never overwrite fresher results.
 export default class extends Controller {
-  static targets = ["input", "skeleton"]
-  static values = { url: String, filter: String }
+  static targets = ["input", "skeleton", "status"]
+  static values = { url: String, filter: String, searching: String }
 
   connect() {
     this.lastQuery = this.inputTarget.value.trim()
@@ -62,6 +62,7 @@ export default class extends Controller {
   // Skeletons are the loading state. Dropping the old lazy next-page frame
   // stops it appending clubs from the previous query.
   showLoading() {
+    this.statusTarget.textContent = this.searchingValue
     document.getElementById("book_clubs_list")?.replaceChildren()
     const placeholder = document.getElementById("pagination_placeholder")
     placeholder?.replaceChildren(this.skeletonTarget.content.cloneNode(true))

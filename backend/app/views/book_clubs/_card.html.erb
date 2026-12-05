@@ -86,6 +86,14 @@
       <% end %>
     </div>
 
+    <%# Stretched link: the whole card opens the club without wrapping the buttons in an anchor.
+        It precedes the controls so keyboard users reach the club before its action. %>
+    <%= link_to book_club_path(club),
+    data: { turbo_frame: "_top" },
+    class: "absolute inset-0 z-10 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" do %>
+      <span class="sr-only"><%= club.name %></span>
+    <% end %>
+
     <%# Controls sit above the stretched link (z-20 over z-10) so they stay clickable %>
     <div class="relative z-20 mt-auto shrink-0 @xl:mt-0 @xl:w-40">
       <% if user_signed_in? && club.owner == current_user %>
@@ -127,13 +135,6 @@
         leave_button_class: "#{action_class} btn-secondary" %>
       <% end %>
     </div>
-
-    <%# Stretched link: the whole card opens the club without wrapping the buttons in an anchor %>
-    <%= link_to book_club_path(club),
-    data: { turbo_frame: "_top" },
-    class: "absolute inset-0 z-10 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" do %>
-      <span class="sr-only"><%= club.name %></span>
-    <% end %>
   </article>
 
   <% if club.is_private && !is_member && user_signed_in? && !pending_request %>
