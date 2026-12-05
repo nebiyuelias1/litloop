@@ -22,9 +22,15 @@ Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetWithoutWildcardOrigi
 # Book search falls back to Google Books when the local catalogue has few
 # matches. In the browser tests that meant real API calls: slow, rate limited
 # (429s on CI) and a tripped circuit breaker. Search only the local books here;
-# the provider has its own tests with stubbed HTTP.
+# the provider has its own tests with stubbed HTTP. Only while a system test
+# runs, so those provider tests still reach the real code in a shared run
+# (e.g. test:all).
 module NoGoogleBooksInSystemTests
-  def search = []
+  mattr_accessor :active, default: false
+
+  def search
+    NoGoogleBooksInSystemTests.active ? [] : super
+  end
 end
 BookLookup::Providers::GoogleBooks.prepend(NoGoogleBooksInSystemTests)
 
@@ -40,7 +46,12 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     parallelize workers: Integer(ENV.fetch("SYSTEM_TEST_WORKERS", [ Concurrent.processor_count, 4 ].min)), threshold: 0
   end
 
-  teardown { Warden.test_reset! }
+  setup { NoGoogleBooksInSystemTests.active = true }
+
+  teardown do
+    Warden.test_reset!
+    NoGoogleBooksInSystemTests.active = false
+  end
 
   # Slower CI machines (e.g. the self-hosted Mac mini) can take longer than
   # Capybara's 2s default to finish a Turbo navigation. CI raises it via
