@@ -21,7 +21,8 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: @me.to_s
     assert_includes response.body, @me.anonymized_email
     assert_select "header a[href=?][aria-label]", edit_user_registration_path
-    assert_select "header form[action=?] button[aria-label]", destroy_user_session_path
+    # Sign out lives in Settings now
+    assert_select "header form[action=?]", destroy_user_session_path, count: 0
   end
 
   test "someone else's profile shows them, without their email or account controls" do

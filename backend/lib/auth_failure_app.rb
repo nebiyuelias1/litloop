@@ -8,6 +8,15 @@ class AuthFailureApp < Devise::FailureApp
   # a page the person asked for, so sign-in shouldn't return there.
   NATIVE_TAB_ROOTS = %w[/profile].freeze
 
+  # A wrong password re-renders the sign-in page with 422. The sign-in form
+  # isn't a Turbo form, so in the apps that's a full page load, and Hotwire
+  # Native shows its own "Error loading page" for any error status instead of
+  # our page. Answer those with 200 so the form and its message show.
+  def recall
+    super
+    response[0] = 200 if response[0] == 422 && native_app? && request.headers["X-Turbo-Request-Id"].blank?
+  end
+
   protected
 
   # Only for builds that rebuild their tabs after signing in (bridge

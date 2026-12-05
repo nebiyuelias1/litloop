@@ -3,6 +3,7 @@
 one:
   email: user1@example.com
   encrypted_password: "<%= BCrypt::Password.create('password123', cost: 4) %>"
+  password_set_at: <%= Time.current.to_fs(:db) %>
   name: "Test User One"
   username: "testuser1"
   admin: true
@@ -11,6 +12,7 @@ one:
 two:
   email: user2@example.com
   encrypted_password: "<%= BCrypt::Password.create('password123', cost: 4) %>"
+  password_set_at: <%= Time.current.to_fs(:db) %>
   name: "Test User Two"
   username: "testuser2"
   admin: false
@@ -19,6 +21,7 @@ two:
 three:
   email: user3@example.com
   encrypted_password: "<%= BCrypt::Password.create('password123', cost: 4) %>"
+  password_set_at: <%= Time.current.to_fs(:db) %>
   name: "Test User Three"
   username: "testuser3"
   admin: false

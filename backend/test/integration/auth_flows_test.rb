@@ -162,18 +162,18 @@ class AuthFlowsTest < ActionDispatch::IntegrationTest
   test "language switcher links to GET routes after validation errors" do
     post user_registration_path, params: { user: { name: "", email: "bad", password: "123", password_confirmation: "456" } }
     assert_response :unprocessable_content
-    assert_select "a[lang=am][href=?]", new_user_registration_path(locale: :am)
+    assert_select "a[lang=am][href=?]", new_user_registration_path(locale: :am, choose_locale: 1)
 
     put user_password_path, params: { user: { reset_password_token: "bad-token", password: "123", password_confirmation: "456" } }
     assert_response :unprocessable_content
-    assert_select "a[lang=am][href=?]", edit_user_password_path(locale: :am, reset_password_token: "bad-token")
+    assert_select "a[lang=am][href=?]", edit_user_password_path(choose_locale: 1, locale: :am, reset_password_token: "bad-token")
 
     post user_session_path, params: { user: { email: users(:one).email, password: "wrong-password" } }
     assert_response :unprocessable_content
-    assert_select "a[lang=am][href=?]", new_user_session_path(locale: :am)
+    assert_select "a[lang=am][href=?]", new_user_session_path(locale: :am, choose_locale: 1)
 
     get edit_user_password_path(reset_password_token: "keep-me")
     assert_response :success
-    assert_select "a[lang=am][href=?]", edit_user_password_path(locale: :am, reset_password_token: "keep-me")
+    assert_select "a[lang=am][href=?]", edit_user_password_path(choose_locale: 1, locale: :am, reset_password_token: "keep-me")
   end
 end

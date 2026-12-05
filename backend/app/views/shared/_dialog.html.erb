@@ -1,32 +1,54 @@
-<% id = local_assigns.fetch(:id) %>
-<% title = local_assigns.fetch(:title, nil) %>
-<% box_class = local_assigns.fetch(:box_class, "bg-surface border border-border shadow-xl rounded-2xl max-w-md p-6 relative") %>
-<% modal_class = local_assigns.fetch(:modal_class, "modal modal-bottom sm:modal-middle") %>
-<% box_attributes = local_assigns.fetch(:box_attributes, {}) %>
+<%#
+  The app's one sheet: a full-width bottom sheet on phones, a centered dialog
+  from 640px. Every dialog renders through here so they share size, padding,
+  header and close control.
+  Locals:
+    - id: String (required)
+    - title: String (serif heading; may be html_safe)
+    - size: :md (28rem, default) or :lg (42rem, for lists such as members)
+    - box_class: String, extra classes for the box (not its shell)
+    - box_attributes: Hash, attributes for the box (e.g. a Stimulus controller)
+    - footer: captured HTML, pinned below the scrolling body
+%>
+<%
+  id = local_assigns.fetch(:id)
+  title = local_assigns[:title]
+  width = local_assigns.fetch(:size, :md).to_sym == :lg ? "sm:max-w-2xl" : "sm:max-w-md"
+  box_attributes = local_assigns.fetch(:box_attributes, {})
+%>
+<dialog id="<%= id %>" class="modal modal-bottom sm:modal-middle" aria-labelledby="<%= "#{id}_title" if title.present? %>">
+  <%# Below sm the sheet spans the screen (DaisyUI's bottom sheet right-aligns a
+      narrower box); from sm it is a centered card. %>
+  <div class="modal-box relative flex max-h-[85dvh] w-full max-w-none flex-col gap-0 rounded-t-2xl rounded-b-none border border-b-0 border-border bg-surface p-0 shadow-xl sm:rounded-2xl sm:border-b <%= width %> <%= local_assigns[:box_class] %>" <%= tag.attributes(box_attributes) %>>
+    <div class="flex shrink-0 items-start gap-3 px-5 pt-5 pb-4 sm:px-6">
+      <% if title.present? %>
+        <%# Opening focuses the title, so screen readers start there and the
+            close button doesn't open with a focus ring. %>
+        <h2 id="<%= id %>_title" tabindex="-1" autofocus class="title min-w-0 flex-1 pt-1.5 outline-none text-lg font-bold leading-snug text-content"><%= title %></h2>
+      <% else %>
+        <span class="flex-1"></span>
+      <% end %>
+      <form method="dialog" class="-mr-2 shrink-0">
+        <button class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-content-subtle transition-colors hover:bg-background hover:text-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          aria-label="<%= t("close_dialog") %>">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </form>
+    </div>
 
-<dialog id="<%= id %>" class="<%= modal_class %>">
-  <div class="modal-box flex flex-col max-h-[85vh] <%= box_class %>" <%= tag.attributes(box_attributes) %>>
-    <form method="dialog">
-      <button class="btn btn-sm btn-circle btn-ghost absolute right-4 top-4 text-content-muted hover:text-content" aria-label="<%= t("close_dialog") %>">✕</button>
-    </form>
-
-    <% if title.present? %>
-      <div class="shrink-0 pr-10 mb-4">
-        <h2 class="text-lg font-bold text-content"><%= title %></h2>
-      </div>
-    <% end %>
-
-    <div class="flex-1 overflow-y-auto min-h-0">
+    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6 <%= local_assigns[:footer].present? ? "pb-5" : "pb-[max(1.5rem,env(safe-area-inset-bottom))]" %>">
       <%= yield %>
     </div>
 
     <% if local_assigns[:footer].present? %>
-      <div class="shrink-0 pt-4 border-t border-border mt-4">
+      <div class="shrink-0 border-t border-border px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-5">
         <%= footer %>
       </div>
     <% end %>
   </div>
   <form method="dialog" class="modal-backdrop">
-    <button><%= t("close") %></button>
+    <button tabindex="-1"><%= t("close") %></button>
   </form>
 </dialog>

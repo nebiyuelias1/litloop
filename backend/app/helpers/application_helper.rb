@@ -68,9 +68,10 @@ module ApplicationHelper
   # Path to the current page in `locale`. On non-GET re-renders (e.g. a 422
   # validation error from POST /users or PUT /users/password), link to the
   # matching GET form action instead of a POST/PUT-only route.
+  # choose_locale: the choice is saved on the account (ApplicationController#remember_chosen_locale).
   def locale_switch_path(locale)
     if request.get? || request.head?
-      query = request.query_parameters.merge("locale" => locale.to_s).to_query
+      query = request.query_parameters.merge("locale" => locale.to_s, "choose_locale" => "1").to_query
       return "#{request.path}?#{query}"
     end
 
@@ -80,15 +81,15 @@ module ApplicationHelper
     end
 
     if fallback_action
-      options = { action: fallback_action, locale: locale, only_path: true }
+      options = { action: fallback_action, locale: locale, choose_locale: 1, only_path: true }
       if fallback_action == :edit && (token = params.dig(:user, :reset_password_token).presence)
         options[:reset_password_token] = token
       end
       url_for(options)
     else
-      root_path(locale: locale)
+      root_path(locale: locale, choose_locale: 1)
     end
   rescue ActionController::UrlGenerationError
-    root_path(locale: locale)
+    root_path(locale: locale, choose_locale: 1)
   end
 end

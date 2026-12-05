@@ -1,114 +1,252 @@
-<% content_for :title, t("titles.account_settings") %>
-<div class="max-w-3xl mx-auto py-8 sm:py-12">
-  <div class="mb-6">
-    <%= link_to profile_path, class: "inline-flex items-center text-sm font-medium text-content-subtle hover:text-accent transition-colors group" do %>
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5 mr-1 group-hover:-translate-x-1 transition-transform">
-        <path fill-rule="evenodd" d="M17 10a.75.75 0 01-.75.75H5.612l4.158 3.96a.75.75 0 11-1.04 1.08l-5.5-5.25a.75.75 0 010-1.08l5.5-5.25a.75.75 0 111.04 1.08L5.612 9.25H16.25A.75.75 0 0117 10z" clip-rule="evenodd" />
-      </svg>
-      Back to Profile
-    <% end %>
-  </div>
+<% content_for :title, t("users.settings.title") %>
+<%
+  panel = "rounded-2xl border border-border bg-surface"
+  focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  password_fields = %i[current_password password password_confirmation]
+  password_errors = password_fields.any? { |field| resource.errors[field].any? }
+  provider = resource.placeholder_email_provider
+  owned_clubs = resource.owned_book_clubs.order(:name).pluck(:name)
+%>
+<div class="mx-auto max-w-2xl">
+  <h1 class="title text-2xl font-bold text-content"><%= t("users.settings.title") %></h1>
 
-  <div class="bg-surface rounded-3xl shadow-sm border border-border overflow-hidden">
-    <div class="p-6 sm:p-10">
-      <div class="mb-8">
-        <h1 class="title title-lg text-content font-bold">Edit Settings</h1>
-        <p class="mt-2 text-content-subtle">Update your account information and security settings.</p>
-      </div>
+  <%# Profile: what other readers see. Saves without a password. %>
+  <section aria-labelledby="settings-profile" class="mt-6 <%= panel %>">
+    <%= form_for(resource, as: resource_name, url: user_profile_path, method: :patch,
+          html: { multipart: true, data: { controller: "avatar-picker submit-once",
+            action: "submit->submit-once#lock turbo:submit-end->submit-once#unlock",
+            submit_once_busy_label_value: t("users.settings.saving"),
+            avatar_picker_max_bytes_value: User::MAX_PHOTO_SIZE,
+            avatar_picker_types_value: User::ALLOWED_PHOTO_TYPES.join(","),
+            avatar_picker_type_error_value: t("activerecord.errors.models.user.attributes.photo.invalid_type"),
+            avatar_picker_size_error_value: t("activerecord.errors.models.user.attributes.photo.too_large") } }) do |f| %>
+      <div class="p-5 sm:p-6">
+        <h2 id="settings-profile" class="title text-lg font-bold text-content"><%= t("users.settings.profile") %></h2>
+        <p class="mt-1 text-sm text-content-subtle"><%= t("users.settings.profile_lede") %></p>
 
-      <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, class: "space-y-8" }) do |f| %>
-        <%= render "devise/shared/error_messages", resource: resource %>
-
-        <%# Account Section %>
-        <section class="space-y-6">
-          <h2 class="title title-sm text-content font-semibold border-b border-border pb-2">Account Information</h2>
-
-          <div class="grid grid-cols-1 gap-6">
-            <div>
-              <%= f.label :email, class: "block text-sm font-medium text-content mb-1" %>
-              <%= f.email_field :email, autofocus: true, autocomplete: "email",
-                  class: "block w-full px-4 py-3 rounded-xl border-border bg-surface text-content placeholder:text-content-muted focus:border-primary focus:ring-primary sm:text-sm transition-colors" %>
-            </div>
-
-            <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-              <div class="rounded-xl bg-yellow-50 p-4 border border-yellow-100">
-                <div class="flex">
-                  <div class="flex-shrink-0">
-                    <svg class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
-                      <path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
-                    </svg>
-                  </div>
-                  <div class="ml-3">
-                    <p class="text-sm text-yellow-700">
-                      Currently waiting confirmation for: <span class="font-bold"><%= resource.unconfirmed_email %></span>
-                    </p>
-                  </div>
-                </div>
-              </div>
-            <% end %>
-          </div>
-        </section>
-
-        <%# Password Section %>
-        <section class="space-y-6">
-          <div class="flex items-center justify-between border-b border-border pb-2">
-            <h2 class="title title-sm text-content font-semibold">Security</h2>
-            <span class="text-xs text-content-muted font-normal italic">Leave blank if you don't want to change it</span>
+        <div class="mt-5 flex items-center gap-4 sm:gap-5">
+          <div class="relative shrink-0">
+            <%= render "shared/avatar", user: resource, link: false,
+                classes: "h-20 w-20 sm:h-24 sm:w-24 border border-border bg-background text-2xl font-bold text-primary" %>
+            <%# The picked file, before it is saved %>
+            <img data-avatar-picker-target="preview" alt=""
+              class="absolute inset-0 hidden h-full w-full rounded-[28%] border border-border object-cover">
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div>
-              <%= f.label :password, "New Password", class: "block text-sm font-medium text-content mb-1" %>
-              <%= f.password_field :password, autocomplete: "new-password",
-                  class: "block w-full px-4 py-3 rounded-xl border-border bg-surface text-content placeholder:text-content-muted focus:border-primary focus:ring-primary sm:text-sm transition-colors" %>
-              <% if @minimum_password_length %>
-                <p class="mt-2 text-xs text-content-muted"><%= @minimum_password_length %> characters minimum</p>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="btn-secondary cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary">
+                <svg class="mr-1.5 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z" />
+                </svg>
+                <span data-avatar-picker-target="label"
+                  data-picked-label="<%= t("users.settings.choose_another") %>"><%= resource.picture? ? t("users.settings.change_photo") : t("users.settings.upload_photo") %></span>
+                <%= f.file_field :photo, accept: User::ALLOWED_PHOTO_TYPES.join(","), class: "sr-only",
+                    aria: { describedby: "settings-photo-hint" },
+                    data: { avatar_picker_target: "input", action: "change->avatar-picker#pick" } %>
+              </label>
+              <% if resource.picture? %>
+                <button type="submit" form="remove-photo" data-avatar-picker-target="remove"
+                  class="inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium text-content-subtle transition-colors hover:text-error cursor-pointer <%= focus %>">
+                  <%= t("users.settings.remove_photo") %>
+                </button>
               <% end %>
             </div>
-
-            <div>
-              <%= f.label :password_confirmation, "Confirm New Password", class: "block text-sm font-medium text-content mb-1" %>
-              <%= f.password_field :password_confirmation, autocomplete: "new-password",
-                  class: "block w-full px-4 py-3 rounded-xl border-border bg-surface text-content placeholder:text-content-muted focus:border-primary focus:ring-primary sm:text-sm transition-colors" %>
-            </div>
+            <p id="settings-photo-hint" class="mt-2 text-xs text-content-muted"><%= t("users.settings.photo_hint") %></p>
+            <% photo_error = resource.errors[:photo].first %>
+            <p data-avatar-picker-target="error" role="alert"
+              class="mt-1 text-xs font-medium text-error <%= 'hidden' if photo_error.blank? %>"><%= photo_error %></p>
           </div>
-        </section>
-
-        <%# Confirmation Section %>
-        <section class="space-y-6 bg-background rounded-2xl p-6 border border-border">
-          <div>
-            <h2 class="title title-sm text-content font-semibold mb-1">Confirm Changes</h2>
-            <p class="text-sm text-content-subtle">We need your current password to save these changes.</p>
-          </div>
-
-          <div>
-            <%= f.label :current_password, class: "block text-sm font-medium text-content mb-1" %>
-            <%= f.password_field :current_password, autocomplete: "current-password",
-                class: "block w-full px-4 py-3 rounded-xl border-border focus:border-primary focus:ring-primary sm:text-sm bg-surface text-content placeholder:text-content-muted shadow-sm transition-colors" %>
-          </div>
-        </section>
-
-        <div class="pt-4">
-          <%= f.submit "Save Changes", class: "w-full flex justify-center py-4 px-4 border border-transparent rounded-2xl shadow-sm text-lg font-bold text-primary-contrast bg-primary hover:bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all cursor-pointer" %>
         </div>
-      <% end %>
 
-      <%# Danger Zone %>
-      <div class="mt-16 pt-8 border-t border-border">
-        <h3 class="title title-sm text-red-600 font-bold mb-2">Danger Zone</h3>
-        <p class="text-sm text-content-subtle mb-6">Once you delete your account, there is no going back. Please be certain.</p>
+        <%= render "components/input", form: f, name: :name, label: t("users.settings.name"),
+            autocomplete: "name", required: true, required_marker: false, classes: "mt-5",
+            hint: t("users.settings.name_hint"), error: resource.errors[:name].first %>
 
-        <div class="flex items-center justify-between p-6 rounded-2xl border border-red-100 bg-red-50/30">
-          <div class="max-w-md">
-            <h4 class="title title-sm text-content font-bold">Delete Account</h4>
-            <p class="text-xs text-content-subtle mt-1">Permanently remove your account and all your data from <%= app_name %>.</p>
+        <% bio_error = resource.errors[:bio].first %>
+        <fieldset class="fieldset mt-3 w-full" data-controller="char-count" data-char-count-max-value="<%= User::BIO_MAX_LENGTH %>">
+          <legend class="fieldset-legend mb-1 w-full text-sm font-medium text-content">
+            <%= f.label :bio, t("users.settings.bio"), class: "w-full cursor-pointer" %>
+          </legend>
+          <%= f.text_area :bio, rows: 3, maxlength: User::BIO_MAX_LENGTH,
+              placeholder: t("users.settings.bio_placeholder"),
+              aria: { describedby: "user_bio_hint#{' user_bio_error' if bio_error}", invalid: bio_error.present? || nil },
+              data: { char_count_target: "input", action: "input->char-count#update" },
+              class: "textarea textarea-bordered w-full min-h-24 resize-y [field-sizing:content] text-base leading-relaxed sm:text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all #{'textarea-error' if bio_error}" %>
+          <div id="user_bio_hint" class="mt-1 flex items-start justify-between gap-3 text-xs text-content-muted">
+            <p><%= t("users.settings.bio_hint") %></p>
+            <p class="shrink-0 tabular-nums" data-char-count-target="count" aria-hidden="true"></p>
           </div>
-          <%= button_to "Delete", registration_path(resource_name),
-              data: { confirm: "Are you sure you want to delete your account? This action cannot be undone.", turbo_confirm: "Are you sure you want to delete your account? This action cannot be undone." },
-              method: :delete,
-              class: "inline-flex items-center px-4 py-2 border border-red-300 shadow-sm text-sm font-medium rounded-xl text-red-700 bg-surface hover:bg-red-50 transition-colors" %>
-        </div>
+          <% if bio_error %>
+            <p id="user_bio_error" class="text-xs font-medium text-error"><%= bio_error %></p>
+          <% end %>
+        </fieldset>
       </div>
+
+      <div class="flex justify-end border-t border-border px-5 py-4 sm:px-6">
+        <%= f.button t("users.settings.save_profile"), type: "submit", data: { submit_once_target: "button" },
+            class: "btn-primary w-full justify-center cursor-pointer active:scale-[0.98] transition sm:w-auto #{focus}" %>
+      </div>
+    <% end %>
+  </section>
+  <%= form_with url: user_profile_photo_path, method: :delete, id: "remove-photo", class: "hidden" do %><% end %>
+
+  <%# Preferences: rows that apply at once, no Save button. %>
+  <section aria-labelledby="settings-preferences" class="mt-6 <%= panel %>">
+    <h2 id="settings-preferences" class="title px-5 pt-5 pb-2 text-lg font-bold text-content sm:px-6"><%= t("users.settings.preferences") %></h2>
+    <%# Saved on the account (choose_locale), then this page reloads in it; the
+        apps rebuild their tabs in the new language. %>
+    <form action="<%= edit_user_registration_path %>" method="get" data-turbo-action="replace"
+      class="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
+      <label for="settings-language" class="text-sm font-medium text-content"><%= t("users.settings.language") %></label>
+      <select id="settings-language" name="locale" onchange="this.form.requestSubmit()"
+        class="select select-bordered select-sm w-auto min-w-36 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+        <% [ [ "English", :en ], [ "አማርኛ", :am ], [ "简体中文", :"zh-CN" ], [ "繁體中文", :"zh-TW" ] ].each do |label, code| %>
+          <option value="<%= code %>" lang="<%= code %>" <%= "selected" if I18n.locale == code %>><%= label %></option>
+        <% end %>
+      </select>
+      <input type="hidden" name="choose_locale" value="1">
+      <noscript><button class="btn-secondary"><%= t("users.settings.apply") %></button></noscript>
+    </form>
+  </section>
+
+  <%# Sign-in: how this member gets in. The address is shown, not edited. %>
+  <section aria-labelledby="settings-sign-in" class="mt-6 <%= panel %>">
+    <div class="p-5 sm:p-6">
+      <h2 id="settings-sign-in" class="title text-lg font-bold text-content"><%= t("users.settings.sign_in") %></h2>
+
+      <dl class="mt-4">
+        <% if provider %>
+          <dt class="text-sm font-medium text-content"><%= t("users.settings.signs_in_with") %></dt>
+          <dd class="mt-1 text-sm text-content-subtle"><%= t("users.settings.provider.#{provider}") %></dd>
+        <% else %>
+          <dt class="text-sm font-medium text-content"><%= t("users.settings.email") %></dt>
+          <dd class="mt-1 break-all text-sm text-content-subtle"><%= resource.email %></dd>
+          <% if resource.google_uid.present? %>
+            <dd class="mt-1 text-xs text-content-muted"><%= t("users.settings.google_linked") %></dd>
+          <% end %>
+        <% end %>
+      </dl>
     </div>
-  </div>
+
+    <% if resource.real_email? && !resource.password_set? %>
+      <%# No password they know (made at Google sign-up): no "current password" to
+          ask for, so the reset link sets the first one. %>
+      <div class="flex flex-col gap-3 border-t border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div>
+          <p class="text-sm font-medium text-content"><%= t("users.settings.password") %></p>
+          <p class="mt-1 text-sm text-content-subtle">
+            <%= t(resource.google_uid.present? ? "users.settings.password_not_set_google" : "users.settings.password_not_set") %>
+          </p>
+        </div>
+        <%= button_to t("users.settings.password_setup"), user_password_setup_path,
+              form: { class: "shrink-0", data: { controller: "submit-once", action: "submit->submit-once#lock" } },
+              data: { submit_once_target: "button" },
+              class: "btn-secondary w-full justify-center cursor-pointer active:scale-[0.98] transition sm:w-auto #{focus}" %>
+      </div>
+    <% elsif resource.real_email? %>
+      <details class="group border-t border-border" <%= "open" if password_errors %>>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-b-2xl px-5 py-4 text-sm font-medium text-primary transition-colors hover:text-accent group-open:rounded-none sm:px-6 [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+          <%= t("users.settings.change_password") %>
+          <svg class="h-4 w-4 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+          </svg>
+        </summary>
+
+        <%= form_for(resource, as: resource_name, url: registration_path(resource_name), method: :put,
+              html: { class: "space-y-1 px-5 pb-5 sm:px-6 sm:pb-6", data: { controller: "submit-once",
+                action: "submit->submit-once#lock turbo:submit-end->submit-once#unlock",
+                submit_once_busy_label_value: t("users.settings.saving") } }) do |f| %>
+          <%= render "components/input", form: f, field_type: :password, name: :current_password,
+              label: t("users.settings.current_password"), autocomplete: "current-password",
+              required: true, required_marker: false, toggle_password: true,
+              error: resource.errors[:current_password].first %>
+          <p class="pb-2 text-xs text-content-muted">
+            <%= t("users.settings.forgot_current_html",
+                  link: link_to(t("users.settings.set_by_email"), new_user_password_path, class: "auth-link-quiet")) %>
+          </p>
+          <%= render "components/input", form: f, field_type: :password, name: :password,
+              label: t("auth.fields.new_password"), autocomplete: "new-password",
+              required: true, required_marker: false, toggle_password: true,
+              hint: (t("auth.fields.password_hint", count: @minimum_password_length) if @minimum_password_length),
+              error: resource.errors[:password].first %>
+          <%= render "components/input", form: f, field_type: :password, name: :password_confirmation,
+              label: t("auth.fields.password_confirmation"), autocomplete: "new-password",
+              required: true, required_marker: false, toggle_password: true,
+              error: resource.errors[:password_confirmation].first %>
+          <div class="flex justify-end pt-3">
+            <%= f.button t("users.settings.update_password"), type: "submit", data: { submit_once_target: "button" },
+                class: "btn-primary w-full justify-center cursor-pointer active:scale-[0.98] transition sm:w-auto #{focus}" %>
+          </div>
+        <% end %>
+      </details>
+    <% end %>
+  </section>
+
+  <%# About & session: quiet links, then sign out. %>
+  <section aria-labelledby="settings-about" class="mt-6 <%= panel %>">
+    <h2 id="settings-about" class="title px-5 pt-5 pb-2 text-lg font-bold text-content sm:px-6"><%= t("users.settings.about") %></h2>
+    <ul class="divide-y divide-border">
+      <% [ [ t("users.settings.privacy"), privacy_path ], [ t("users.settings.terms"), terms_path ] ].each do |label, path| %>
+        <li>
+          <%= link_to path, class: "flex items-center justify-between gap-3 px-5 py-4 text-sm font-medium text-content transition-colors hover:text-primary sm:px-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary" do %>
+            <span><%= label %></span>
+            <svg class="h-4 w-4 shrink-0 text-content-muted" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg>
+          <% end %>
+        </li>
+      <% end %>
+      <li>
+        <%= button_to destroy_user_session_path, method: :delete, data: { turbo: false }, form: { class: "contents" },
+            class: "flex w-full cursor-pointer items-center justify-between gap-3 rounded-b-2xl px-5 py-4 text-left text-sm font-medium text-content transition-colors hover:text-error sm:px-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary" do %>
+          <span><%= t("users.settings.sign_out") %></span>
+          <svg class="h-4 w-4 shrink-0 text-content-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" /></svg>
+        <% end %>
+      </li>
+    </ul>
+  </section>
+
+  <%# Delete: last, apart, and behind a confirmation. %>
+  <section aria-labelledby="settings-delete" class="mt-6 rounded-2xl border border-error/25 bg-surface p-5 sm:p-6">
+    <h2 id="settings-delete" class="title text-lg font-bold text-content"><%= t("users.settings.delete.title") %></h2>
+    <p class="mt-1 max-w-prose text-sm text-content-subtle"><%= t("users.settings.delete.lede") %></p>
+    <button type="button" onclick="document.getElementById('delete-account-dialog').showModal()"
+      class="mt-4 inline-flex items-center rounded-lg border border-error/40 px-4 py-2 text-sm font-medium text-error transition-colors hover:border-error hover:bg-error/5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error">
+      <%= t("users.settings.delete.open") %>
+    </button>
+  </section>
 </div>
+
+<% footer = capture do %>
+  <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+    <form method="dialog">
+      <button class="btn-secondary w-full justify-center cursor-pointer sm:w-auto <%= focus %>"><%= t("users.settings.delete.cancel") %></button>
+    </form>
+    <%= button_to t("users.settings.delete.confirm"), registration_path(resource_name), method: :delete,
+        data: { turbo: false }, form: { class: "contents" },
+        class: "inline-flex w-full items-center justify-center rounded-lg border border-error px-4 py-2 text-sm font-semibold text-error transition-colors hover:bg-error/10 cursor-pointer sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error" %>
+  </div>
+<% end %>
+<%= render layout: "shared/dialog", locals: { id: "delete-account-dialog", title: t("users.settings.delete.dialog_title"), footer: footer } do %>
+  <p class="text-sm text-content"><%= t("users.settings.delete.dialog_lede") %></p>
+  <ul class="mt-4 space-y-2.5 text-sm text-content-subtle">
+    <li class="flex gap-2.5">
+      <span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-content-muted" aria-hidden="true"></span>
+      <span><%= t("users.settings.delete.removed") %></span>
+    </li>
+    <% if owned_clubs.any? %>
+      <li class="flex gap-2.5">
+        <span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-content-muted" aria-hidden="true"></span>
+        <span><%= t("users.settings.delete.owned_clubs", count: owned_clubs.size, clubs: owned_clubs.to_sentence) %></span>
+      </li>
+    <% end %>
+    <li class="flex gap-2.5">
+      <span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-content-muted" aria-hidden="true"></span>
+      <span><%= t("users.settings.delete.hosted_reads") %></span>
+    </li>
+    <li class="flex gap-2.5">
+      <span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-content-muted" aria-hidden="true"></span>
+      <span><%= t("users.settings.delete.questions_kept") %></span>
+    </li>
+  </ul>
+<% end %>

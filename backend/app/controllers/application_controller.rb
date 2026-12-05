@@ -10,6 +10,8 @@ class ApplicationController < ActionController::Base
   prepend_before_action :remember_signed_in_user_key
 
   before_action :set_locale
+  before_action :remember_chosen_locale
+  after_action :show_form_errors_in_native_app
   before_action :show_flash_held_for_landing_page
   after_action :forget_flash_shown_on_landing_page
 
@@ -39,14 +41,48 @@ class ApplicationController < ActionController::Base
     request.user_agent.to_s.include?(NATIVE_GOOGLE_SIGN_IN_MARKER)
   end
 
+  # ?locale= wins (it rides on every link), then the member's saved language,
+  # then English. The saved language is what the apps' tabs open in: they load
+  # plain paths like /library.
   def set_locale
-    locale = params[:locale]
-    matched_locale = I18n.available_locales.find { |l| l.to_s.downcase == locale.to_s.downcase }
-    I18n.locale = (matched_locale || I18n.default_locale)
+    I18n.locale = available_locale(params[:locale]) || saved_locale || I18n.default_locale
   end
 
+  # Links leave ?locale= off when the page is already in the language they'd
+  # fall back to anyway.
   def default_url_options
-    (I18n.locale == I18n.default_locale) ? {} : { locale: I18n.locale }
+    (I18n.locale == (saved_locale || I18n.default_locale)) ? {} : { locale: I18n.locale }
+  end
+
+  # The language menu and Settings add ?choose_locale=1 to say "this is my
+  # language now": save it on the account, then load the page without the flag.
+  # The apps rebuild their tabs, so every tab switches, not just this one.
+  CHOOSE_LOCALE_PARAM = "choose_locale".freeze
+
+  def remember_chosen_locale
+    return unless request.get? && params[CHOOSE_LOCALE_PARAM].present?
+
+    if user_signed_in? && current_user.locale != I18n.locale.to_s
+      current_user.update_column(:locale, I18n.locale.to_s)
+      @saved_locale = I18n.locale
+      session[:reset_native_navigation] = true if hotwire_native_app?
+    end
+
+    query = request.query_parameters.except(CHOOSE_LOCALE_PARAM)
+    redirect_to [ request.path, query.to_query.presence ].compact.join("?")
+  end
+
+  def available_locale(code)
+    return if code.blank?
+
+    I18n.available_locales.find { |locale| locale.to_s.casecmp?(code.to_s) }
+  end
+
+  # Not for renders without a request's Warden (e.g. broadcasts).
+  def saved_locale
+    return @saved_locale if defined?(@saved_locale)
+
+    @saved_locale = (available_locale(current_user&.locale) if request.env["warden"])
   end
 
   def set_time_zone(&block)
@@ -201,6 +237,17 @@ class ApplicationController < ActionController::Base
   end
 
   private
+
+  # Forms that aren't Turbo forms (sign up, for one) are full page loads in the
+  # apps, and Hotwire Native swaps a 422 for its "Error loading page" screen.
+  # Send the same page with 200 so the errors beside the fields show. Turbo
+  # requests and browsers keep the 422. (Sign in fails in AuthFailureApp#recall.)
+  def show_form_errors_in_native_app
+    return unless response.status == 422 && hotwire_native_app?
+    return if request.headers["X-Turbo-Request-Id"].present?
+
+    response.status = 200
+  end
 
   def user_device_language
     @user_device_language ||= begin

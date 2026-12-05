@@ -6,7 +6,7 @@
   locals: {
     id: "rsvp_dialog",
     title: "#{t('rsvp_dialog_title')} (#{t('people_going', count: going_count)}#{waitlisted_records.any? ? ", #{t('people_waitlisted', count: waitlisted_records.size)}" : ''})",
-    box_class: "bg-surface border border-border shadow-xl rounded-2xl max-w-2xl p-6 relative"
+    size: :lg
   } do %>
   <div class="p-0 bg-surface space-y-6">
     <%# Going section %>

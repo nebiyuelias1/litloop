@@ -24,6 +24,12 @@ Rails.application.routes.draw do
     passwords: "users/passwords",
     confirmations: "users/confirmations"
   }
+  # Settings (/users/edit): name and photo save without the current password.
+  devise_scope :user do
+    patch "users/profile", to: "users/registrations#update_profile", as: :user_profile
+    delete "users/profile/photo", to: "users/registrations#remove_photo", as: :user_profile_photo
+    post "users/password/setup", to: "users/registrations#send_password_setup", as: :user_password_setup
+  end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

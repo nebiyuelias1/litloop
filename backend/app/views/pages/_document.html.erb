@@ -1,0 +1,29 @@
+<%#
+  A long-form document (privacy, terms) as one Book Page sheet in the reading column.
+  Locals:
+    - title: String
+    - updated_on: Date the wording last changed. Change it together with the text,
+      never automatically: a legal page must not claim edits it didn't have.
+    - related: [label, path], the companion document linked below the sheet
+%>
+<article class="mx-auto max-w-2xl">
+  <div class="rounded-3xl border border-border bg-surface px-5 py-8 sm:px-10 sm:py-12">
+    <header class="border-b border-border pb-6">
+      <h1 class="title text-3xl font-bold text-content sm:text-4xl"><%= title %></h1>
+      <p class="mt-3 text-sm text-content-muted">
+        Last updated: <time datetime="<%= updated_on.iso8601 %>"><%= updated_on.strftime("%B %-d, %Y") %></time>
+      </p>
+    </header>
+
+    <div class="document-prose mt-8">
+      <%= yield %>
+    </div>
+  </div>
+
+  <% if local_assigns[:related] %>
+    <% label, path = related %>
+    <p class="mt-6 text-center text-sm text-content-subtle">
+      <%= link_to label, path, class: "rounded font-medium text-primary underline decoration-primary/40 underline-offset-[3px] transition-colors hover:text-accent hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" %>
+    </p>
+  <% end %>
+</article>
