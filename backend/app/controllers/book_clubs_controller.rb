@@ -33,6 +33,17 @@ class BookClubsController < ApplicationController
       .includes(:book, :book_swap, :host, :discussion_questions, book_read_rsvps: :user)
       .where("meetup_time < ?", now)
       .order(meetup_time: :desc)
+
+    if @club.private_info_visible_to?(current_user)
+      page_size = BookClubMember::DIALOG_PAGE_SIZE
+      rows = @club.book_club_members.includes(:user).ordered_for(@club).limit(page_size + 1).to_a
+      @members = rows.first(page_size)
+      @members_count = @club.book_club_members.count
+      @members_next_page = rows.size > page_size ? 2 : nil
+      @current_user_is_admin = user_signed_in? && @club.book_club_members.exists?(user: current_user, role: :admin)
+      @current_user_is_owner = user_signed_in? && @club.owner_id == current_user.id
+      @pending_membership_requests = @current_user_is_owner ? @club.pending_membership_requests.to_a : []
+    end
   end
 
   def new

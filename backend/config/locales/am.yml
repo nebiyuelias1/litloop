@@ -245,6 +245,7 @@ am:
       month_year: "%B %Y"
       agenda_day: "%A፣ %B %-d"
       weekday_day: "%a %-d"
+      member_joined: "%b %-d፣ %Y"
     day_names: [እሑድ, ሰኞ, ማክሰኞ, ረቡዕ, ሐሙስ, ዓርብ, ቅዳሜ]
 
   time:
@@ -524,3 +525,23 @@ am:
       required: "*አስፈላጊ"
       show_password: "የይለፍ ቃሉን አሳይ"
       hide_password: "የይለፍ ቃሉን ደብቅ"
+  book_clubs:
+    members_dialog:
+      title: "የክለብ አባላት"
+      pending_requests: "በመጠባበቅ ላይ ያሉ የመቀላቀያ ጥያቄዎች"
+      member_column: "አባል"
+      role_column: "ሚና"
+      joined_column: "የተቀላቀለበት"
+      joined_on: "የተቀላቀለው %{date}"
+      no_name: "ስም አልተሰጠም"
+      reject: "ውድቅ አድርግ"
+      rejecting: "ውድቅ በማድረግ ላይ…"
+      member_actions: "ለ%{name} እርምጃዎች"
+      make_admin: "አስተዳዳሪ አድርግ"
+      demote_to_member: "ወደ አባል ዝቅ አድርግ"
+      remove_member: "አባል አስወግድ"
+      remove_member_confirm: "ይህን አባል ማስወገድ እንደሚፈልጉ እርግጠኛ ነዎት?"
+      show_more: "ተጨማሪ አሳይ"
+      loading: "በመጫን ላይ…"
+      empty: "እስካሁን አባላት የሉም።"
+      not_authorized: "የዚህን ክለብ አባላት ለማየት ፈቃድ የለዎትም።"

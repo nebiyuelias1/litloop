@@ -159,7 +159,7 @@ class MembershipRequestsControllerTest < ActionDispatch::IntegrationTest
 
     # Approved request row removed, member row appended, member count updated
     assert_match(/turbo-stream action="remove" target="membership_request_#{request.id}"/, @response.body)
-    assert_match(/turbo-stream action="append" target="members_tbody"/, @response.body)
+    assert_match(/turbo-stream action="append" target="members_list"/, @response.body)
     assert_match(/turbo-stream action="update" targets="\[data-members-count\]"/, @response.body)
 
     # Pending indicator badge and dialog header count stay in sync (one left)

@@ -14,6 +14,28 @@
   <%# Keep the avatar stack, member count and viewer role badge in sync %>
   <%= render "book_clubs/membership_summary_streams", club: @book_club %>
 
+  <% if @status.present? %>
+    <%= turbo_stream.update_all "[data-members-count]" do %>
+      <%= @book_club.book_club_members.count %>
+    <% end %>
+  <% end %>
+
+  <% if @status == "joined" %>
+    <%= turbo_stream.remove "members_empty_state" %>
+    <%= turbo_stream.append "members_list" do %>
+      <%= render "book_club_members/member_row",
+          membership: @membership,
+          club: @book_club,
+          current_user_is_admin: false %>
+    <% end %>
+  <% elsif @status == "left" %>
+    <% if @book_club.is_private %>
+      <%= turbo_stream.remove "members_dialog" %>
+    <% else %>
+      <%= turbo_stream.remove dom_id(@membership) %>
+    <% end %>
+  <% end %>
+
   <%# Leaving a private club: restore the apply dialog inside its show-page
     container. The container exists only on the show page, so this is a no-op
     on carousels where the replaced card already carries its own dialog. %>

@@ -1,21 +1,20 @@
 <%= turbo_stream.remove dom_id(@membership_request) %>
 
 <% if @book_club.pending_membership_requests.none? %>
-  <%= turbo_stream.update "pending_requests_section" do %>
-    <div id="pending_requests_section"></div>
-  <% end %>
+  <%= turbo_stream.update "pending_requests_section", "" %>
 <% end %>
 
-<%= turbo_stream.append "members_tbody" do %>
+<%= turbo_stream.remove "members_empty_state" %>
+
+<%= turbo_stream.append "members_list" do %>
   <%= render "book_club_members/member_row",
-  membership: @membership,
-  club: @book_club,
-  is_last: true,
-  current_user_is_admin: true %>
+      membership: @membership,
+      club: @book_club,
+      current_user_is_admin: true %>
 <% end %>
 
 <%= turbo_stream.update_all "[data-members-count]" do %>
-  <%= @book_club.members.size %>
+  <%= @book_club.book_club_members.count %>
 <% end %>
 
 <%# Keep the show-page avatar stack and member count in sync %>

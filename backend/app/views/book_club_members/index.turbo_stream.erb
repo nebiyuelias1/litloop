@@ -1,0 +1,19 @@
+<% @members.each do |membership| %>
+  <%# Guard against duplicates if a member was already appended by approve/join on an earlier page %>
+  <%= turbo_stream.remove dom_id(membership) %>
+<% end %>
+
+<%= turbo_stream.append "members_list" do %>
+  <% @members.each do |membership| %>
+    <%= render "book_club_members/member_row",
+        membership: membership,
+        club: @book_club,
+        current_user_is_admin: @current_user_is_admin %>
+  <% end %>
+<% end %>
+
+<%= turbo_stream.replace "members_pagination" do %>
+  <%= render "book_club_members/pagination",
+      club: @book_club,
+      next_page: @next_page %>
+<% end %>

@@ -236,6 +236,7 @@ zh-TW:
       month_year: "%Y年%-m月"
       agenda_day: "%-m月%-d日 %A"
       weekday_day: "%-d日 %a"
+      member_joined: "%Y年%-m月%-d日"
     day_names: [週日, 週一, 週二, 週三, 週四, 週五, 週六]
 
   time:
@@ -515,3 +516,23 @@ zh-TW:
       required: "*必填"
       show_password: "顯示密碼"
       hide_password: "隱藏密碼"
+  book_clubs:
+    members_dialog:
+      title: "讀書會成員"
+      pending_requests: "待處理的加入申請"
+      member_column: "成員"
+      role_column: "身份"
+      joined_column: "加入時間"
+      joined_on: "加入於 %{date}"
+      no_name: "未填寫姓名"
+      reject: "拒絕"
+      rejecting: "正在拒絕…"
+      member_actions: "%{name} 的操作"
+      make_admin: "設為管理員"
+      demote_to_member: "降為一般成員"
+      remove_member: "移除成員"
+      remove_member_confirm: "確定要移除這位成員嗎？"
+      show_more: "顯示更多"
+      loading: "正在載入…"
+      empty: "目前沒有成員。"
+      not_authorized: "你沒有權限查看該讀書會的成員。"

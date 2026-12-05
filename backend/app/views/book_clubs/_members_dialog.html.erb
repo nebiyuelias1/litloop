@@ -1,0 +1,103 @@
+<%#
+  Club members dialog: shows pending join requests (owner-only) and a
+  paginated, mobile-friendly member list matching the RSVP dialog's clean
+  layout.
+  Locals:
+    - club: BookClub
+    - members: Array<BookClubMember> (first page)
+    - members_count: Integer (optional, defaults to club.book_club_members.count)
+    - next_page: Integer | nil
+    - current_user_is_admin: Boolean
+    - current_user_is_owner: Boolean
+    - pending_requests: Array<MembershipRequest>
+%>
+<% members_count ||= club.book_club_members.count %>
+<%= render layout: "shared/dialog",
+  locals: {
+    id: "members_dialog",
+    title: safe_join([ t("book_clubs.members_dialog.title"), " (", tag.span(members_count, data: { members_count: "" }), ")" ]),
+    box_class: "bg-surface border border-border shadow-xl rounded-2xl max-w-2xl p-6 relative"
+  } do %>
+  <div id="pending_requests_section">
+    <% if current_user_is_owner && pending_requests.any? %>
+      <div class="mb-6 border-b border-border pb-5">
+        <h3 class="mb-3 text-sm font-semibold text-content">
+          <%= t("book_clubs.members_dialog.pending_requests") %>
+          (<span data-pending-requests-count><%= pending_requests.size %></span>)
+        </h3>
+        <ul id="pending_requests_list" class="divide-y divide-border">
+          <% pending_requests.each do |request| %>
+            <% requester_name = request.user.name.presence || request.user.username.presence || t("book_clubs.members_dialog.no_name") %>
+            <li id="<%= dom_id(request) %>" class="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+              <div class="flex min-w-0 flex-1 items-center gap-3">
+                <%= render "shared/avatar",
+                    user: request.user,
+                    classes: "w-10 h-10 ring-2 ring-surface bg-primary text-primary-contrast text-sm font-semibold" %>
+                <div class="min-w-0 flex-1">
+                  <div class="truncate text-sm font-medium text-content"><%= requester_name %></div>
+                  <% if request.user.anonymized_email.present? %>
+                    <div class="truncate text-xs text-content-subtle"><%= request.user.anonymized_email %></div>
+                  <% end %>
+                </div>
+              </div>
+              <div class="flex shrink-0 items-center gap-2 pl-[52px] sm:pl-0">
+                <%= button_to t("approve"),
+                    approve_book_club_membership_request_path(club, request),
+                    method: :patch,
+                    form: {
+                      data: {
+                        turbo_frame: "_top",
+                      },
+                    },
+                    class: "btn btn-primary btn-sm" %>
+                <%= render "components/button",
+                    label: t("book_clubs.members_dialog.reject"),
+                    type: "link",
+                    url: reject_book_club_membership_request_path(club, request),
+                    variant: "negative",
+                    size: "sm",
+                    full_width: false,
+                    data: {
+                      turbo_submits_with: t("book_clubs.members_dialog.rejecting"),
+                      turbo_method: :patch,
+                    } %>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+
+  <div>
+    <div class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-surface py-2.5 text-xs font-semibold uppercase tracking-wider text-content-subtle">
+      <span><%= t("book_clubs.members_dialog.member_column") %></span>
+      <div class="flex shrink-0 items-center gap-3">
+        <span class="hidden sm:inline-block sm:w-28 sm:text-right"><%= t("book_clubs.members_dialog.joined_column") %></span>
+        <span class="min-w-[4.75rem] text-right"><%= t("book_clubs.members_dialog.role_column") %></span>
+        <% if current_user_is_admin %>
+          <span class="w-8" aria-hidden="true"></span>
+        <% end %>
+      </div>
+    </div>
+
+    <ul id="members_list" class="divide-y divide-border">
+      <% if members.any? %>
+        <% members.each do |membership| %>
+          <%= render "book_club_members/member_row",
+              membership: membership,
+              club: club,
+              current_user_is_admin: current_user_is_admin %>
+        <% end %>
+      <% else %>
+        <li id="members_empty_state" class="py-8 text-center text-sm text-content-muted">
+          <%= t("book_clubs.members_dialog.empty") %>
+        </li>
+      <% end %>
+    </ul>
+
+    <%= render "book_club_members/pagination",
+        club: club,
+        next_page: next_page %>
+  </div>
+<% end %>

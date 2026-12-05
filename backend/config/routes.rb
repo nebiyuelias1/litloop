@@ -74,7 +74,7 @@ Rails.application.routes.draw do
     end
 
     resource :membership, controller: "book_club_members", only: [ :create, :destroy ]
-    resources :members, controller: "book_club_members", only: [ :update, :destroy ]
+    resources :members, controller: "book_club_members", only: [ :index, :update, :destroy ]
     resources :membership_requests, only: [ :create ] do
       member do
         patch :approve
