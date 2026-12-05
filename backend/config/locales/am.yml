@@ -608,6 +608,7 @@ am:
       results:
         one: "1 ክለብ"
         other: "%{count} ክለቦች"
+      no_upcoming: "በሚቀጥሉት %{days} ቀናት የሚገናኝ ክለብ የለም።"
       filters:
         my: "የእኔ ክለቦች"
         all: "ሁሉም ክለቦች"

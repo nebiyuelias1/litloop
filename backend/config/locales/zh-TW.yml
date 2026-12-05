@@ -599,6 +599,7 @@ zh-TW:
       results:
         one: "1 個讀書會"
         other: "%{count} 個讀書會"
+      no_upcoming: "未來 %{days} 天內沒有讀書會聚會。"
       filters:
         my: "我的讀書會"
         all: "全部讀書會"

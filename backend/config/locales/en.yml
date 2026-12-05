@@ -594,6 +594,7 @@ en:
       results:
         one: "1 club"
         other: "%{count} clubs"
+      no_upcoming: "No clubs are meeting in the next %{days} days."
       filters:
         my: "My Clubs"
         all: "All Clubs"

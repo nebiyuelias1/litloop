@@ -487,14 +487,24 @@ class BookClubsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#book_club_#{book_clubs(:two).id}", 0
   end
 
-  test "clubs page meeting soon filter only lists clubs with a future meetup" do
-    BookRead.where(book_club: book_clubs(:two)).update_all(meetup_time: 2.days.ago)
+  test "clubs page meeting soon filter only lists clubs meeting within 30 days" do
     BookRead.where(book_club: book_clubs(:one)).update_all(meetup_time: 2.days.from_now)
+    BookRead.where(book_club: book_clubs(:two)).update_all(meetup_time: 60.days.from_now)
+    past = BookClub.create!(name: "Past Readers", owner: users(:two))
 
     get_clubs_page(filter: "upcoming")
 
     assert_select "#book_club_#{book_clubs(:one).id}"
     assert_select "#book_club_#{book_clubs(:two).id}", 0
+    assert_select "#book_club_#{past.id}", 0
+  end
+
+  test "clubs page meeting soon empty state names the window" do
+    BookRead.update_all(meetup_time: 2.days.ago)
+
+    get_clubs_page(filter: "upcoming")
+
+    assert_match "No clubs are meeting in the next 30 days.", response.body
   end
 
   test "clubs page defaults signed-in members to their own clubs and visitors to all" do

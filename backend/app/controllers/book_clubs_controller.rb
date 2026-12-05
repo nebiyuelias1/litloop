@@ -67,6 +67,8 @@ class BookClubsController < ApplicationController
   end
 
   CLUB_FILTERS = %w[my all upcoming open].freeze
+  # "Meeting Soon" = a meetup within this window, so the label stays honest.
+  MEETING_SOON_WINDOW = 30.days
 
   private
 
@@ -88,7 +90,8 @@ class BookClubsController < ApplicationController
   def filter_clubs(clubs)
     case club_filter
     when "my" then clubs.where(id: @joined_club_ids).or(BookClub.where(owner_id: current_user.id))
-    when "upcoming" then clubs.where(id: BookRead.where(meetup_time: Time.current..).select(:book_club_id))
+    when "upcoming"
+      clubs.where(id: BookRead.where(meetup_time: Time.current..MEETING_SOON_WINDOW.from_now).select(:book_club_id))
     when "open" then clubs.public_clubs
     else clubs
     end

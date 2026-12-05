@@ -599,6 +599,7 @@ zh-CN:
       results:
         one: "1 个读书会"
         other: "%{count} 个读书会"
+      no_upcoming: "未来 %{days} 天内没有读书会聚会。"
       filters:
         my: "我的读书会"
         all: "全部读书会"

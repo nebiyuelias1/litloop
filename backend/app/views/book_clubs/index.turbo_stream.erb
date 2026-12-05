@@ -6,6 +6,8 @@
         <%= render "users/empty", text: t(".no_results", query: club_query), action: t(".clear_search"), path: book_clubs_path(filter: club_filter) %>
       <% elsif club_filter == "my" %>
         <%= render "users/empty", text: t(".no_my_clubs"), action: t(".browse_all"), path: book_clubs_path(filter: "all") %>
+      <% elsif club_filter == "upcoming" %>
+        <%= render "users/empty", text: t(".no_upcoming", days: BookClubsController::MEETING_SOON_WINDOW.in_days.to_i), action: t(".browse_all"), path: book_clubs_path(filter: "all") %>
       <% elsif club_filter != "all" %>
         <%= render "users/empty", text: t(".no_filtered"), action: t(".browse_all"), path: book_clubs_path(filter: "all") %>
       <% else %>
