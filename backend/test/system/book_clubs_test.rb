@@ -217,4 +217,23 @@ class BookClubsTest < ApplicationSystemTestCase
       assert_text "Reader Number #{format('%02d', total_extra - 1)}"
     end
   end
+
+  test "members dialog stays closed when navigating back after clicking a member avatar" do
+    @club.book_club_members.create!(user: users(:two))
+    visit book_club_path(@club)
+
+    find("button[onclick*='members_dialog']").click
+    assert_selector "#members_dialog[open]"
+
+    within "#members_dialog" do
+      find("a[href='#{user_path(users(:two))}']").click
+    end
+
+    assert_current_path user_path(users(:two))
+
+    page.go_back
+
+    assert_current_path book_club_path(@club)
+    assert_no_selector "#members_dialog[open]"
+  end
 end
