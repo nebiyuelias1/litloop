@@ -49,7 +49,7 @@
       </div>
 
       <div class="min-w-0">
-        <h3 class="title title-sm line-clamp-2 font-bold text-content transition-colors group-hover:text-primary"><%= club.name %></h3>
+        <h3 class="title title-sm line-clamp-2 text-balance font-bold text-content transition-colors group-hover:text-primary"><%= club.name %></h3>
 
         <div class="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-content-subtle">
           <% if can_see_private && club.members.any? %>
@@ -78,7 +78,7 @@
       </div>
 
       <% if club.description.present? %>
-        <p class="col-span-2 mt-3 line-clamp-2 text-sm leading-relaxed text-content-subtle @xl:col-span-1 @xl:col-start-2 @xl:mt-2"><%= club.description %></p>
+        <p class="col-span-2 mt-3 line-clamp-2 text-pretty text-sm leading-relaxed text-content-subtle @xl:col-span-1 @xl:col-start-2 @xl:mt-2"><%= club.description %></p>
       <% end %>
 
       <% if next_read %>
