@@ -27,8 +27,14 @@
   <% else %>
     <%= user.name_initial %>
   <% end %>
-  <% if user.respond_to?(:avatar_url) && user.avatar_url.present? %>
-    <img src="<%= user.avatar_url %>" alt="" loading="lazy" referrerpolicy="no-referrer"
+  <%# The member's own upload wins over the picture their sign-in provider reported. %>
+  <% picture = if user.respond_to?(:photo) && user.photo.attached? && user.photo.persisted?
+                 rails_representation_path(user.photo.variant(:avatar))
+               elsif user.respond_to?(:avatar_url)
+                 user.avatar_url.presence
+               end %>
+  <% if picture %>
+    <img src="<%= picture %>" alt="" loading="lazy" referrerpolicy="no-referrer"
       data-controller="image-fallback" data-action="error->image-fallback#fail"
       class="absolute inset-0 w-full h-full object-cover">
   <% end %>

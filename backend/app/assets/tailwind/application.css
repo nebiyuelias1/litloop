@@ -165,3 +165,59 @@
   border-color: var(--color-error);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-error) 20%, transparent);
 }
+
+/* Long-form documents (privacy, terms): Ink body at 1rem on a Book Page sheet,
+   serif section heads, Deep Spruce links. Keeps markup in the views plain. */
+.document-prose {
+  color: var(--color-content);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.document-prose > * + * {
+  margin-top: 1rem;
+}
+/* Every section opens with the same air, after an intro paragraph too */
+.document-prose > * + section {
+  margin-top: 2.5rem;
+}
+.document-prose h2 {
+  font-family: var(--font-serif);
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
+  margin-bottom: 0.75rem;
+  scroll-margin-top: 6rem; /* clears the sticky header when linked to */
+}
+.document-prose section > * + * {
+  margin-top: 0.75rem;
+}
+.document-prose ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.document-prose li + li {
+  margin-top: 0.5rem;
+}
+.document-prose li::marker {
+  color: var(--color-content-muted);
+}
+.document-prose strong {
+  font-weight: 600;
+}
+.document-prose a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+  text-underline-offset: 3px;
+  transition: color 150ms, text-decoration-color 150ms;
+}
+.document-prose a:hover {
+  color: var(--color-accent);
+  text-decoration-color: currentColor;
+}
+.document-prose a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}

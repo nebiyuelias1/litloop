@@ -8,7 +8,8 @@
 <%= render layout: "devise/shared/auth_page", locals: {
       title: t("auth.sign_in.title"),
       lede: t("auth.sign_in.lede"),
-      footer: footer
+      footer: footer,
+      agreement: true
     } do %>
   <%= render "devise/shared/error_messages", resource: resource, fields: %i[email password] %>
 

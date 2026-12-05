@@ -7,7 +7,7 @@ class BookReadRsvpsController < ApplicationController
 
   def create
     @rsvp = BookReadRsvp.rsvp!(book_read: @book_read, user: current_user, status: :going)
-    @rsvp_users = @book_read.book_read_rsvps.going.includes(:user).map(&:user)
+    @rsvp_users = @book_read.book_read_rsvps.going.includes(user: { photo_attachment: :blob }).map(&:user)
     @waitlisted_count = @book_read.book_read_rsvps.waitlisted.count
 
     respond_to do |format|
@@ -19,7 +19,7 @@ class BookReadRsvpsController < ApplicationController
   def update
     status = params.dig(:book_read_rsvp, :status) || :going
     @rsvp = BookReadRsvp.rsvp!(book_read: @book_read, user: current_user, status: status)
-    @rsvp_users = @book_read.book_read_rsvps.going.includes(:user).map(&:user)
+    @rsvp_users = @book_read.book_read_rsvps.going.includes(user: { photo_attachment: :blob }).map(&:user)
     @waitlisted_count = @book_read.book_read_rsvps.waitlisted.count
 
     respond_to do |format|

@@ -69,7 +69,7 @@
     locals: {
       id: "members_dialog",
       title: "Club Members (<span data-members-count>#{@club.members.size}</span>)".html_safe,
-      box_class: "bg-surface border border-border shadow-xl rounded-2xl max-w-2xl p-6 relative"
+      size: :lg
     } do %>
     <div id="pending_requests_section">
       <% if current_user_is_owner && @club.pending_membership_requests.any? %>
@@ -115,7 +115,7 @@
     </div>
 
     <% body_content = capture do %>
-      <% @club.book_club_members.includes(:user).order(role: :desc, created_at: :asc).each_with_index do |membership, row_idx| %>
+      <% @club.book_club_members.includes(user: { photo_attachment: :blob }).order(role: :desc, created_at: :asc).each_with_index do |membership, row_idx| %>
         <%= render "book_club_members/member_row",
         membership: membership,
         club: @club,

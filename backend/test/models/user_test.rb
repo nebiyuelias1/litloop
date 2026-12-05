@@ -12,7 +12,7 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
-  test "from_line_auth updates existing user instead of creating a new one" do
+  test "from_line_auth signs in an existing user without overwriting the name they chose" do
     existing = User.create!(
       line_id: "U_existing_line",
       name: "Old Name",
@@ -26,7 +26,7 @@ class UserTest < ActiveSupport::TestCase
     assert_no_difference("User.count") do
       user = User.from_line_auth(profile)
       assert_equal existing.id, user.id
-      assert_equal "New Name", user.name
+      assert_equal "Old Name", user.name
     end
   end
 
@@ -38,6 +38,41 @@ class UserTest < ActiveSupport::TestCase
       "name" => "Google Reader",
       "picture" => "https://lh3.googleusercontent.com/a/photo"
     }.merge(overrides)
+  end
+
+  test "Google sign-up has no chosen password; choosing one later records it" do
+    user = User.from_google_auth(google_claims)
+    assert_not user.password_set?
+
+    user.reset_password("chosen-password-1", "chosen-password-1")
+    assert user.reload.password_set?
+  end
+
+  test "a password chosen at sign-up counts as set, and Google linking keeps it" do
+    user = User.create!(name: "Reader", email: "reader@gmail.com", password: "password123", confirmed_at: Time.current)
+    assert user.password_set?
+
+    User.from_google_auth(google_claims("email" => "reader@gmail.com"))
+    assert user.reload.password_set?
+  end
+
+  test "an unconfirmed account taken over by Google sign-in loses its chosen password" do
+    user = User.new(name: "Squatter", email: "reader@gmail.com", password: "password123")
+    user.skip_confirmation_notification!
+    user.save!
+    assert user.password_set?
+
+    User.from_google_auth(google_claims("email" => "reader@gmail.com"))
+    assert_not user.reload.password_set?
+  end
+
+  test "a photo removed in Settings stays removed at the next Google sign-in" do
+    user = User.from_google_auth(google_claims)
+    assert_equal "https://lh3.googleusercontent.com/a/photo", user.avatar_url
+
+    user.remove_picture!
+    User.from_google_auth(google_claims)
+    assert_nil user.reload.avatar_url
   end
 
   test "from_google_auth creates a confirmed user" do

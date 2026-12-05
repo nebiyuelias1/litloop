@@ -1,76 +1,58 @@
 <% content_for :title, "Privacy Policy - #{app_name}" %>
 
-<div class="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-  <div class="bg-surface shadow-md rounded-lg p-6 sm:p-10 text-content">
-    <h1 class="title title-lg font-bold text-content border-b border-primary pb-4 mb-6">
-      Privacy Policy
-    </h1>
+<%= render layout: "pages/document", locals: {
+      title: "Privacy Policy",
+      updated_on: Date.new(2026, 12, 2),
+      related: [ "Terms and Conditions", terms_path ]
+    } do %>
+  <section>
+    <h2 id="information-we-collect">1. Information We Collect</h2>
+    <p>When you use <%= app_name %>, we collect information to provide a better user experience. This includes:</p>
+    <ul>
+      <li><strong>Account Information:</strong> Profile details (e.g., name, email) when you register via email, Google, LINE, or Telegram.</li>
+      <li><strong>Activity Details:</strong> Your book lists, reviews, ratings, poll votes, and discussion participation.</li>
+      <li><strong>Technical Data:</strong> Standard connection details and logs automatically processed during your sessions.</li>
+    </ul>
+  </section>
 
-    <p class="text-sm text-content-subtle mb-6 leading-relaxed">
-      Last updated: <%= Time.current.strftime("%B %d, %Y") %>
+  <section>
+    <h2 id="google-sign-in">2. Signing In with Google</h2>
+    <p>If you choose to sign in with Google, Google shares the following with us, with your permission:</p>
+    <ul>
+      <li>Your name and profile photo</li>
+      <li>Your email address, and whether Google has verified it</li>
+      <li>A unique Google account identifier</li>
+    </ul>
+    <p>We use this information only to create your account, sign you in, and show your name and photo to other members of your book clubs. If an account with the same verified email address already exists, we link your Google sign-in to it. We do not access your Google contacts, files, calendar, or any other Google data, and we do not post anything to your Google account.</p>
+    <p>
+      Our use of information received from Google complies with the
+      <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>,
+      including the Limited Use requirements. You can remove <%= app_name %>'s access at any time from your
+      <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">Google Account settings</a>;
+      this stops future Google sign-ins but does not delete your <%= app_name %> account.
     </p>
+  </section>
 
-    <section class="mb-6">
-      <h2 class="text-lg font-semibold text-content mb-3">1. Information We Collect</h2>
-      <p class="text-sm text-content-subtle leading-relaxed mb-3">
-        When you use <strong><%= app_name %></strong>, we collect information to provide a better user experience. This includes:
-      </p>
-      <ul class="list-disc list-inside text-sm text-content-subtle space-y-2 pl-4">
-        <li><strong>Account Information:</strong> Profile details (e.g., name, email) when you register via email, Google, LINE, or Telegram.</li>
-        <li><strong>Activity Details:</strong> Your book lists, reviews, ratings, poll votes, and discussion participation.</li>
-        <li><strong>Technical Data:</strong> Standard connection details and logs automatically processed during your sessions.</li>
-      </ul>
-    </section>
+  <section>
+    <h2 id="how-we-use-information">3. How We Use Your Information</h2>
+    <p>We use your data strictly to operate and improve the app. This includes maintaining your book clubs, managing reading updates, sending notifications, and protecting the security of our services. We do not sell your personal data to third parties.</p>
+  </section>
 
-    <section class="mb-6">
-      <h2 class="text-lg font-semibold text-content mb-3">2. Signing In with Google</h2>
-      <p class="text-sm text-content-subtle leading-relaxed mb-3">
-        If you choose to sign in with Google, Google shares the following with us, with your permission:
-      </p>
-      <ul class="list-disc list-inside text-sm text-content-subtle space-y-2 pl-4 mb-3">
-        <li>Your name and profile photo</li>
-        <li>Your email address, and whether Google has verified it</li>
-        <li>A unique Google account identifier</li>
-      </ul>
-      <p class="text-sm text-content-subtle leading-relaxed mb-3">
-        We use this information only to create your account, sign you in, and show your name and photo to other members of your book clubs. If an account with the same verified email address already exists, we link your Google sign-in to it. We do not access your Google contacts, files, calendar, or any other Google data, and we do not post anything to your Google account.
-      </p>
-      <p class="text-sm text-content-subtle leading-relaxed">
-        Our use of information received from Google complies with the
-        <a href="https://developers.google.com/terms/api-services-user-data-policy" class="underline" target="_blank" rel="noopener">Google API Services User Data Policy</a>,
-        including the Limited Use requirements. You can remove <strong><%= app_name %></strong>'s access at any time from your
-        <a href="https://myaccount.google.com/connections" class="underline" target="_blank" rel="noopener">Google Account settings</a>;
-        this stops future Google sign-ins but does not delete your <strong><%= app_name %></strong> account.
-      </p>
-    </section>
+  <section>
+    <h2 id="storage-and-hosting">4. Data Storage and Hosting</h2>
+    <p><%= app_name %> is a self-hosted platform. All user data, databases, and assets are securely stored on our private infrastructure. We employ standard database encryption and security protocols to prevent unauthorized access.</p>
+  </section>
 
-    <section class="mb-6">
-      <h2 class="text-lg font-semibold text-content mb-3">3. How We Use Your Information</h2>
-      <p class="text-sm text-content-subtle leading-relaxed">
-        We use your data strictly to operate and improve the app. This includes maintaining your book clubs, managing reading updates, sending notifications, and protecting the security of our services. We do not sell your personal data to third parties.
-      </p>
-    </section>
+  <section>
+    <h2 id="cookies">5. Cookies</h2>
+    <p>
+      We use cookies and similar session storage mechanisms to keep you logged in across browser sessions. You can disable cookies in your browser settings, but some features of the application may cease to function correctly. The "Continue with Google" button on our sign-in page is provided by Google, which may set its own cookies under Google's
+      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>.
+    </p>
+  </section>
 
-    <section class="mb-6">
-      <h2 class="text-lg font-semibold text-content mb-3">4. Data Storage and Hosting</h2>
-      <p class="text-sm text-content-subtle leading-relaxed">
-        <strong><%= app_name %></strong> is a self-hosted platform. All user data, databases, and assets are securely stored on our private infrastructure. We employ standard database encryption and security protocols to prevent unauthorized access.
-      </p>
-    </section>
-
-    <section class="mb-6">
-      <h2 class="text-lg font-semibold text-content mb-3">5. Cookies</h2>
-      <p class="text-sm text-content-subtle leading-relaxed">
-        We use cookies and similar session storage mechanisms to keep you logged in across browser sessions. You can disable cookies in your browser settings, but some features of the application may cease to function correctly. The "Continue with Google" button on our sign-in page is provided by Google, which may set its own cookies under Google's
-        <a href="https://policies.google.com/privacy" class="underline" target="_blank" rel="noopener">Privacy Policy</a>.
-      </p>
-    </section>
-
-    <section class="mb-6">
-      <h2 class="text-lg font-semibold text-content mb-3">6. Contact Us</h2>
-      <p class="text-sm text-content-subtle leading-relaxed">
-        If you have any questions about this Privacy Policy or your personal data, please contact the administrator of your book club.
-      </p>
-    </section>
-  </div>
-</div>
+  <section>
+    <h2 id="contact">6. Contact Us</h2>
+    <p>If you have any questions about this Privacy Policy or your personal data, please contact the administrator of your book club.</p>
+  </section>
+<% end %>

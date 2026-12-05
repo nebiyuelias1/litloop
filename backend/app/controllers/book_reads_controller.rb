@@ -29,9 +29,9 @@ class BookReadsController < ApplicationController
       end
 
       @rsvp = @book_read.book_read_rsvps.find_by(user: current_user) if user_signed_in?
-      @rsvp_users = @book_read.book_read_rsvps.going.includes(:user).map(&:user)
+      @rsvp_users = @book_read.book_read_rsvps.going.includes(user: { photo_attachment: :blob }).map(&:user)
       @waitlisted_count = @book_read.book_read_rsvps.waitlisted.count
-      @rsvp_records = @book_read.book_read_rsvps.includes(:user).order(created_at: :asc)
+      @rsvp_records = @book_read.book_read_rsvps.includes(user: { photo_attachment: :blob }).order(created_at: :asc)
     else
       @discussion_questions = DiscussionQuestion.none
       @rsvp = nil

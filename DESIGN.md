@@ -260,8 +260,9 @@ Borders are hairlines in Deckle Edge, never black or high-contrast. Images are c
 - **Footer:** Vellum with a `1px` Deep Spruce top border. Logo at `24px` height, `14px` links, Deep Spruce default, Oxblood hover.
 
 ### Dialogs / Overlays
-- **Shape:** Bottom sheet on mobile, centered on desktop, Book Page, `16px` radius, `1px` Deckle Edge border, `24px` padding, max height `85vh`.
-- **Header / Footer:** Title is `16-18px` bold serif Ink; close control is a ghost circle. Footers separate with a `1px` Deckle Edge rule.
+- **One sheet:** every dialog renders through `shared/_dialog`; never hand-roll a `<dialog>` or override its shell. Pick a width with `size:` (`:md` 28rem, `:lg` 42rem for lists).
+- **Shape:** Below `640px` a full-width bottom sheet (top corners `16px`, flush sides, bottom padding clears the safe area); from `640px` a centered card, `16px` radius. Book Page, `1px` Deckle Edge border, `20-24px` padding, max height `85dvh`. Never cap the width below `640px`: DaisyUI's bottom sheet right-aligns a narrower box.
+- **Header / Footer:** Title is `18px` bold serif Ink and takes focus on open. The close control is a `40px` ghost circle with a drawn `20px` X (never a ✕ glyph), aligned to the title. Footers separate with a `1px` Deckle Edge rule; on phones their buttons stack full width.
 - **Behavior:** The body scrolls inside the dialog while the header and footer stay fixed. The backdrop is the DaisyUI modal backdrop, not a custom blur.
 
 ### Signature Components

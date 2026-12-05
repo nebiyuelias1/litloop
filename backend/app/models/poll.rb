@@ -5,6 +5,8 @@ class Poll < ApplicationRecord
   # Legacy polls finalized before this column exist get away with none.
   belongs_to :selected_poll_option, class_name: "PollOption", optional: true
 
+  # Before the options go: polls.selected_poll_option_id points at one of them.
+  before_destroy :forget_selected_option, prepend: true
   has_many :poll_options, dependent: :destroy
   has_many :poll_votes, through: :poll_options
 
@@ -26,6 +28,10 @@ class Poll < ApplicationRecord
   end
 
   private
+
+  def forget_selected_option
+    update_column(:selected_poll_option_id, nil) if selected_poll_option_id
+  end
 
   def must_have_at_least_two_options
     if poll_options.reject(&:marked_for_destruction?).length < 2
