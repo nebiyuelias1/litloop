@@ -411,6 +411,39 @@ en:
   swap_no_discussion: "Book swaps don't have discussion questions."
   schedule_another_session: "Schedule another session"
 
+  club_insights:
+    tab: "Insights"
+    countries_heading: "Countries explored"
+    countries_count:
+      one: "1 country"
+      other: "%{count} countries"
+    continents_count:
+      one: "1 continent"
+      other: "%{count} continents"
+    headline_html: "Explored %{countries} across %{continents}"
+    map_label: "World map of the countries the club has read from"
+    select_hint: "Tap a country to see the club's books from there."
+    books_count:
+      one: "1 book"
+      other: "%{count} books"
+    unmapped:
+      one: "1 book the club read doesn't have its author's country yet."
+      other: "%{count} books the club read don't have their author's country yet."
+    empty_title: "No countries yet"
+    empty_body: "Once the club reads books with a known author's country, those countries light up here."
+    zoom_in: "Zoom in"
+    zoom_out: "Zoom out"
+    reset_zoom: "Show the whole map"
+    zoom_hint_ctrl: "Use Ctrl + scroll to zoom the map"
+    zoom_hint_cmd: "Use ⌘ + scroll to zoom the map"
+    regions:
+      world: "World"
+      africa: "Africa"
+      europe: "Europe"
+      asia: "Asia"
+      north_america: "North America"
+      south_america: "South America"
+      oceania: "Oceania"
   books:
     show:
       og_title: "%{title} by %{author}"
@@ -424,6 +457,7 @@ en:
       publisher: "Publisher"
       published: "Published"
       language: "Language"
+      country: "Author's country"
       isbn: "ISBN"
       cover_alt: "Cover of %{title}"
       about: "About this book"

@@ -377,6 +377,39 @@ zh-CN:
   swap_no_discussion: "换书会没有讨论问题。"
   schedule_another_session: "安排新的活动"
 
+  club_insights:
+    tab: "洞察"
+    countries_heading: "已探索的国家"
+    countries_count:
+      one: "1 个国家"
+      other: "%{count} 个国家"
+    continents_count:
+      one: "1 个大洲"
+      other: "%{count} 个大洲"
+    headline_html: "已探索 %{countries}，横跨 %{continents}"
+    map_label: "显示读书会所读书籍作者国籍的世界地图"
+    select_hint: "点击一个国家，查看读书会读过的来自那里的书。"
+    books_count:
+      one: "1 本书"
+      other: "%{count} 本书"
+    unmapped:
+      one: "读书会读过的书中有 1 本尚未设置作者国籍。"
+      other: "读书会读过的书中有 %{count} 本尚未设置作者国籍。"
+    empty_title: "还没有国家"
+    empty_body: "读书会读过作者国籍已知的书后，这些国家会在这里亮起。"
+    zoom_in: "放大"
+    zoom_out: "缩小"
+    reset_zoom: "显示整张地图"
+    zoom_hint_ctrl: "按住 Ctrl 并滚动以缩放地图"
+    zoom_hint_cmd: "按住 ⌘ 并滚动以缩放地图"
+    regions:
+      world: "世界"
+      africa: "非洲"
+      europe: "欧洲"
+      asia: "亚洲"
+      north_america: "北美洲"
+      south_america: "南美洲"
+      oceania: "大洋洲"
   books:
     show:
       og_title: "%{title}，作者：%{author}"
@@ -390,6 +423,7 @@ zh-CN:
       publisher: "出版社"
       published: "出版时间"
       language: "语言"
+      country: "作者国籍"
       isbn: "ISBN"
       cover_alt: "《%{title}》封面"
       about: "关于本书"

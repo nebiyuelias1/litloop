@@ -1,0 +1,153 @@
+<%#
+  Zoomable world map of the countries the club has read from, a card for the
+  selected country, and the same countries as a list (the keyboard and
+  screen-reader route). Interaction lives in countries_map_controller.js.
+  Locals:
+    - countries: Array<ClubCountries::Country>, most-read first
+%>
+<%
+  by_code = countries.index_by(&:code)
+  # Map-unit box per explored country, so the controller can zoom to it.
+  places = countries.to_h do |country|
+    box = WorldMapPaths.bbox(country.code)
+    unless box
+      x, y = WorldMapPaths.marker_position(country.code)
+      box = [ x - 1, y - 1, 2, 2 ]
+    end
+    [ country.code, box ]
+  end
+  regions = WorldMapPaths::REGION_VIEWS.transform_keys { |name| name.parameterize(separator: "_") }
+  region_keys = [ "world" ] + regions.keys
+  markers = countries.select { |country| WorldMapPaths.needs_marker?(country.code) }
+  read_weight = ->(country) { [ 0.45 + country.count * 0.15, 1.0 ].min.round(2) }
+  map_tooltip = ->(country) { "#{country.flag} #{country.name} — #{t('club_insights.books_count', count: country.count)}" }
+%>
+<div
+  data-controller="countries-map"
+  data-countries-map-places-value="<%= places.to_json %>"
+  data-countries-map-regions-value="<%= regions.to_json %>"
+  class="mt-4">
+
+  <div class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2" role="group">
+    <% region_keys.each do |key| %>
+      <button
+        type="button"
+        data-countries-map-target="region"
+        data-region="<%= key %>"
+        data-action="countries-map#showRegion"
+        aria-pressed="<%= key == "world" %>"
+        class="shrink-0 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-content-subtle transition-colors hover:text-content aria-pressed:border-content aria-pressed:bg-content aria-pressed:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+        <%= t("club_insights.regions.#{key}") %>
+      </button>
+    <% end %>
+  </div>
+
+  <div
+    data-countries-map-target="viewport"
+    data-action="keydown->countries-map#keydown"
+    tabindex="0"
+    aria-label="<%= t("club_insights.map_label") %>"
+    class="relative overflow-hidden rounded-2xl border border-border bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+    <svg
+      data-countries-map-target="svg"
+      viewBox="0 0 <%= WorldMapPaths::WIDTH %> <%= WorldMapPaths::HEIGHT %>"
+      class="countries-map block h-auto w-full select-none"
+      role="img"
+      aria-label="<%= t("club_insights.map_label") %>">
+      <g>
+        <% WorldMapPaths::PATHS.each do |code, d| %>
+          <% next if by_code.key?(code) %>
+          <path d="<%= d %>"></path>
+        <% end %>
+      </g>
+      <g data-countries-map-target="explored">
+        <% WorldMapPaths::PATHS.each do |code, d| %>
+          <% country = by_code[code] %>
+          <% next unless country %>
+          <path d="<%= d %>" data-code="<%= code %>" style="--read-weight: <%= read_weight.call(country) %>">
+            <title><%= map_tooltip.call(country) %></title>
+          </path>
+        <% end %>
+      </g>
+      <g>
+        <% markers.each do |country| %>
+          <% x, y = WorldMapPaths.marker_position(country.code) %>
+          <g data-code="<%= country.code %>" data-countries-map-target="marker">
+            <title><%= map_tooltip.call(country) %></title>
+            <circle class="countries-map-hit" cx="<%= x %>" cy="<%= y %>" r="12"></circle>
+            <circle class="countries-map-dot" cx="<%= x %>" cy="<%= y %>" r="5"></circle>
+          </g>
+        <% end %>
+      </g>
+    </svg>
+
+    <div class="absolute bottom-2 right-2 flex flex-col gap-1">
+      <% [
+        [ "zoomIn", t("club_insights.zoom_in"), "M12 5v14m7-7H5" ],
+        [ "zoomOut", t("club_insights.zoom_out"), "M19 12H5" ],
+        [ "reset", t("club_insights.reset_zoom"), "M9 9V4.5M9 9H4.5M15 9h4.5M15 9V4.5M9 15v4.5M9 15H4.5M15 15v4.5M15 15h4.5" ]
+      ].each do |action, label, icon| %>
+        <button
+          type="button"
+          data-action="countries-map#<%= action %>"
+          aria-label="<%= label %>"
+          title="<%= label %>"
+          class="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background/90 text-content shadow-sm hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="<%= icon %>" />
+          </svg>
+        </button>
+      <% end %>
+    </div>
+
+    <div
+      data-countries-map-target="hint"
+      data-hint-ctrl="<%= t("club_insights.zoom_hint_ctrl") %>"
+      data-hint-cmd="<%= t("club_insights.zoom_hint_cmd") %>"
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 flex items-center justify-center bg-content/40 text-sm font-semibold text-background opacity-0 transition-opacity duration-200">
+    </div>
+  </div>
+
+  <%# Selected country card; the controller shows one detail at a time %>
+  <div class="mt-3 rounded-2xl border border-border bg-surface p-4" aria-live="polite">
+    <p data-countries-map-target="placeholder" class="text-sm text-content-subtle"><%= t("club_insights.select_hint") %></p>
+    <% countries.each do |country| %>
+      <div data-countries-map-target="detail" data-code="<%= country.code %>" hidden>
+        <div class="flex items-baseline justify-between gap-3">
+          <h3 class="text-base font-semibold text-content"><%= country_label(country.code) %></h3>
+          <span class="shrink-0 text-xs text-content-muted"><%= t("club_insights.books_count", count: country.count) %></span>
+        </div>
+        <ul class="mt-2 space-y-1">
+          <% country.books.each do |book| %>
+            <li class="text-sm">
+              <%= link_to book_path(book), class: "group block truncate text-content hover:text-accent" do %>
+                <span class="font-medium group-hover:underline"><%= book.title %></span>
+                <% unless book.author_unknown? %>
+                  <span class="text-content-muted">· <%= book.author %></span>
+                <% end %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+
+  <ul class="mt-3 flex flex-wrap gap-2">
+    <% countries.each do |country| %>
+      <li>
+        <button
+          type="button"
+          data-countries-map-target="listItem"
+          data-code="<%= country.code %>"
+          data-action="countries-map#selectFromList"
+          aria-pressed="false"
+          class="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-sm text-content transition-colors hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <%= country_label(country.code) %>
+          <span class="rounded-full bg-accent/15 px-1.5 text-xs font-bold tabular-nums text-accent"><%= country.count %></span>
+        </button>
+      </li>
+    <% end %>
+  </ul>
+</div>

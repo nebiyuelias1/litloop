@@ -16,6 +16,10 @@ class BookDashboard < Administrate::BaseDashboard
     book_clubs: Field::HasMany,
     book_reads: Field::HasMany,
     book_tags: Field::HasMany,
+    country_of_origin: Field::Select.with_options(
+      collection: -> { CountryCodes.select_options },
+      include_blank: true
+    ),
     cover_image: Field::String,
     description: Field::Text,
     isbn: Field::String,
@@ -46,6 +50,7 @@ class BookDashboard < Administrate::BaseDashboard
     title
     author
     language
+    country_of_origin
     average_rating
     reviews_count
   ].freeze
@@ -63,6 +68,7 @@ class BookDashboard < Administrate::BaseDashboard
     cover_image
     isbn
     language
+    country_of_origin
     page_count
     published_at
     publisher
@@ -83,6 +89,7 @@ class BookDashboard < Administrate::BaseDashboard
     cover_image
     isbn
     language
+    country_of_origin
     page_count
     published_at
     publisher

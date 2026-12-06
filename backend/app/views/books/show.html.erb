@@ -15,6 +15,7 @@
     [t(".publisher"), @book.publisher.presence],
     [t(".published"), (l(@book.published_at, format: :month_year) if @book.published_at)],
     [t(".language"), book_language_name(@book)],
+    [t(".country"), country_label(@book.country_of_origin)],
     [t("page_count"), (number_with_delimiter(@book.page_count) if @book.page_count.present?)],
     [t(".isbn"), @book.isbn.presence]
   ].select { |_, value| value.present? }

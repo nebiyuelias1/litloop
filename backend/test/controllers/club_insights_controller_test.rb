@@ -1,0 +1,67 @@
+require "test_helper"
+
+class ClubInsightsControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    @club = book_clubs(:one)
+  end
+
+  test "the club page has an Insights tab that shades countries read in past sessions" do
+    past_read(Book.create!(title: "Things Fall Apart", author: "Chinua Achebe", country_of_origin: "NG"))
+    past_read(Book.create!(title: "No country", author: "Someone"))
+
+    get book_club_url(@club)
+
+    assert_response :success
+    assert_select "[role=tab][data-tab=insights]", /Insights/
+    assert_select "section[data-tab=insights]" do
+      assert_select "svg.countries-map path[data-code=NG]", 1
+      assert_select "button[data-code=NG]", /Nigeria/
+      assert_select "[data-countries-map-target=detail][data-code=NG] a", /Things Fall Apart/
+      assert_select "#club_insights_unmapped", /1 book/
+    end
+  end
+
+  test "upcoming reads don't count as explored" do
+    book = Book.create!(title: "Aké", author: "Wole Soyinka", country_of_origin: "NG")
+    BookRead.create!(book: book, book_club: @club, host: users(:one), meetup_time: 1.week.from_now, meetup_location: "Cafe")
+
+    get book_club_url(@club)
+
+    assert_select "svg.countries-map path[data-code]", 0
+    assert_select "section[data-tab=insights]", /No countries yet/
+  end
+
+  test "tiny countries get a dot marker" do
+    past_read(Book.create!(title: "Singapore book", author: "Someone", country_of_origin: "SG"))
+
+    get book_club_url(@club)
+
+    assert_select "g[data-countries-map-target=marker][data-code=SG] circle.countries-map-dot"
+  end
+
+  test "?tab=insights opens the Insights tab" do
+    get book_club_url(@club, tab: "insights")
+    assert_select "[data-controller=club-tabs][data-club-tabs-active-value=insights]"
+
+    get book_club_url(@club, tab: "bogus")
+    assert_select "[data-club-tabs-active-value]", 0
+  end
+
+  test "the book page shows the author's country only when it's set" do
+    book = Book.create!(title: "Things Fall Apart", author: "Chinua Achebe", country_of_origin: "NG")
+    get book_url(book)
+    assert_select "dl dt", text: "Author's country"
+    assert_select "dl dd [data-region-name-code-value=NG]", "Nigeria"
+
+    book.update!(country_of_origin: nil)
+    get book_url(book)
+    assert_select "dl dt", text: "Author's country", count: 0
+  end
+
+  private
+
+  def past_read(book)
+    read = BookRead.new(book: book, book_club: @club, host: users(:one), meetup_time: 1.week.ago, meetup_location: "Cafe")
+    read.save!(validate: false)
+  end
+end

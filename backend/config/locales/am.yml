@@ -386,6 +386,39 @@ am:
   swap_no_discussion: "የመፅሐፍ ልውውጥ የውይይት ጥያቄዎች የሉትም።"
   schedule_another_session: "ሌላ ክፍለ ጊዜ ያቅዱ"
 
+  club_insights:
+    tab: "ግንዛቤዎች"
+    countries_heading: "የተዳሰሱ አገሮች"
+    countries_count:
+      one: "1 አገር"
+      other: "%{count} አገሮች"
+    continents_count:
+      one: "1 አህጉር"
+      other: "%{count} አህጉራት"
+    headline_html: "በ%{continents} ውስጥ %{countries} ተዳሰዋል"
+    map_label: "ክለቡ መጻሕፍትን ያነበበባቸውን አገሮች የሚያሳይ የዓለም ካርታ"
+    select_hint: "ክለቡ ከዚያ ያነበባቸውን መጻሕፍት ለማየት አንድ አገር ይንኩ።"
+    books_count:
+      one: "1 መጽሐፍ"
+      other: "%{count} መጻሕፍት"
+    unmapped:
+      one: "ክለቡ ካነበባቸው መጻሕፍት 1 ገና የደራሲው አገር አልተመዘገበለትም።"
+      other: "ክለቡ ካነበባቸው መጻሕፍት %{count} ገና የደራሲው አገር አልተመዘገበላቸውም።"
+    empty_title: "ገና ምንም አገር የለም"
+    empty_body: "ክለቡ የደራሲው አገር የታወቀ መጻሕፍትን ሲያነብ አገሮቹ እዚህ ይደምቃሉ።"
+    zoom_in: "አጉላ"
+    zoom_out: "አሳንስ"
+    reset_zoom: "ሙሉውን ካርታ አሳይ"
+    zoom_hint_ctrl: "ካርታውን ለማጉላት Ctrl + ሸብልል ይጠቀሙ"
+    zoom_hint_cmd: "ካርታውን ለማጉላት ⌘ + ሸብልል ይጠቀሙ"
+    regions:
+      world: "ዓለም"
+      africa: "አፍሪካ"
+      europe: "አውሮፓ"
+      asia: "እስያ"
+      north_america: "ሰሜን አሜሪካ"
+      south_america: "ደቡብ አሜሪካ"
+      oceania: "ኦሺኒያ"
   books:
     show:
       og_title: "%{title} — በ%{author}"
@@ -399,6 +432,7 @@ am:
       publisher: "አሳታሚ"
       published: "የታተመበት"
       language: "ቋንቋ"
+      country: "የደራሲው አገር"
       isbn: "ISBN"
       cover_alt: "የ%{title} ሽፋን"
       about: "ስለዚህ መጽሐፍ"
