@@ -424,6 +424,48 @@ zh-TW:
     reset_zoom: "顯示整張地圖"
     zoom_hint_ctrl: "按住 Ctrl 並捲動以縮放地圖"
     zoom_hint_cmd: "按住 ⌘ 並捲動以縮放地圖"
+    stats_member: "成員"
+    stats:
+      period_all: "全部時間"
+      period_label: "時間範圍"
+      reading_heading: "閱讀"
+      tile_sessions: { one: "次聚會", other: "次聚會" }
+      tile_books: { one: "本書", other: "本書" }
+      tile_pages: { one: "頁", other: "頁" }
+      tile_rereads: { one: "次重讀", other: "次重讀" }
+      pages_unknown: { one: "有 1 本書還沒有頁數。", other: "有 %{count} 本書還沒有頁數。" }
+      new_countries: "今年新增：%{countries}"
+      months_heading: "每月聚會次數"
+      languages_heading: "語言"
+      authors_heading: "作者"
+      authors_count: { one: "1 位作者", other: "%{count} 位作者" }
+      genders:
+        woman: "女性"
+        man: "男性"
+        nonbinary: "非二元性別"
+        unknown: "尚未設定"
+      gender_chart_label: "作者性別分布"
+      most_read_author: { one: "讀得最多：%{author}（1 本）", other: "讀得最多：%{author}（%{count} 本）" }
+      polls_heading: "投票"
+      tile_polls: { one: "次投票", other: "次投票" }
+      tile_votes: { one: "張票", other: "張票" }
+      tile_ties: { one: "次平票", other: "次平票" }
+      tile_draws: { one: "次隨機抽出", other: "次隨機抽出" }
+      near_misses_heading: "差一點入選"
+      near_miss: "%{runner_up} 差點勝過 %{picked}"
+      near_miss_draw: "在隨機抽出中落選"
+      near_miss_tie: "平票"
+      near_miss_vote: "只差 1 票"
+      people_heading: "成員"
+      average_going: { one: "平均每次聚會 %{count} 人報名", other: "平均每次聚會 %{count} 人報名" }
+      busiest: { one: "最熱鬧的聚會：%{title}，1 人報名", other: "最熱鬧的聚會：%{title}，%{count} 人報名" }
+      top_rsvpers: "報名最多"
+      top_askers: "討論問題最多"
+      top_suggesters: "推薦的書被選中"
+      rhythm_heading: "聚會節奏"
+      favorite_weekday: "通常在%{day}聚會"
+      favorite_location: { one: "最常去的地點：%{place}（1 次）", other: "最常去的地點：%{place}（%{count} 次）" }
+      most_loved: "成員最愛：%{title}（%{score}★）"
     regions:
       world: "世界"
       africa: "非洲"

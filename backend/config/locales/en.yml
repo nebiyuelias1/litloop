@@ -458,6 +458,48 @@ en:
     reset_zoom: "Show the whole map"
     zoom_hint_ctrl: "Use Ctrl + scroll to zoom the map"
     zoom_hint_cmd: "Use ⌘ + scroll to zoom the map"
+    stats_member: "Member"
+    stats:
+      period_all: "All time"
+      period_label: "Period"
+      reading_heading: "Reading"
+      tile_sessions: { one: "meetup", other: "meetups" }
+      tile_books: { one: "book", other: "books" }
+      tile_pages: { one: "page", other: "pages" }
+      tile_rereads: { one: "re-read", other: "re-reads" }
+      pages_unknown: { one: "1 book has no page count yet.", other: "%{count} books have no page count yet." }
+      new_countries: "New this year: %{countries}"
+      months_heading: "Meetups by month"
+      languages_heading: "Languages"
+      authors_heading: "Authors"
+      authors_count: { one: "1 author", other: "%{count} authors" }
+      genders:
+        woman: "Women"
+        man: "Men"
+        nonbinary: "Non-binary"
+        unknown: "Not set yet"
+      gender_chart_label: "Authors by gender"
+      most_read_author: { one: "Most read: %{author} (1 book)", other: "Most read: %{author} (%{count} books)" }
+      polls_heading: "Polls"
+      tile_polls: { one: "poll", other: "polls" }
+      tile_votes: { one: "vote", other: "votes" }
+      tile_ties: { one: "tie", other: "ties" }
+      tile_draws: { one: "random draw", other: "random draws" }
+      near_misses_heading: "Near misses"
+      near_miss: "%{runner_up} almost beat %{picked}"
+      near_miss_draw: "lost a random draw"
+      near_miss_tie: "tied"
+      near_miss_vote: "1 vote short"
+      people_heading: "People"
+      average_going: { one: "%{count} RSVP per meetup on average", other: "%{count} RSVPs per meetup on average" }
+      busiest: { one: "Busiest meetup: %{title}, 1 RSVP", other: "Busiest meetup: %{title}, %{count} RSVPs" }
+      top_rsvpers: "Most RSVPs"
+      top_askers: "Most discussion questions"
+      top_suggesters: "Suggested the books that got picked"
+      rhythm_heading: "Rhythm"
+      favorite_weekday: "Usually meets on %{day}"
+      favorite_location: { one: "Favorite spot: %{place} (1 meetup)", other: "Favorite spot: %{place} (%{count} meetups)" }
+      most_loved: "Members' favorite: %{title} (%{score}★)"
     regions:
       world: "World"
       africa: "Africa"

@@ -58,6 +58,21 @@ class ClubInsightsControllerTest < ActionDispatch::IntegrationTest
     assert_select "dl dt", text: "Author's country", count: 0
   end
 
+  test "insights show reading stats and switch period inside the frame" do
+    past_read(Book.create!(title: "Things Fall Apart", author: "Chinua Achebe", page_count: 209))
+
+    get book_club_url(@club, tab: "insights")
+    assert_select "turbo-frame#club_insights_body #club_stats", /209/
+    assert_select "nav a[data-turbo-frame=club_insights_body]", 0, "a single year needs no switch"
+
+    get book_club_url(@club, tab: "insights", period: Time.current.year)
+    assert_select "nav a[data-turbo-frame=club_insights_body]", minimum: 2
+    assert_select "#club_stats", /Meetups by month/
+
+    get book_club_url(@club, tab: "insights", period: 1999)
+    assert_select "#club_stats", text: /Meetups by month/, count: 0
+  end
+
   private
 
   def past_read(book)

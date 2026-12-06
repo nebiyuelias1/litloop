@@ -438,6 +438,48 @@ am:
     reset_zoom: "ሙሉውን ካርታ አሳይ"
     zoom_hint_ctrl: "ካርታውን ለማጉላት Ctrl + ሸብልል ይጠቀሙ"
     zoom_hint_cmd: "ካርታውን ለማጉላት ⌘ + ሸብልል ይጠቀሙ"
+    stats_member: "አባል"
+    stats:
+      period_all: "ሁሉም ጊዜ"
+      period_label: "ጊዜ"
+      reading_heading: "ንባብ"
+      tile_sessions: { one: "ስብሰባ", other: "ስብሰባዎች" }
+      tile_books: { one: "መጽሐፍ", other: "መጻሕፍት" }
+      tile_pages: { one: "ገጽ", other: "ገጾች" }
+      tile_rereads: { one: "ድጋሚ ንባብ", other: "ድጋሚ ንባቦች" }
+      pages_unknown: { one: "1 መጽሐፍ ገና የገጽ ብዛት የለውም።", other: "%{count} መጻሕፍት ገና የገጽ ብዛት የላቸውም።" }
+      new_countries: "በዚህ ዓመት አዲስ፦ %{countries}"
+      months_heading: "ስብሰባዎች በወር"
+      languages_heading: "ቋንቋዎች"
+      authors_heading: "ደራሲያን"
+      authors_count: { one: "1 ደራሲ", other: "%{count} ደራሲያን" }
+      genders:
+        woman: "ሴቶች"
+        man: "ወንዶች"
+        nonbinary: "ሁለትዮሽ ያልሆኑ"
+        unknown: "ገና ያልተመዘገበ"
+      gender_chart_label: "ደራሲያን በጾታ"
+      most_read_author: { one: "በብዛት የተነበበ፦ %{author} (1 መጽሐፍ)", other: "በብዛት የተነበበ፦ %{author} (%{count} መጻሕፍት)" }
+      polls_heading: "የድምፅ አሰጣጦች"
+      tile_polls: { one: "የድምፅ አሰጣጥ", other: "የድምፅ አሰጣጦች" }
+      tile_votes: { one: "ድምፅ", other: "ድምፆች" }
+      tile_ties: { one: "እኩልነት", other: "እኩልነቶች" }
+      tile_draws: { one: "ዕጣ", other: "ዕጣዎች" }
+      near_misses_heading: "ለጥቂት ያመለጡ"
+      near_miss: "%{runner_up} %{picked}ን ለጥቂት ሊያሸንፍ ነበር"
+      near_miss_draw: "በዕጣ ተሸንፏል"
+      near_miss_tie: "እኩል ወጥቷል"
+      near_miss_vote: "በ1 ድምፅ ቀርቷል"
+      people_heading: "አባላት"
+      average_going: { one: "በአማካይ በአንድ ስብሰባ %{count} ተሳታፊ", other: "በአማካይ በአንድ ስብሰባ %{count} ተሳታፊዎች" }
+      busiest: { one: "ብዙ ተሳታፊ የነበረው ስብሰባ፦ %{title}፣ 1 ተሳታፊ", other: "ብዙ ተሳታፊ የነበረው ስብሰባ፦ %{title}፣ %{count} ተሳታፊዎች" }
+      top_rsvpers: "በብዛት የተገኙ"
+      top_askers: "ብዙ የመወያያ ጥያቄዎች ያቀረቡ"
+      top_suggesters: "የተመረጡ መጻሕፍትን የጠቆሙ"
+      rhythm_heading: "የስብሰባ ልማድ"
+      favorite_weekday: "ብዙ ጊዜ የሚገናኘው %{day}"
+      favorite_location: { one: "ተወዳጅ ቦታ፦ %{place} (1 ስብሰባ)", other: "ተወዳጅ ቦታ፦ %{place} (%{count} ስብሰባዎች)" }
+      most_loved: "የአባላት ተወዳጅ፦ %{title} (%{score}★)"
     regions:
       world: "ዓለም"
       africa: "አፍሪካ"

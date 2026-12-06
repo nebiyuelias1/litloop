@@ -1,0 +1,115 @@
+require "test_helper"
+
+class ClubStatsTest < ActiveSupport::TestCase
+  setup do
+    @club = book_clubs(:one)
+    @host = users(:one)
+    @now = Time.zone.local(2026, 12, 6, 12)
+  end
+
+  test "counts reading for all time and for one year" do
+    a = book("A", pages: 200, language: "en")
+    b = book("B", pages: 300, language: "am")
+    c = book("C", language: "en")
+    read(a, Time.zone.local(2025, 5, 3, 18))
+    read(b, Time.zone.local(2026, 2, 7, 18))
+    read(c, Time.zone.local(2026, 2, 14, 18))
+    read(b, Time.zone.local(2026, 3, 7, 18))
+    read(a, 1.week.from_now) # upcoming: ignored
+
+    all = stats
+    assert_equal 4, all.sessions_count
+    assert_equal 3, all.books.size
+    assert_equal 1, all.rereads_count
+    assert_equal({ total: 500, unknown_books: 1 }, all.pages)
+    assert_equal [ [ "en", 2 ], [ "am", 1 ] ], all.languages.map { [ _1.item, _1.count ] }
+    assert_nil all.sessions_by_month
+
+    year = stats(year: 2026)
+    assert_equal 3, year.sessions_count
+    assert_equal 2, year.sessions_by_month[2]
+    assert_equal 0, year.sessions_by_month[12]
+    assert_equal [ 2026, 2025 ], ClubStats.years_for(@club, now: @now)
+  end
+
+  test "new countries are the ones not read before the year" do
+    read(book("Old", author: "Writer NG", country: "NG"), Time.zone.local(2025, 5, 3))
+    read(book("New", author: "Writer NG", country: "NG"), Time.zone.local(2026, 5, 3))
+    read(book("Newer", author: "Writer JP", country: "JP"), Time.zone.local(2026, 6, 3))
+
+    assert_equal [ "JP" ], stats(year: 2026).new_countries.map(&:code)
+    assert_nil stats.new_countries
+  end
+
+  test "author genders count each person once, unknown last" do
+    a = book("A", author: "Writer W")
+    a.authors.sole.update!(gender: :woman)
+    b = book("B", author: "Writer W")
+    c = book("C", author: "Writer M and Writer U")
+    c.authors.first.update!(gender: :man)
+    [ a, b, c ].each_with_index { |bk, i| read(bk, Time.zone.local(2026, 1, 1 + i)) }
+
+    s = stats
+    assert_equal({ "woman" => 1, "man" => 1, "unknown" => 1 }, s.author_genders)
+    assert_equal [ "Writer W", 2 ], [ s.most_read_author.item.name, s.most_read_author.count ]
+  end
+
+  test "poll stats and near misses" do
+    session = book_reads(:one)
+    session.update_columns(meetup_time: Time.zone.local(2026, 3, 1))
+    polls(:one).draw!
+
+    s = stats
+    assert_equal({ count: 1, votes: 2, ties: 1, draws: 1 }, s.polls)
+    assert_equal 1, s.near_misses.size
+  end
+
+  test "people stats need permission to see the members" do
+    session = read(book("A"), Time.zone.local(2026, 3, 1))
+    BookReadRsvp.create!(book_read: session, user: users(:two), status: :going)
+    session.discussion_questions.create!(content: "Why?", user: users(:two))
+
+    visible = stats(viewer: @host)
+    assert_equal [ users(:two) ], visible.top_rsvpers.map(&:item)
+    assert_equal [ users(:two) ], visible.top_question_askers.map(&:item)
+    assert_equal 1.0, visible.average_going
+
+    @club.update!(is_private: true, application_form_url: "https://example.com/form")
+    hidden = stats(viewer: users(:three))
+    assert_empty hidden.top_rsvpers
+    assert_empty hidden.top_question_askers
+    assert_equal 1.0, hidden.average_going, "aggregates stay"
+  end
+
+  test "rhythm and most loved book" do
+    a = book("A")
+    read(a, Time.zone.local(2026, 3, 7, 18), "Tomoca")
+    read(book("B"), Time.zone.local(2026, 3, 14, 18), "  Tomoca ")
+    Rating.create!(user: users(:one), book: a, score: 5)
+    Rating.create!(user: users(:two), book: a, score: 4)
+    BookClubMember.find_or_create_by!(user: users(:two), book_club: @club)
+
+    s = stats
+    assert_equal 6, s.favorite_weekday # Saturday
+    assert_equal [ "Tomoca", 2 ], [ s.favorite_location.item, s.favorite_location.count ]
+    assert_equal({ book: a, score: 4.5 }, s.most_loved_book)
+  end
+
+  private
+
+  def stats(year: nil, viewer: @host)
+    ClubStats.new(@club, year: year, viewer: viewer, now: @now)
+  end
+
+  def book(title, author: "Someone #{title}", pages: nil, language: nil, country: nil)
+    b = Book.create!(title: title, author: author, page_count: pages, language: language)
+    b.authors.each { |a| a.update!(country_code: country) } if country
+    b
+  end
+
+  def read(book, time, location = "Cafe")
+    r = BookRead.new(book: book, book_club: @club, host: @host, meetup_time: time, meetup_location: location)
+    r.save!(validate: false)
+    r
+  end
+end
