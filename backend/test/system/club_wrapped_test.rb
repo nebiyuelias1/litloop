@@ -28,6 +28,14 @@ class ClubWrappedSystemTest < ApplicationSystemTestCase
     find("button[aria-label=Previous]").click
     assert_selector "section[data-kind=rhythm]"
 
+    # Sound can be muted, and the choice is remembered.
+    find("button[aria-label=Sound][aria-pressed=true]").click
+    assert_selector "button[aria-label=Sound][aria-pressed=false]"
+    visit book_club_wrapped_path(@club, 2026)
+    assert_selector "button[aria-label=Sound][aria-pressed=false]"
+    find("button[aria-label=Sound]").click
+    assert_selector "button[aria-label=Sound][aria-pressed=true]"
+
     find("body").send_keys(:escape)
     assert_current_path book_club_path(@club, tab: "insights")
   end

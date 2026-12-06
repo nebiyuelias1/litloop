@@ -1,15 +1,21 @@
 <% person = ->(user) { user.name.presence || user.username.presence || t("club_insights.stats_member") } %>
-<p class="text-sm font-semibold uppercase tracking-[0.2em] text-content-subtle"><%= t("club_wrapped.people_heading") %></p>
+<% step = 1 %>
+<p data-reveal style="--i: 0" class="text-sm font-semibold uppercase tracking-[0.2em] text-content-subtle"><%= t("club_wrapped.people_heading") %></p>
 <% { people_rsvps: data[:rsvpers], people_askers: data[:askers] }.each do |key, list| %>
   <% next if list.empty? %>
-  <h2 class="mt-8 text-2xl font-black"><%= t("club_wrapped.#{key}") %></h2>
+  <h2 data-reveal style="--i: <%= step %>" class="mt-8 text-2xl font-black"><%= t("club_wrapped.#{key}") %></h2>
   <ol class="mt-4 space-y-3">
-    <% list.each do |entry| %>
-      <li class="flex items-center gap-3 text-lg">
-        <%= render "shared/avatar", user: entry.item, link: false, classes: "h-10 w-10 bg-primary text-primary-contrast text-sm font-semibold" %>
+    <% list.each_with_index do |entry, rank| %>
+      <% step += 1 %>
+      <li data-reveal style="--i: <%= step %>" class="flex items-center gap-3 text-lg">
+        <span class="w-5 text-center text-sm font-bold text-content-muted"><%= rank + 1 %></span>
+        <span data-reveal="pop" style="--i: <%= step + 0.5 %>" class="block">
+          <%= render "shared/avatar", user: entry.item, link: false, classes: "h-11 w-11 bg-primary text-primary-contrast text-sm font-semibold ring-2 ring-offset-2 ring-offset-background #{rank.zero? ? "ring-accent" : "ring-transparent"}" %>
+        </span>
         <span class="min-w-0 flex-1 truncate font-semibold"><%= person.call(entry.item) %></span>
         <span class="tabular-nums text-content-muted"><%= entry.count %></span>
       </li>
     <% end %>
   </ol>
+  <% step += 1 %>
 <% end %>

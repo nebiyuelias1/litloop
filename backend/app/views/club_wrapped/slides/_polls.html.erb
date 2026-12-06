@@ -1,11 +1,18 @@
-<p class="text-3xl font-black leading-tight"><%= t("club_wrapped.polls_heading", count: data[:count]) %></p>
-<p class="mt-8 text-6xl font-black tabular-nums"><%= number_with_delimiter(data[:votes]) %></p>
-<p class="text-lg opacity-90"><%= t("club_wrapped.polls_votes", count: data[:votes]) %></p>
+<%# Every vote cast as a chip dropping into place %>
+<p data-reveal style="--i: 0" class="text-3xl font-black leading-tight"><%= t("club_wrapped.polls_heading", count: data[:count]) %></p>
+<div class="mt-6 flex max-w-xs flex-wrap gap-1.5" aria-hidden="true">
+  <% [ data[:votes], 60 ].min.times do |i| %>
+    <span data-reveal="pop" style="animation-delay: <%= 300 + i * 35 %>ms" class="block h-4 w-4 rounded-[4px] bg-current opacity-80"></span>
+  <% end %>
+</div>
+<p data-reveal style="--i: 2" class="mt-6 text-6xl font-black tabular-nums" data-count-to="<%= data[:votes] %>" data-count-delay="300"><%= number_with_delimiter(data[:votes]) %></p>
+<p data-reveal style="--i: 3" class="text-lg opacity-90"><%= t("club_wrapped.polls_votes", count: data[:votes]) %></p>
 <% if data[:ties].positive? %>
-  <p class="mt-6 text-xl font-semibold"><%= t("club_wrapped.polls_ties", count: data[:ties]) %></p>
+  <p data-reveal style="--i: 4" class="mt-6 text-xl font-semibold"><%= t("club_wrapped.polls_ties", count: data[:ties]) %></p>
 <% end %>
 <% if (draw = data[:draw]) %>
-  <p class="mt-8 rounded-2xl bg-black/20 p-4 text-lg">
-    🎲 <%= t("club_wrapped.polls_draw", picked: draw.picked.label, others: draw.runner_ups.map(&:label).to_sentence) %>
+  <p data-reveal style="--i: 5" class="mt-8 flex items-center gap-4 rounded-2xl bg-black/20 p-4 text-lg">
+    <span class="wrapped-dice shrink-0 text-4xl" aria-hidden="true">🎲</span>
+    <span><%= t("club_wrapped.polls_draw", picked: draw.picked.label, others: draw.runner_ups.map(&:label).to_sentence) %></span>
   </p>
 <% end %>

@@ -1,15 +1,21 @@
 <% book = data[:book] %>
-<p class="text-sm font-semibold uppercase tracking-[0.2em] opacity-80"><%= t("club_wrapped.loved_heading") %></p>
+<% stars = data[:score].round %>
+<p data-reveal style="--i: 0" class="text-sm font-semibold uppercase tracking-[0.2em] opacity-80"><%= t("club_wrapped.loved_heading") %></p>
 <div class="mt-8 flex justify-center">
-  <div class="relative h-56 w-36 overflow-hidden rounded-lg bg-white/10 shadow-2xl ring-1 ring-white/20">
+  <div class="wrapped-cover relative h-56 w-36 overflow-hidden rounded-lg bg-white/10 shadow-2xl ring-1 ring-white/20">
     <%= render "shared/book_cover_fallback", book: book, size_class: "text-4xl" %>
     <% if book.cover_image.present? %>
       <%= image_tag book.cover_display_url, alt: "", data: { controller: "image-fallback", action: "error->image-fallback#fail" }, class: "absolute inset-0 h-full w-full object-cover" %>
     <% end %>
   </div>
 </div>
-<h2 class="mt-8 text-center text-3xl font-black leading-tight"><%= book.title %></h2>
+<h2 data-reveal style="--i: 4" class="mt-8 text-center text-3xl font-black leading-tight"><%= book.title %></h2>
 <% unless book.author_unknown? %>
-  <p class="mt-1 text-center opacity-90"><%= book.author %></p>
+  <p data-reveal style="--i: 5" class="mt-1 text-center opacity-90"><%= book.author %></p>
 <% end %>
-<p class="mt-6 text-center text-2xl font-bold tabular-nums">★ <%= t("club_wrapped.loved_score", score: data[:score]) %></p>
+<p class="mt-6 flex justify-center gap-1 text-3xl" aria-hidden="true">
+  <% 5.times do |i| %>
+    <span data-reveal="pop" style="--i: <%= 6 + i * 0.6 %>" class="<%= i < stars ? "text-[#e0a73a]" : "opacity-30" %>">★</span>
+  <% end %>
+</p>
+<p data-reveal style="--i: 9" class="mt-2 text-center text-xl font-bold tabular-nums"><%= t("club_wrapped.loved_score", score: data[:score]) %></p>

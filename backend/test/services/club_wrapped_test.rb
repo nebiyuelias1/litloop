@@ -8,13 +8,15 @@ class ClubWrappedTest < ActiveSupport::TestCase
   end
 
   test "a quiet year only gets the slides it has data for" do
-    read(book("A", pages: 120), Time.zone.local(2026, 3, 7, 18))
-    read(book("B"), Time.zone.local(2026, 4, 4, 18))
+    a = book("A", pages: 120)
+    b = book("B")
+    read(a, Time.zone.local(2026, 3, 7, 18))
+    read(b, Time.zone.local(2026, 4, 4, 18))
 
     wrapped = wrapped(2026)
     assert wrapped.available?
     assert_equal %i[intro totals rhythm summary], wrapped.slides.map(&:kind)
-    assert_equal({ sessions: 2, books: 2, pages: 120 }, wrapped.slides.second.data)
+    assert_equal({ sessions: 2, books: 2, pages: 120, shelf: [ a, b ] }, wrapped.slides.second.data)
     assert_equal [ [ 2, :meetups ], [ 2, :books ], [ 120, :pages ] ], wrapped.summary
   end
 
@@ -33,6 +35,7 @@ class ClubWrappedTest < ActiveSupport::TestCase
     slides = wrapped(2026).slides.index_by(&:kind)
     assert_equal %i[intro totals countries authors loved polls near_miss busiest people rhythm summary], slides.keys
     assert_equal %w[NG JP].sort, slides[:countries].data[:countries].map(&:code).sort
+    assert_equal %w[NG JP], slides[:countries].data[:route], "in reading order"
     assert_equal :draw, slides[:polls].data[:draw].settled_by
     assert_equal users(:two), slides[:people].data[:rsvpers].first.item
   end

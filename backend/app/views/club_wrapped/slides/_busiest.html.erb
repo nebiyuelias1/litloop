@@ -1,5 +1,14 @@
 <% read = data.item %>
-<p class="text-sm font-semibold uppercase tracking-[0.2em] opacity-80"><%= t("club_wrapped.busiest_heading") %></p>
-<p class="mt-6 text-8xl font-black tabular-nums"><%= data.count %></p>
-<p class="mt-4 text-2xl font-bold leading-snug"><%= t("club_wrapped.busiest_body", count: data.count, title: read.display_title) %></p>
-<p class="mt-2 opacity-80"><%= l(read.meetup_time.to_date, format: :long) %></p>
+<p data-reveal style="--i: 0" class="text-sm font-semibold uppercase tracking-[0.2em] opacity-80"><%= t("club_wrapped.busiest_heading") %></p>
+<p data-reveal="pop" style="--i: 1" class="mt-6 text-8xl font-black tabular-nums" data-count-to="<%= data.count %>" data-count-delay="250"><%= data.count %></p>
+<%# A crowd: one head per RSVP %>
+<div class="mt-4 flex max-w-xs flex-wrap gap-1" aria-hidden="true">
+  <% [ data.count, 48 ].min.times do |i| %>
+    <span data-reveal="pop" style="animation-delay: <%= 350 + i * 60 %>ms" class="flex flex-col items-center">
+      <span class="block h-3 w-3 rounded-full bg-current opacity-90"></span>
+      <span class="-mt-px block h-3 w-5 rounded-t-full bg-current opacity-70"></span>
+    </span>
+  <% end %>
+</div>
+<p data-reveal style="--i: 4" class="mt-6 text-2xl font-bold leading-snug"><%= t("club_wrapped.busiest_body", count: data.count, title: read.display_title) %></p>
+<p data-reveal style="--i: 5" class="mt-2 opacity-80"><%= l(read.meetup_time.to_date, format: :long) %></p>

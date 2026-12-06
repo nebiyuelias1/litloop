@@ -1,27 +1,43 @@
 import { Controller } from "@hotwired/stimulus";
+import WrappedAudio from "controllers/wrapped_audio";
 
 // Story-style player for the club Wrapped (club_wrapped/show).
 // - Tap the right two-thirds (or →, Space) for the next slide, the left third
 //   (or ←) for the previous one; swipe left/right does the same; Esc closes.
 // - Slides auto-advance after `duration` ms and stop on the last one.
 // - Press and hold anywhere to pause; the release doesn't count as a tap.
-// - With prefers-reduced-motion there's no auto-advance.
-// - The story pauses while the tab or app is in the background.
+// - Music (WrappedAudio) starts with the first tap or key, grows slide by
+//   slide and can be muted; the choice is remembered. Visuals pulse with it
+//   through the --pulse custom property.
+// - Numbers marked data-count-to count up when their slide appears.
+// - With prefers-reduced-motion there's no auto-advance, count-up or pulse.
+// - The story pauses (and the music stops) while the tab is in the background.
 const HOLD_MS = 220;
 const SWIPE_PX = 50;
+const COUNT_MS = 1200;
+const MUTED_KEY = "wrapped-muted";
 
 export default class extends Controller {
-  static targets = ["slide", "bar", "zone"];
-  static values = { duration: { type: Number, default: 7000 }, closeUrl: String };
+  static targets = ["slide", "bar", "zone", "sound"];
+  static values = {
+    duration: { type: Number, default: 7000 },
+    closeUrl: String,
+  };
 
   connect() {
-    this.autoplay = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.autoplay = !this.reducedMotion;
     this.index = 0;
     this.elapsed = 0;
     this.paused = false;
+    this.pulse = 0;
+    this.muted = this.storedMuted();
+    this.audio = WrappedAudio.supported() ? new WrappedAudio() : null;
+    if (!this.audio && this.hasSoundTarget) this.soundTarget.hidden = true;
+    this.renderSound();
 
     this.onKey = this.key.bind(this);
-    this.onVisibility = () => (this.paused = document.hidden);
+    this.onVisibility = this.visibility.bind(this);
     window.addEventListener("keydown", this.onKey);
     document.addEventListener("visibilitychange", this.onVisibility);
 
@@ -42,6 +58,7 @@ export default class extends Controller {
     clearTimeout(this.holdTimer);
     window.removeEventListener("keydown", this.onKey);
     document.removeEventListener("visibilitychange", this.onVisibility);
+    this.audio?.stop();
   }
 
   // ---- navigation ----------------------------------------------------------
@@ -73,6 +90,7 @@ export default class extends Controller {
   }
 
   show(index) {
+    const changed = index !== this.index;
     this.index = index;
     this.elapsed = 0;
     this.slideTargets.forEach((slide, i) => (slide.hidden = i !== index));
@@ -81,6 +99,12 @@ export default class extends Controller {
     });
     // Without auto-advance the current bar is simply "here".
     if (!this.autoplay) this.barTargets[index].style.width = "100%";
+
+    this.countUp(this.slideTargets[index]);
+
+    const last = index === this.slideTargets.length - 1;
+    this.audio?.setLevel(last ? 4 : Math.min(3, index));
+    if (changed) last ? this.audio?.chime() : this.audio?.whoosh();
   }
 
   key(event) {
@@ -97,7 +121,50 @@ export default class extends Controller {
 
     // Space and arrows on a focused zone button would also click it.
     event.preventDefault();
+    this.startSound();
     action();
+  }
+
+  // ---- sound -----------------------------------------------------------------
+
+  // Called from taps and keys: browsers only allow sound to start from one.
+  startSound() {
+    if (!this.audio || this.muted || document.hidden) return;
+    this.audio.start().catch(() => {});
+  }
+
+  toggleSound() {
+    this.muted = !this.muted;
+    try {
+      localStorage.setItem(MUTED_KEY, this.muted ? "1" : "0");
+    } catch {
+      // Private mode: the choice just isn't remembered.
+    }
+    if (this.muted) {
+      this.audio?.setMuted(true);
+    } else {
+      this.startSound();
+      this.audio?.setMuted(false);
+    }
+    this.renderSound();
+  }
+
+  renderSound() {
+    if (!this.hasSoundTarget) return;
+    this.soundTarget.setAttribute("aria-pressed", String(!this.muted));
+  }
+
+  storedMuted() {
+    try {
+      return localStorage.getItem(MUTED_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  visibility() {
+    this.paused = document.hidden;
+    document.hidden ? this.audio?.suspend() : this.audio?.resume();
   }
 
   // ---- timing --------------------------------------------------------------
@@ -112,18 +179,50 @@ export default class extends Controller {
       this.barTargets[this.index].style.width = `${(this.elapsed / this.durationValue) * 100}%`;
       if (this.elapsed >= this.durationValue && !lastSlide) this.show(this.index + 1);
     }
+
+    // Shapes breathe with the music: rise fast, fall slowly.
+    if (!this.reducedMotion && this.audio) {
+      const level = this.muted ? 0 : this.audio.level();
+      this.pulse = level > this.pulse ? level : this.pulse * 0.92;
+      this.element.style.setProperty("--pulse", this.pulse.toFixed(3));
+    }
     this.frame = requestAnimationFrame((t) => this.tick(t));
+  }
+
+  // Numbers count up from zero; the server renders the final value.
+  countUp(slide) {
+    if (this.reducedMotion) return;
+
+    const format = new Intl.NumberFormat(document.documentElement.lang || undefined);
+    slide.querySelectorAll("[data-count-to]").forEach((el) => {
+      const target = Number(el.dataset.countTo);
+      if (!Number.isFinite(target) || target <= 0) return;
+
+      const delay = Number(el.dataset.countDelay || 300);
+      const start = performance.now() + delay;
+      el.textContent = format.format(0);
+      const step = (now) => {
+        if (slide.hidden) return (el.textContent = format.format(target));
+        const progress = Math.min(1, Math.max(0, (now - start) / COUNT_MS));
+        const eased = 1 - (1 - progress) ** 3;
+        el.textContent = format.format(Math.round(target * eased));
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
   }
 
   // ---- hold to pause, swipe --------------------------------------------------
 
   press(event) {
+    this.startSound();
     this.pressOrigin = { x: event.clientX, y: event.clientY };
     this.held = false;
     clearTimeout(this.holdTimer);
     this.holdTimer = setTimeout(() => {
       this.paused = true;
       this.held = true;
+      this.audio?.duck(true);
     }, HOLD_MS);
   }
 
@@ -136,6 +235,7 @@ export default class extends Controller {
     this.pressOrigin = null;
     if (this.held) {
       this.paused = document.hidden;
+      this.audio?.duck(false);
       this.suppressClick();
     }
 

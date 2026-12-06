@@ -408,6 +408,7 @@ zh-TW:
     banner_cta: "觀看"
     insights_link: "觀看 %{year} 年度回顧"
     close: "關閉"
+    sound: "聲音"
     previous: "上一頁"
     next: "下一頁"
     slide_label: "第 %{index} 頁，共 %{count} 頁"

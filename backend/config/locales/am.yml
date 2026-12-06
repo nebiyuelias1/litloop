@@ -422,6 +422,7 @@ am:
     banner_cta: "ይመልከቱ"
     insights_link: "የ%{year} ማጠቃለያን ይመልከቱ"
     close: "ዝጋ"
+    sound: "ድምፅ"
     previous: "ቀዳሚ"
     next: "ቀጣይ"
     slide_label: "%{index} ከ%{count}"

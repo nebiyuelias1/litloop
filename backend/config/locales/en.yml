@@ -442,6 +442,7 @@ en:
     banner_cta: "Watch"
     insights_link: "Watch the %{year} Wrapped"
     close: "Close"
+    sound: "Sound"
     previous: "Previous"
     next: "Next"
     slide_label: "%{index} of %{count}"

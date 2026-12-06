@@ -1,7 +1,18 @@
-<p class="text-sm font-semibold uppercase tracking-[0.2em] opacity-80"><%= t("club_wrapped.rhythm_heading") %></p>
-<% if data[:weekday] %>
-  <p class="mt-8 text-4xl font-black leading-tight"><%= t("club_wrapped.rhythm_weekday", day: t("date.day_names")[data[:weekday]]) %></p>
+<p data-reveal style="--i: 0" class="text-sm font-semibold uppercase tracking-[0.2em] opacity-80"><%= t("club_wrapped.rhythm_heading") %></p>
+<% if (day = data[:weekday]) %>
+  <%# The week, with the club's day lit up %>
+  <div class="mt-8 grid grid-cols-7 gap-1.5" aria-hidden="true">
+    <% t("date.abbr_day_names").each_with_index do |name, i| %>
+      <span data-reveal="pop" style="--i: <%= 1 + i * 0.3 %>" class="flex aspect-square items-center justify-center rounded-xl text-xs font-bold <%= i == day ? "bg-background text-content scale-110 shadow-lg" : "bg-black/15" %>"><%= name.first(2) %></span>
+    <% end %>
+  </div>
+  <p data-reveal style="--i: 5" class="mt-8 text-4xl font-black leading-tight"><%= t("club_wrapped.rhythm_weekday", day: t("date.day_names")[day]) %></p>
 <% end %>
 <% if data[:spot] %>
-  <p class="mt-8 text-3xl font-bold leading-tight"><%= t("club_wrapped.rhythm_spot", place: data[:spot].item) %></p>
+  <p data-reveal style="--i: 7" class="mt-8 flex items-start gap-3 text-3xl font-bold leading-tight">
+    <svg class="mt-1 h-8 w-8 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path fill-rule="evenodd" d="m11.54 22.351.07.04.028.016a.76.76 0 0 0 .723 0l.028-.015.071-.041a16.975 16.975 0 0 0 1.144-.742 19.58 19.58 0 0 0 2.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 0 0-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 0 0 2.682 2.282 16.975 16.975 0 0 0 1.145.742ZM12 13.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" clip-rule="evenodd" />
+    </svg>
+    <span><%= t("club_wrapped.rhythm_spot", place: data[:spot].item) %></span>
+  </p>
 <% end %>

@@ -10,6 +10,7 @@ export default class extends Controller {
   static values = {
     club: String,
     kicker: String,
+    year: String,
     rows: Array, // [[value, label], ...]
     url: String,
     title: String,
@@ -52,6 +53,8 @@ export default class extends Controller {
     const ink = color("--color-background", "#f6f1e7");
     const ground = color("--color-content", "#282219");
     const accent = color("--color-accent", "#8c3130");
+    const primary = color("--color-primary", "#134e4a");
+    const gold = "#e0a73a";
     const font = getComputedStyle(document.body).fontFamily || "sans-serif";
 
     const canvas = document.createElement("canvas");
@@ -61,11 +64,15 @@ export default class extends Controller {
 
     ctx.fillStyle = ground;
     ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = accent;
-    ctx.fillRect(0, 0, W, 24);
+    this.glow(ctx, 980, 180, 620, accent, 0.75);
+    this.glow(ctx, 80, 1500, 700, primary, 0.9);
+    this.glow(ctx, 900, 1750, 380, gold, 0.35);
+    this.rings(ctx, 960, 260, ink);
+    this.watermark(ctx, this.yearValue, font, ink);
+    this.confetti(ctx, [accent, gold, ink, primary]);
 
     const x = 96;
-    let y = 260;
+    let y = 300;
     ctx.fillStyle = ink;
     ctx.textBaseline = "alphabetic";
 
@@ -81,7 +88,11 @@ export default class extends Controller {
       y += 110;
     }
 
-    y += 80;
+    ctx.fillStyle = gold;
+    ctx.fillRect(x, y - 40, 120, 10);
+    ctx.fillStyle = ink;
+
+    y += 60;
     const columnWidth = (W - x * 2) / 2;
     this.rowsValue.forEach(([value, label], i) => {
       const cx = x + (i % 2) * columnWidth;
@@ -94,12 +105,65 @@ export default class extends Controller {
       ctx.globalAlpha = 1;
     });
 
-    ctx.globalAlpha = 0.7;
-    ctx.font = `600 40px ${font}`;
+    ctx.globalAlpha = 0.8;
+    ctx.font = `700 44px ${font}`;
     ctx.fillText("LitLoop", x, H - 120);
     ctx.globalAlpha = 1;
 
     return canvas;
+  }
+
+  // ---- decoration ------------------------------------------------------------
+
+  glow(ctx, x, y, radius, color, alpha) {
+    const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    gradient.addColorStop(0, color);
+    gradient.addColorStop(1, "transparent");
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = gradient;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    ctx.globalAlpha = 1;
+  }
+
+  rings(ctx, x, y, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    [140, 230, 320, 420].forEach((r, n) => {
+      ctx.globalAlpha = 0.2 - n * 0.04;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  watermark(ctx, text, font, color) {
+    if (!text) return;
+    ctx.save();
+    ctx.translate(40, H - 300);
+    ctx.rotate((-8 * Math.PI) / 180);
+    ctx.font = `900 420px ${font}`;
+    ctx.globalAlpha = 0.14;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 4;
+    ctx.strokeText(text, 0, 0);
+    ctx.restore();
+  }
+
+  // Fixed positions, so the same Wrapped always makes the same image.
+  confetti(ctx, colors) {
+    for (let i = 0; i < 34; i++) {
+      const x = ((i * 373) % 1000) + 40;
+      const y = ((i * 619) % 1800) + 40;
+      if (x < 900 && y > 260 && y < 1500) continue; // keep the text clear
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(((i * 47) % 180) * (Math.PI / 180));
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.fillRect(-9, -16, 18, 32);
+      ctx.restore();
+    }
   }
 
   wrap(ctx, text, width) {

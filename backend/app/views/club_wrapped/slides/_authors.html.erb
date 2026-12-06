@@ -1,15 +1,26 @@
 <% total = data[:total] %>
-<p class="text-sm font-semibold uppercase tracking-[0.2em] text-content-subtle"><%= t("club_wrapped.authors_heading") %></p>
-<p class="mt-2 text-4xl font-black"><%= t("club_insights.stats.authors_count", count: total) %></p>
-<div class="mt-8 flex h-6 gap-0.5" role="img" aria-label="<%= data[:genders].map { |g, c| "#{t("club_insights.stats.genders.#{g}")} #{c}" }.join(", ") %>">
-  <% data[:genders].each_with_index do |(gender, count), index| %>
-    <span class="viz-gender-<%= gender %> h-full <%= "rounded-l-[4px]" if index.zero? %> <%= "rounded-r-[4px]" if index == data[:genders].size - 1 %>" style="flex-grow: <%= count %>"></span>
-  <% end %>
-</div>
+<%# One dot per author, colored by gender; a stacked bar when there are too many %>
+<% dots = data[:genders].flat_map { |gender, count| [ gender ] * count } %>
+<p data-reveal style="--i: 0" class="text-sm font-semibold uppercase tracking-[0.2em] text-content-subtle"><%= t("club_wrapped.authors_heading") %></p>
+<p data-reveal style="--i: 1" class="mt-2 text-4xl font-black"><%= t("club_insights.stats.authors_count", count: total) %></p>
+<% label = data[:genders].map { |g, c| "#{t("club_insights.stats.genders.#{g}")} #{c}" }.join(", ") %>
+<% if total <= 60 %>
+  <div class="mt-8 flex flex-wrap gap-2" role="img" aria-label="<%= label %>">
+    <% dots.each_with_index do |gender, i| %>
+      <span data-reveal="pop" style="animation-delay: <%= 500 + i * 70 %>ms" class="viz-gender-<%= gender %> block h-7 w-7 rounded-full"></span>
+    <% end %>
+  </div>
+<% else %>
+  <div data-grow class="mt-8 flex h-6 gap-0.5" role="img" aria-label="<%= label %>">
+    <% data[:genders].each_with_index do |(gender, count), index| %>
+      <span class="viz-gender-<%= gender %> h-full <%= "rounded-l-[4px]" if index.zero? %> <%= "rounded-r-[4px]" if index == data[:genders].size - 1 %>" style="flex-grow: <%= count %>"></span>
+    <% end %>
+  </div>
+<% end %>
 <ul class="mt-6 space-y-3">
-  <% data[:genders].each do |gender, count| %>
-    <li class="flex items-center gap-3 text-lg">
-      <span class="viz-gender-<%= gender %> inline-block h-4 w-4 rounded-sm" aria-hidden="true"></span>
+  <% data[:genders].each_with_index do |(gender, count), i| %>
+    <li data-reveal style="--i: <%= 4 + i %>" class="flex items-center gap-3 text-lg">
+      <span class="viz-gender-<%= gender %> inline-block h-4 w-4 rounded-full" aria-hidden="true"></span>
       <span class="flex-1"><%= t("club_insights.stats.genders.#{gender}") %></span>
       <span class="font-bold tabular-nums"><%= count %></span>
       <span class="w-14 text-right tabular-nums text-content-muted"><%= number_to_percentage(count * 100.0 / total, precision: 0) %></span>
@@ -17,5 +28,5 @@
   <% end %>
 </ul>
 <% if data[:top] %>
-  <p class="mt-10 text-xl font-semibold"><%= t("club_wrapped.authors_top", author: data[:top].item.name) %></p>
+  <p data-reveal style="--i: 8" class="mt-10 text-xl font-semibold"><%= t("club_wrapped.authors_top", author: data[:top].item.name) %></p>
 <% end %>

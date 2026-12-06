@@ -1,6 +1,17 @@
-<p class="text-3xl font-bold leading-tight"><%= t("club_wrapped.totals_meetups", count: data[:sessions]) %></p>
-<p class="mt-2 text-3xl font-bold leading-tight"><%= t("club_wrapped.totals_books", count: data[:books]) %></p>
+<%# A shelf of the year's books: spine thickness follows page count %>
+<% shelf = data[:shelf].first(18) %>
+<% thickest = shelf.filter_map(&:page_count).max %>
+<% tones = [ "bg-background/90", "bg-[#e0a73a]", "bg-primary", "bg-background/60", "bg-content/70" ] %>
+<p data-reveal style="--i: 0" class="text-3xl font-bold leading-tight"><%= t("club_wrapped.totals_meetups", count: data[:sessions]) %></p>
+<p data-reveal style="--i: 1" class="mt-2 text-3xl font-bold leading-tight"><%= t("club_wrapped.totals_books", count: data[:books]) %></p>
+<div class="mt-8 flex h-32 items-end gap-1 border-b-4 border-current/40 pb-0" aria-hidden="true">
+  <% shelf.each_with_index do |book, i| %>
+    <% width = thickest && book.page_count ? (10 + 22.0 * book.page_count / thickest).round : 14 %>
+    <% height = 62 + (book.title.sum % 38) %>
+    <span data-reveal style="--i: <%= 2 + i * 0.35 %>; width: <%= width %>px; height: <%= height %>%" class="block shrink-0 rounded-t-[3px] <%= tones[i % tones.size] %> shadow-[inset_-3px_0_0_rgb(0_0_0/0.15)]"></span>
+  <% end %>
+</div>
 <% if data[:pages] %>
-  <p class="mt-10 text-7xl font-black tabular-nums"><%= number_with_delimiter(data[:pages]) %></p>
-  <p class="mt-2 text-lg opacity-90"><%= t("club_wrapped.totals_pages", pages: number_with_delimiter(data[:pages])) %></p>
+  <p data-reveal style="--i: 4" class="mt-8 text-7xl font-black tabular-nums" data-count-to="<%= data[:pages] %>" data-count-delay="700"><%= number_with_delimiter(data[:pages]) %></p>
+  <p data-reveal style="--i: 5" class="mt-2 text-lg opacity-90"><%= t("club_wrapped.totals_pages", pages: number_with_delimiter(data[:pages])) %></p>
 <% end %>

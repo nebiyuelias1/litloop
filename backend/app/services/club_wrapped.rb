@@ -70,13 +70,25 @@ class ClubWrapped
   end
 
   def totals
-    { sessions: stats.sessions_count, books: stats.books.size, pages: stats.pages&.dig(:total) }
+    { sessions: stats.sessions_count, books: stats.books.size, pages: stats.pages&.dig(:total), shelf: stats.books }
   end
 
   def countries
     return unless stats.countries.any?
 
-    { countries: stats.countries.countries, regions: stats.countries.regions.size, new: stats.new_countries || [] }
+    {
+      countries: stats.countries.countries,
+      regions: stats.countries.regions.size,
+      new: stats.new_countries || [],
+      route: route
+    }
+  end
+
+  # Country codes in the order the club first read them, for the map's
+  # travel lines.
+  def route
+    codes = stats.reads.flat_map { |read| read.book&.country_codes || [] }.compact.uniq
+    codes.select { |code| WorldMapPaths.marker_position(code) }
   end
 
   def authors
