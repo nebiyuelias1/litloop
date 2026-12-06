@@ -21,6 +21,7 @@
                 <%= f.hidden_field :page_count %>
                 <%= f.hidden_field :language %>
                 <%= f.hidden_field :source %>
+                <%= f.hidden_field :source_url %>
 
                 <button type="submit" class="flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-field px-2 py-2 text-left hover:bg-background focus-visible:bg-background focus-visible:outline-2 focus-visible:outline-primary" data-search-result>
                   <%= render "books/search_result_content", book: book %>

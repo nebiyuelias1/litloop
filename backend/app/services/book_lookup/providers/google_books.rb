@@ -7,7 +7,9 @@ module BookLookup
       GOOGLE_BOOKS_URL = "https://www.googleapis.com/books/v1/volumes"
       ExternalServiceError = Class.new(StandardError)
 
-      def initialize(title:, author:, max_candidates:)
+      # query: free text from a search box; title/author: a structured lookup.
+      def initialize(title: nil, author: nil, max_candidates:, query: nil)
+        @query = query
         @title = title
         @author = author
         @max_candidates = max_candidates
@@ -15,7 +17,7 @@ module BookLookup
       end
 
       def search
-        return [] if @title.blank?
+        return [] if @title.blank? && @query.blank?
 
         uri = URI(GOOGLE_BOOKS_URL)
         uri.query = URI.encode_www_form(query_params)
@@ -46,7 +48,7 @@ module BookLookup
       private
 
       def query_params
-        q = [ @title, @author ].compact.uniq.join(" ")
+        q = @query.presence || [ @title, @author ].compact.uniq.join(" ")
 
         params = {
           q: q,
