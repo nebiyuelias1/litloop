@@ -144,8 +144,6 @@ class BookTest < ActiveSupport::TestCase
     book = Book.new(title: "Things Fall Apart", author: "Chinua Achebe", country_of_origin: " ng ")
     assert_equal "NG", book.country_of_origin
     assert book.valid?
-    assert_equal "Nigeria", book.country_name
-    assert_equal "🇳🇬", book.country_flag
   end
 
   test "a blank country_of_origin is stored as nil" do

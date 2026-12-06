@@ -30,7 +30,7 @@ class BookClubsController < ApplicationController
     @upcoming_reads = @club.book_reads.includes(:book, :poll, :book_swap).where("meetup_time >= ?", now).order(meetup_time: :asc)
     @current_read = @upcoming_reads.first
     @past_reads = @club.book_reads
-      .includes(:book, :book_swap, :host, :discussion_questions, book_read_rsvps: { user: { photo_attachment: :blob } })
+      .includes({ book: :authors }, :book_swap, :host, :discussion_questions, book_read_rsvps: { user: { photo_attachment: :blob } })
       .where("meetup_time < ?", now)
       .order(meetup_time: :desc)
     @club_countries = ClubCountries.new(@past_reads)

@@ -5,7 +5,8 @@ class Book < ApplicationRecord
 
   validates :title, presence: true
   validates :author, presence: true
-  # ISO 3166-1 alpha-2 code of the author's country, e.g. "ET".
+  # Legacy per-book author's country (ISO code). Superseded by
+  # Author#country_code; read only as a fallback until the column is dropped.
   validates :country_of_origin, inclusion: { in: CountryCodes::CODES }, allow_nil: true
 
   normalizes :country_of_origin, with: ->(code) { code.strip.upcase.presence }
@@ -16,6 +17,12 @@ class Book < ApplicationRecord
   has_many :reviews, dependent: :destroy
   has_many :book_reads, dependent: :destroy
   has_many :book_clubs, through: :book_reads
+  has_many :book_authors, -> { order(:position) }, dependent: :destroy, inverse_of: :book
+  has_many :authors, through: :book_authors
+
+  # The author string is what people see and search; the Author records
+  # behind it are re-derived whenever it changes (see AuthorNames).
+  after_save :sync_authors, if: :saved_change_to_author?
 
   after_create_commit :create_in_book_fts
   # after_create_commit  :create_telegram_discussion
@@ -74,12 +81,23 @@ class Book < ApplicationRecord
     ratings.average(:score)&.round(1) || 0
   end
 
-  def country_name
-    CountryCodes.name_for(country_of_origin)
+  # ISO codes of the authors' countries; co-authors can add several.
+  def country_codes
+    codes = authors.filter_map(&:country_code).uniq
+    codes.presence || [ country_of_origin ].compact
   end
 
-  def country_flag
-    CountryCodes.flag_for(country_of_origin)
+  # Links this book to an Author per name in its author string, in order.
+  # Hand-made links survive until the string changes.
+  def sync_authors
+    wanted = AuthorNames.parse(author).map { |name| Author.for_name(name) }
+    book_authors.where.not(author_id: wanted.map(&:id)).destroy_all
+    wanted.each_with_index do |person, position|
+      link = book_authors.find_or_initialize_by(author: person)
+      link.update!(position: position)
+    end
+    book_authors.reset
+    authors.reset
   end
 
   def author_unknown?

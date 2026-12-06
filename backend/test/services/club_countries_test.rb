@@ -30,6 +30,18 @@ class ClubCountriesTest < ActiveSupport::TestCase
     assert_equal %w[Africa Asia Europe], countries.regions.sort
   end
 
+  test "a book by co-authors from two countries counts for both" do
+    book = book("Co-written")
+    book.update!(author: "Writer A and Writer B")
+    book.authors.first.update!(country_code: "NG")
+    book.authors.second.update!(country_code: "GH")
+
+    countries = ClubCountries.new([ read(book.reload) ])
+
+    assert_equal %w[GH NG], countries.countries.map(&:code).sort
+    assert_equal 0, countries.unmapped_count
+  end
+
   test "is empty without books that have a country" do
     countries = ClubCountries.new([ read(book("No country")), swap ])
 

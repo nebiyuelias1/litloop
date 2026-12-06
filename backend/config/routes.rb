@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   namespace :admin do
     resources :books
+    resources :authors
     resources :book_clubs
     resources :book_club_members
     resources :book_reads
