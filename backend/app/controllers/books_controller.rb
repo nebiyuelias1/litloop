@@ -147,7 +147,14 @@ class BooksController < ApplicationController
   end
 
   def set_book
-    @book = Book.find(params[:id])
+    @book = Book.find_by(id: params[:id])
+    return if @book
+
+    # A duplicate merged into another book: send old links to the one that absorbed it.
+    survivor_id = BookMerge.survivor_id_for(params[:id].to_i)
+    raise ActiveRecord::RecordNotFound, "Couldn't find Book with 'id'=#{params[:id]}" unless Book.exists?(survivor_id)
+
+    redirect_to url_for(request.query_parameters.merge(id: survivor_id)), status: :moved_permanently
   end
 
   def book_params

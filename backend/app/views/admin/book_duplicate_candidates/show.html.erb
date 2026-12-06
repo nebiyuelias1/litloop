@@ -1,0 +1,114 @@
+<% content_for(:title) { "Review duplicate" } %>
+<%= render "styles" %>
+<% books = [ @survivor, @other ] %>
+<% pending = @candidate.status == "pending" %>
+
+<header class="main-content__header">
+  <h1 class="main-content__page-title">
+    Review duplicate
+    <span class="dedupe-score"><%= number_to_percentage(@candidate.score * 100, precision: 0) %></span>
+    <% if pending %>
+      <span class="dedupe-badge <%= "dedupe-badge--review" unless likely?(@candidate) %>"><%= likely?(@candidate) ? "Likely" : "Check" %></span>
+    <% end %>
+  </h1>
+  <div>
+    <%= link_to "Back to queue", admin_book_duplicate_candidates_path(status: (pending ? nil : @candidate.status)), class: "button button--alt" %>
+    <%= link_to "Skip", admin_book_duplicate_candidate_path(@next_candidate), class: "button button--alt" if pending && @next_candidate %>
+  </div>
+</header>
+
+<section class="main-content__body">
+  <ul class="dedupe-reasons" aria-label="Why these were matched">
+    <% Array(@candidate.reasons).each do |reason| %><li><%= reason %></li><% end %>
+  </ul>
+  <% unless pending %>
+    <p class="dedupe-muted">
+      Marked as different books<%= " by #{@candidate.reviewed_by}" if @candidate.reviewed_by %><%= ", #{l @candidate.reviewed_at, format: :short}" if @candidate.reviewed_at %>.
+    </p>
+  <% end %>
+
+  <%= form_with url: merge_admin_book_duplicate_candidate_path(@candidate), method: :post, id: "merge-form" do %>
+    <table class="dedupe-compare">
+      <caption class="visually-hidden">Choose which book to keep and which value to keep for each field</caption>
+      <thead>
+        <tr>
+          <th scope="col"><span class="visually-hidden">Field</span></th>
+          <% books.each do |book| %>
+            <th scope="col" class="<%= "dedupe-keep" if book == @survivor %>">
+              <label>
+                <%= radio_button_tag :keep, book.id, book == @survivor, disabled: !pending,
+                      onchange: "window.location.search = '?keep=' + this.value" %>
+                <span>
+                  Keep #<%= book.id %><%= " (suggested)" if book == @survivor %><br>
+                  <span class="dedupe-muted">
+                    <%= pluralize(@reference_counts[book], "link") %> (reviews, ratings, reads, polls) ·
+                    added <%= l book.created_at.to_date, format: :long %> ·
+                    <%= link_to "open", admin_book_path(book), target: "_blank", rel: "noopener" %>
+                  </span>
+                </span>
+              </label>
+            </th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% Books::Merge::FIELDS.each do |field| %>
+          <% values = books.map { |book| book.public_send(field) } %>
+          <% differs = values.uniq.size > 1 && values.all?(&:present?) %>
+          <% one_blank = values.uniq.size > 1 && !differs %>
+          <tr class="<%= "is-differs" if differs %>">
+            <th scope="row"><%= field.humanize %></th>
+            <% books.each_with_index do |book, index| %>
+              <% value = values[index] %>
+              <td class="<%= "is-same" unless differs %> <%= "dedupe-keep" if book == @survivor %>">
+                <% content = capture do %>
+                  <% if value.blank? %>
+                    <span class="dedupe-blank">blank</span>
+                  <% elsif field == "cover_image" %>
+                    <%= image_tag book.cover_display_url, alt: "Cover of ##{book.id}", class: "dedupe-cover", loading: "lazy" %>
+                  <% elsif field == "description" %>
+                    <div class="dedupe-description"><%= value %></div>
+                    <div class="dedupe-muted"><%= value.length %> characters</div>
+                  <% elsif field == "source_url" %>
+                    <%= link_to value.truncate(60), value, target: "_blank", rel: "noopener noreferrer" %>
+                  <% elsif field == "isbn" %>
+                    <%= value %>
+                    <% unless Books::DuplicateMatcher.valid_isbn(value) %><span class="dedupe-muted">(not a valid ISBN)</span><% end %>
+                  <% else %>
+                    <%= value %>
+                  <% end %>
+                <% end %>
+
+                <% if differs && pending %>
+                  <label>
+                    <%= radio_button_tag "picks[#{field}]", book.id, @picks[field] == book,
+                          id: "picks_#{field}_#{book.id}", "aria-label": "Keep #{field.humanize.downcase} from ##{book.id}" %>
+                    <span><%= content %></span>
+                  </label>
+                <% else %>
+                  <%= content %>
+                  <% if one_blank && value.present? %><span class="dedupe-muted">(kept)</span><% end %>
+                <% end %>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <% if pending %>
+      <div class="dedupe-actions">
+        <% confirmation = "Merge ##{@other.id} into ##{@survivor.id}? Its reviews, ratings, club reads, poll options and tags move over, and ##{@other.id} is deleted." %>
+        <%= submit_tag "Merge ##{@other.id} into ##{@survivor.id}", class: "button", onclick: "return confirm(#{confirmation.to_json})" %>
+        <span class="dedupe-muted">Fields marked ● differ. Where one side is blank, the filled-in value is kept.</span>
+      </div>
+    <% end %>
+  <% end %>
+
+  <% if pending %>
+    <div class="dedupe-actions">
+      <%= button_to "Not duplicates", dismiss_admin_book_duplicate_candidate_path(@candidate), class: "button button--alt" %>
+      <span class="dedupe-muted">Removes this pair from the queue. Later scans won't bring it back.</span>
+    </div>
+  <% end %>
+</section>

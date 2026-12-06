@@ -569,6 +569,11 @@ en:
       show_password: "Show password"
       hide_password: "Hide password"
   activerecord:
+    models:
+      # Admin navigation label for the duplicate review queue.
+      book_duplicate_candidate:
+        one: "Duplicate book"
+        other: "Duplicate books"
     errors:
       models:
         user:
