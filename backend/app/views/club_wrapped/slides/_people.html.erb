@@ -1,0 +1,15 @@
+<% person = ->(user) { user.name.presence || user.username.presence || t("club_insights.stats_member") } %>
+<p class="text-sm font-semibold uppercase tracking-[0.2em] text-content-subtle"><%= t("club_wrapped.people_heading") %></p>
+<% { people_rsvps: data[:rsvpers], people_askers: data[:askers] }.each do |key, list| %>
+  <% next if list.empty? %>
+  <h2 class="mt-8 text-2xl font-black"><%= t("club_wrapped.#{key}") %></h2>
+  <ol class="mt-4 space-y-3">
+    <% list.each do |entry| %>
+      <li class="flex items-center gap-3 text-lg">
+        <%= render "shared/avatar", user: entry.item, link: false, classes: "h-10 w-10 bg-primary text-primary-contrast text-sm font-semibold" %>
+        <span class="min-w-0 flex-1 truncate font-semibold"><%= person.call(entry.item) %></span>
+        <span class="tabular-nums text-content-muted"><%= entry.count %></span>
+      </li>
+    <% end %>
+  </ol>
+<% end %>

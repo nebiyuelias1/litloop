@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+import { downloadCanvas, shareCanvas, shareOrCopyUrl } from "controllers/share_image";
 
 // Same 24x24 line paths as app/views/shared/_book_swap_icon.html.erb (two books trading places).
 const BOOK_SWAP_ICON_PATHS = [
@@ -47,13 +48,7 @@ export default class extends Controller {
     this.setLoading(true);
     try {
       const canvas = await this.drawFlyerCanvas();
-      const dataUrl = canvas.toDataURL("image/png");
-
-      const link = document.createElement("a");
-      link.download = `meetup-story-flyer-${this.bookReadIdValue}.png`;
-      link.href = dataUrl;
-      link.click();
-
+      downloadCanvas(canvas, this.filename);
       this.notify(this.downloadSuccessMsgValue || "Flyer downloaded successfully!");
     } catch (error) {
       console.error("Failed to download flyer:", error);
@@ -67,34 +62,20 @@ export default class extends Controller {
     this.setLoading(true);
     try {
       const canvas = await this.drawFlyerCanvas();
-      const blob = await new Promise((resolve) =>
-        canvas.toBlob(resolve, "image/png"),
-      );
-
-      if (!blob) {
-        await this.download();
-        return;
-      }
-
-      const filename = `meetup-story-flyer-${this.bookReadIdValue}.png`;
-      const file = new File([blob], filename, { type: "image/png" });
-
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: this.shareTitleValue || "Book Club Meetup Flyer",
-          text: this.shareTextValue || `Join us at ${this.clubNameValue} for a discussion on "${this.titleValue}"!`,
-        });
-      } else {
-        await this.download();
-      }
+      await shareCanvas(canvas, this.filename, {
+        title: this.shareTitleValue || "Book Club Meetup Flyer",
+        text: this.shareTextValue || `Join us at ${this.clubNameValue} for a discussion on "${this.titleValue}"!`,
+      });
     } catch (error) {
-      if (error?.name === "AbortError") return;
       console.error("Failed to share flyer:", error);
-      await this.download();
+      this.notify(this.downloadErrorMsgValue || "Failed to generate flyer.", "error");
     } finally {
       this.setLoading(false);
     }
+  }
+
+  get filename() {
+    return `meetup-story-flyer-${this.bookReadIdValue}.png`;
   }
 
   async shareLink() {
@@ -106,22 +87,11 @@ export default class extends Controller {
   }
 
   async shareUrl(url) {
-    const shareData = {
-      title: this.titleValue,
-      url: url,
-    };
-
     try {
-      if (navigator.share) {
-        await navigator.share(shareData);
-        this.notify(this.linkSharedMsgValue || "Link shared successfully!");
-        return;
-      }
-
-      await navigator.clipboard.writeText(url);
-      this.notify(this.linkCopiedMsgValue || "Link copied to clipboard!");
+      const result = await shareOrCopyUrl(url, this.titleValue);
+      if (result === "shared") this.notify(this.linkSharedMsgValue || "Link shared successfully!");
+      if (result === "copied") this.notify(this.linkCopiedMsgValue || "Link copied to clipboard!");
     } catch (error) {
-      if (error?.name === "AbortError") return;
       console.error("Failed to share link:", error);
       this.notify(this.linkErrorMsgValue || "Failed to share link.", "error");
     }

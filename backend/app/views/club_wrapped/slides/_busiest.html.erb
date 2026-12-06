@@ -1,0 +1,5 @@
+<% read = data.item %>
+<p class="text-sm font-semibold uppercase tracking-[0.2em] opacity-80"><%= t("club_wrapped.busiest_heading") %></p>
+<p class="mt-6 text-8xl font-black tabular-nums"><%= data.count %></p>
+<p class="mt-4 text-2xl font-bold leading-snug"><%= t("club_wrapped.busiest_body", count: data.count, title: read.display_title) %></p>
+<p class="mt-2 opacity-80"><%= l(read.meetup_time.to_date, format: :long) %></p>

@@ -1,0 +1,39 @@
+<%
+  rows = data.map do |value, key|
+    [ number_with_delimiter(value), t("club_wrapped.summary_labels.#{key}", count: value) ]
+  end
+%>
+<div
+  data-controller="wrapped-share"
+  data-wrapped-share-club-value="<%= club.name %>"
+  data-wrapped-share-kicker-value="<%= t("club_wrapped.intro_kicker", year: wrapped.year) %>"
+  data-wrapped-share-rows-value="<%= rows.to_json %>"
+  data-wrapped-share-url-value="<%= book_club_wrapped_url(club, wrapped.year) %>"
+  data-wrapped-share-title-value="<%= t("club_wrapped.share_text", club: club.name, year: wrapped.year) %>"
+  data-wrapped-share-filename-value="<%= "litloop-#{club.name.parameterize.presence || club.id}-#{wrapped.year}.png" %>"
+  data-wrapped-share-failed-value="<%= t("club_wrapped.image_failed") %>"
+  data-wrapped-share-copied-value="<%= t("club_wrapped.link_copied") %>">
+  <p class="text-sm font-semibold uppercase tracking-[0.2em] opacity-70"><%= t("club_wrapped.intro_kicker", year: wrapped.year) %></p>
+  <h2 class="mt-2 text-3xl font-black leading-tight break-words"><%= t("club_wrapped.summary_heading", club: club.name, year: wrapped.year) %></h2>
+  <dl class="mt-8 grid grid-cols-2 gap-x-6 gap-y-5">
+    <% rows.each do |value, label| %>
+      <div>
+        <dt class="sr-only"><%= label %></dt>
+        <dd class="text-4xl font-black tabular-nums"><%= value %></dd>
+        <dd class="text-sm opacity-80"><%= label %></dd>
+      </div>
+    <% end %>
+  </dl>
+  <%# Above the tap zones so they can be pressed %>
+  <div class="relative z-20 mt-10 flex flex-wrap gap-3">
+    <button type="button" data-action="wrapped-share#share" class="rounded-full bg-background px-5 py-2.5 text-sm font-bold text-content hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background">
+      <%= t("club_wrapped.share") %>
+    </button>
+    <button type="button" data-action="wrapped-share#download" class="rounded-full border border-background/40 px-5 py-2.5 text-sm font-bold hover:bg-background/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background">
+      <%= t("club_wrapped.save_image") %>
+    </button>
+    <button type="button" data-action="wrapped#replay" class="rounded-full px-3 py-2.5 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background">
+      <%= t("club_wrapped.replay") %>
+    </button>
+  </div>
+</div>

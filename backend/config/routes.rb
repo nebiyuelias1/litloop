@@ -80,6 +80,8 @@ Rails.application.routes.draw do
       get :discover
     end
 
+    get "wrapped/:year", to: "club_wrapped#show", as: :wrapped, constraints: { year: /\d{4}/ }
+
     resource :membership, controller: "book_club_members", only: [ :create, :destroy ]
     resources :members, controller: "book_club_members", only: [ :update, :destroy ]
     resources :membership_requests, only: [ :create ] do

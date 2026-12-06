@@ -1,0 +1,11 @@
+<p class="text-3xl font-black leading-tight"><%= t("club_wrapped.polls_heading", count: data[:count]) %></p>
+<p class="mt-8 text-6xl font-black tabular-nums"><%= number_with_delimiter(data[:votes]) %></p>
+<p class="text-lg opacity-90"><%= t("club_wrapped.polls_votes", count: data[:votes]) %></p>
+<% if data[:ties].positive? %>
+  <p class="mt-6 text-xl font-semibold"><%= t("club_wrapped.polls_ties", count: data[:ties]) %></p>
+<% end %>
+<% if (draw = data[:draw]) %>
+  <p class="mt-8 rounded-2xl bg-black/20 p-4 text-lg">
+    🎲 <%= t("club_wrapped.polls_draw", picked: draw.picked.label, others: draw.runner_ups.map(&:label).to_sentence) %>
+  </p>
+<% end %>

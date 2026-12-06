@@ -1,0 +1,7 @@
+<p class="text-sm font-semibold uppercase tracking-[0.2em] opacity-80"><%= t("club_wrapped.rhythm_heading") %></p>
+<% if data[:weekday] %>
+  <p class="mt-8 text-4xl font-black leading-tight"><%= t("club_wrapped.rhythm_weekday", day: t("date.day_names")[data[:weekday]]) %></p>
+<% end %>
+<% if data[:spot] %>
+  <p class="mt-8 text-3xl font-bold leading-tight"><%= t("club_wrapped.rhythm_spot", place: data[:spot].item) %></p>
+<% end %>

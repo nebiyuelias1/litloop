@@ -1,0 +1,7 @@
+<% outcome = data %>
+<% runner = outcome.runner_ups.first %>
+<% key = if outcome.settled_by == :draw then :near_miss_draw elsif outcome.margin.zero? then :near_miss_tie else :near_miss_vote end %>
+<p class="text-sm font-semibold uppercase tracking-[0.2em] opacity-80"><%= t("club_wrapped.near_miss_heading") %></p>
+<h2 class="mt-6 text-4xl font-black leading-tight"><%= runner.label %></h2>
+<p class="mt-6 text-xl leading-snug opacity-90"><%= t("club_wrapped.#{key}", book: runner.label, picked: outcome.picked.label) %></p>
+<p class="mt-10 text-2xl font-bold"><%= t("club_wrapped.near_miss_cta") %></p>

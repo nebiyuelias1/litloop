@@ -433,6 +433,62 @@ en:
     runner_up:
       one: "Runner-up: %{option}, 1 vote behind"
       other: "Runner-up: %{option}, %{count} votes behind"
+  club_wrapped:
+    title: "%{club} — %{year} Wrapped"
+    members_only: "Only members can see this club's Wrapped."
+    not_available: "There's no Wrapped for %{year}: it needs at least two meetups."
+    banner_title: "Your %{year} Wrapped is here"
+    banner_body: "Look back at the year %{club} read together."
+    banner_cta: "Watch"
+    insights_link: "Watch the %{year} Wrapped"
+    close: "Close"
+    previous: "Previous"
+    next: "Next"
+    slide_label: "%{index} of %{count}"
+    intro_kicker: "%{year} Wrapped"
+    intro_body: "Here's the year %{club} read together."
+    tap_hint: "Tap to continue"
+    totals_meetups: { one: "You met once", other: "You met %{count} times" }
+    totals_books: { one: "and read 1 book", other: "and read %{count} books" }
+    totals_pages: "That's %{pages} pages."
+    countries_heading: "You travelled to"
+    countries_count: { one: "1 country", other: "%{count} countries" }
+    countries_regions: { one: "on 1 continent", other: "across %{count} continents" }
+    countries_new_html: "New this year: %{countries}"
+    authors_heading: "Whose words you read"
+    authors_top: "And you couldn't put down %{author}."
+    loved_heading: "The members' favorite"
+    loved_score: "%{score} out of 5"
+    polls_heading: { one: "You settled 1 poll", other: "You settled %{count} polls" }
+    polls_votes: { one: "1 vote cast", other: "%{count} votes cast" }
+    polls_ties: { one: "1 ended in a tie", other: "%{count} ended in a tie" }
+    polls_draw: "Chance picked %{picked} over %{others}."
+    near_miss_heading: "So close"
+    near_miss_vote: "%{book} lost to %{picked} by a single vote."
+    near_miss_tie: "%{book} tied with %{picked}."
+    near_miss_draw: "%{book} lost a random draw to %{picked}."
+    near_miss_cta: "Read it next year?"
+    busiest_heading: "Your busiest night"
+    busiest_body: { one: "1 RSVP for %{title}", other: "%{count} RSVPs for %{title}" }
+    people_heading: "The regulars"
+    people_rsvps: "Always there"
+    people_askers: "Always curious"
+    rhythm_heading: "Your rhythm"
+    rhythm_weekday: "Your day: %{day}"
+    rhythm_spot: "Your spot: %{place}"
+    summary_heading: "%{club} in %{year}"
+    summary_labels:
+      meetups: { one: "meetup", other: "meetups" }
+      books: { one: "book", other: "books" }
+      pages: { one: "page", other: "pages" }
+      countries: { one: "country", other: "countries" }
+      polls: { one: "poll", other: "polls" }
+    save_image: "Save image"
+    share: "Share"
+    share_text: "%{club}'s %{year} on LitLoop"
+    image_failed: "Couldn't make the image. Please try again."
+    link_copied: "Link copied"
+    replay: "Watch again"
   club_insights:
     tab: "Insights"
     countries_heading: "Countries explored"

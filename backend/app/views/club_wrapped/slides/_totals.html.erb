@@ -1,0 +1,6 @@
+<p class="text-3xl font-bold leading-tight"><%= t("club_wrapped.totals_meetups", count: data[:sessions]) %></p>
+<p class="mt-2 text-3xl font-bold leading-tight"><%= t("club_wrapped.totals_books", count: data[:books]) %></p>
+<% if data[:pages] %>
+  <p class="mt-10 text-7xl font-black tabular-nums"><%= number_with_delimiter(data[:pages]) %></p>
+  <p class="mt-2 text-lg opacity-90"><%= t("club_wrapped.totals_pages", pages: number_with_delimiter(data[:pages])) %></p>
+<% end %>

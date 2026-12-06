@@ -1,0 +1,71 @@
+require "test_helper"
+
+class ClubWrappedControllerTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
+  setup do
+    @club = book_clubs(:one)
+    travel_to Time.zone.local(2026, 12, 10, 12)
+  end
+
+  test "shows the year as a story" do
+    past_read(Time.zone.local(2026, 3, 7, 18))
+    past_read(Time.zone.local(2026, 4, 4, 18))
+
+    get book_club_wrapped_url(@club, 2026)
+
+    assert_response :success
+    assert_select "#club_wrapped[data-controller=wrapped]" do
+      assert_select "section[data-wrapped-target=slide][data-kind=intro]", /#{@club.name}/
+      assert_select "section[data-kind=totals]", /You met 2 times/
+      assert_select "section[data-kind=summary] [data-controller=wrapped-share]"
+      assert_select "[data-wrapped-target=bar]", css_select("section[data-wrapped-target=slide]").size
+    end
+  end
+
+  test "a year with fewer than two meetups has no Wrapped" do
+    past_read(Time.zone.local(2026, 3, 7, 18))
+
+    get book_club_wrapped_url(@club, 2026)
+
+    assert_redirected_to book_club_path(@club, tab: "insights")
+    assert_match(/at least two meetups/, flash[:alert])
+  end
+
+  test "a private club's Wrapped is for members" do
+    @club.update!(is_private: true, application_form_url: "https://example.com/form")
+    past_read(Time.zone.local(2026, 3, 7, 18))
+    past_read(Time.zone.local(2026, 4, 4, 18))
+
+    get book_club_wrapped_url(@club, 2026)
+    assert_redirected_to book_club_path(@club)
+
+    sign_in @club.owner
+    get book_club_wrapped_url(@club, 2026)
+    assert_response :success
+  end
+
+  test "the club page promotes the Wrapped in December, and Insights links past years" do
+    past_read(Time.zone.local(2026, 3, 7, 18))
+    past_read(Time.zone.local(2026, 4, 4, 18))
+
+    get book_club_url(@club)
+    assert_select "#club_wrapped_banner[href=?]", book_club_wrapped_path(@club, 2026)
+    assert_select "#club_insights_wrapped_link", 0
+
+    get book_club_url(@club, tab: "insights", period: 2026)
+    assert_select "#club_insights_wrapped_link[href=?]", book_club_wrapped_path(@club, 2026)
+
+    travel_to Time.zone.local(2027, 6, 1)
+    get book_club_url(@club)
+    assert_select "#club_wrapped_banner", 0
+  end
+
+  private
+
+  def past_read(time)
+    book = Book.create!(title: "Book #{time.to_i}", author: "Someone")
+    read = BookRead.new(book: book, book_club: @club, host: users(:one), meetup_time: time, meetup_location: "Cafe")
+    read.save!(validate: false)
+  end
+end

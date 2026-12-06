@@ -22,6 +22,14 @@
       </nav>
     <% end %>
 
+    <% if stats.year && stats.people_visible? && stats.sessions_count >= ClubWrapped::MIN_SESSIONS %>
+      <%= link_to t("club_wrapped.insights_link", year: stats.year),
+      book_club_wrapped_path(club, stats.year),
+      id: "club_insights_wrapped_link",
+      data: { turbo_frame: "_top" },
+      class: "mb-5 flex items-center justify-between gap-3 rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-primary-contrast hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" %>
+    <% end %>
+
     <% if club_countries.any? %>
       <h2 class="text-base font-bold text-content"><%= t("club_insights.countries_heading") %></h2>
       <p class="mt-1 text-sm text-content-subtle">
