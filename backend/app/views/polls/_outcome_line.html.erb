@@ -1,0 +1,18 @@
+<%#
+  One line on how a finalized poll was settled and what came close.
+  Locals:
+    - poll: Poll (finalized)
+%>
+<% outcome = PollOutcome.new(poll) %>
+<% others = outcome.runner_ups.map(&:label).to_sentence %>
+<% line =
+  case outcome.settled_by
+  when :draw then t("poll_outcome.draw", others: others)
+  when :tie then t("poll_outcome.tie", others: others)
+  when :organizer_choice then t("poll_outcome.organizer_choice")
+  when :majority
+    t("poll_outcome.runner_up", option: others, count: outcome.margin) if outcome.margin&.positive?
+  end %>
+<% if line.present? %>
+  <p id="poll_outcome" class="mt-1 text-xs text-content-muted"><%= line %></p>
+<% end %>

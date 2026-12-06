@@ -1,42 +1,56 @@
+<% option_label = ->(option) { option.book&.title.presence || option.content } %>
+<% counts = @poll.vote_counts %>
+<% leader_ids = @winning_options.map(&:id) %>
+<% tied = @winning_options.size > 1 %>
 <div class="max-w-2xl mx-auto mt-8">
   <div class="bg-surface p-8 rounded-lg shadow-sm border border-border mb-8">
-    <h1 class="title title-lg text-content font-bold mb-4">Finalize Poll</h1>
-    <p class="text-content-subtle mb-6">Select the book that will be read for this session. The winner(s) based on votes are highlighted below.</p>
+    <h1 class="title title-lg text-content font-bold mb-4"><%= t("finalize_poll") %></h1>
+    <p class="text-content-subtle mb-6"><%= t("poll_finalize.intro") %></p>
+
+    <% if tied %>
+      <section id="poll_draw" class="mb-8 rounded-lg border border-accent/30 bg-accent/5 p-5">
+        <p class="text-sm font-medium text-content">
+          <%= t("poll_finalize.tie",
+          count: counts[leader_ids.first].to_i,
+          options: @winning_options.map(&option_label).to_sentence) %>
+        </p>
+        <h2 class="mt-3 text-base font-bold text-content"><%= t("poll_finalize.draw_title") %></h2>
+        <p class="mt-1 text-sm text-content-subtle"><%= t("poll_finalize.draw_body") %></p>
+        <%= button_to t("poll_finalize.draw_button"),
+        draw_book_club_book_read_path(@book_club, @book_read),
+        method: :post,
+        form: { data: { turbo_confirm: t("poll_finalize.draw_confirm") } },
+        class: "mt-4 px-5 py-2.5 rounded-md text-sm font-bold text-accent-contrast bg-accent hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent" %>
+      </section>
+      <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-content-muted"><%= t("poll_finalize.or_choose") %></h2>
+    <% end %>
 
     <%= form_with url: select_book_book_club_book_read_path(@book_club, @book_read), method: :patch, class: "space-y-4" do |f| %>
       <div class="space-y-3">
-        <% @poll.poll_options.includes(:poll_votes).each do |option| %>
-          <% is_winner = @winning_options.include?(option) %>
-          <% is_suggested = @suggested_option == option %>
-          <label class="relative flex items-center justify-between p-4 rounded-lg border <%= is_winner ? 'border-primary bg-primary/5' : 'border-border bg-background' %> hover:bg-surface transition-all group cursor-pointer">
+        <% @poll.poll_options.each do |option| %>
+          <% leading = leader_ids.include?(option.id) %>
+          <label class="relative flex items-center justify-between p-4 rounded-lg border <%= leading ? 'border-primary bg-primary/5' : 'border-border bg-background' %> hover:bg-surface transition-all group cursor-pointer">
             <div class="flex items-center gap-4">
-              <%= radio_button_tag :poll_option_id, option.id, is_suggested, class: "w-4 h-4 text-primary focus:ring-primary border-border" %>
+              <%= radio_button_tag :poll_option_id, option.id, leading && !tied, required: true, class: "w-4 h-4 text-primary focus:ring-primary border-border" %>
               <div>
-                <span class="block font-bold text-content"><%= option.content %></span>
-                <div class="flex gap-2">
-                  <% if is_winner %>
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary border border-primary/20 mt-1">
-                      Winner
-                    </span>
-                  <% end %>
-                  <% if is_suggested && @winning_options.size > 1 %>
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-accent/10 text-accent border border-accent/20 mt-1">
-                      Suggested Tie-breaker
-                    </span>
-                  <% end %>
-                </div>
+                <span class="block font-bold text-content"><%= option_label.call(option) %></span>
+                <% if leading %>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary border border-primary/20 mt-1">
+                    <%= t("poll_finalize.leading") %>
+                  </span>
+                <% end %>
               </div>
             </div>
             <span class="text-xs font-semibold text-content-muted">
-              <%= pluralize(option.poll_votes.size, "vote") %>
+              <%= t("votes_count", count: counts[option.id].to_i) %>
             </span>
           </label>
         <% end %>
       </div>
 
       <div class="mt-8 flex gap-4">
-        <%= f.submit "Finalize", class: "px-6 py-3 rounded-md text-sm font-bold transition-colors shadow-sm text-primary-contrast bg-primary hover:bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary" %>
-        <%= link_to "Cancel", book_club_book_read_path(@book_club, @book_read), class: "px-6 py-3 rounded-md text-sm font-bold transition-colors border border-border text-content bg-surface hover:bg-background" %>
+        <%= f.submit t("poll_finalize.finalize_button"), class: "px-6 py-3 rounded-md text-sm font-bold transition-colors shadow-sm text-primary-contrast bg-primary hover:bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary" %>
+        <%= link_to t("cancel"), book_club_book_read_path(@book_club, @book_read), class: "px-6 py-3 rounded-md text-sm font-bold transition-colors border border-border text-content bg-surface hover:bg-background" %>
       </div>
     <% end %>
   </div>

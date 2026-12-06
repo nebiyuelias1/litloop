@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_06_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_06_130000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -230,6 +230,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_06_120000) do
     t.datetime "updated_at", null: false
     t.datetime "finalized_at"
     t.integer "selected_poll_option_id"
+    t.integer "selection_method"
+    t.json "results"
     t.index ["book_read_id"], name: "index_polls_on_book_read_id"
     t.index ["selected_poll_option_id"], name: "index_polls_on_selected_poll_option_id"
   end

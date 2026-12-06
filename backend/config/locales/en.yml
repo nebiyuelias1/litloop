@@ -411,6 +411,28 @@ en:
   swap_no_discussion: "Book swaps don't have discussion questions."
   schedule_another_session: "Schedule another session"
 
+  poll_finalize:
+    intro: "Pick the book this session will read. The leading option is highlighted."
+    tie:
+      one: "%{options} are tied with 1 vote each."
+      other: "%{options} are tied with %{count} votes each."
+    draw_title: "Let chance decide"
+    draw_body: "Draw one of the tied books at random. It's drawn once, recorded, and picks the book straight away."
+    draw_button: "Draw at random"
+    draw_confirm: "The draw happens once and can't be redone. Draw now?"
+    or_choose: "Or choose yourself"
+    leading: "Leading"
+    finalize_button: "Finalize"
+  poll_drawn: "The draw picked %{option}."
+  poll_no_tie: "There's no tie to draw from."
+  poll_already_finalized: "This poll is already finalized."
+  poll_outcome:
+    draw: "Won a random draw over %{others}"
+    tie: "Tied with %{others}"
+    organizer_choice: "Picked by the organizer"
+    runner_up:
+      one: "Runner-up: %{option}, 1 vote behind"
+      other: "Runner-up: %{option}, %{count} votes behind"
   club_insights:
     tab: "Insights"
     countries_heading: "Countries explored"

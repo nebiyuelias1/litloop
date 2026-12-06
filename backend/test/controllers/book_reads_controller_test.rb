@@ -303,6 +303,31 @@ class BookReadsControllerTest < ActionDispatch::IntegrationTest
     assert_not_nil @poll.finalized_at
   end
 
+  test "a tied poll can be drawn once from the finalize page" do
+    @book_read = book_reads(:one)
+    sign_in @user
+
+    get finalize_book_club_book_read_url(@book_club, @book_read)
+    assert_select "#poll_draw form[action='#{draw_book_club_book_read_path(@book_club, @book_read)}']"
+
+    post draw_book_club_book_read_url(@book_club, @book_read)
+    assert_redirected_to book_club_book_read_url(@book_club, @book_read)
+    assert_match(/The draw picked/, flash[:notice])
+    assert polls(:one).reload.picked_by_draw?
+
+    post draw_book_club_book_read_url(@book_club, @book_read)
+    assert_equal "This poll is already finalized.", flash[:alert]
+
+    get book_club_book_read_url(@book_club, @book_read)
+    assert_select "#poll_outcome", /Won a random draw over/
+  end
+
+  test "only the club owner can draw" do
+    sign_in users(:two)
+    post draw_book_club_book_read_url(@book_club, book_reads(:one))
+    assert_not polls(:one).reload.finalized?
+  end
+
   test "non-member cannot see meetup details of private club book read" do
     @book_club.update!(is_private: true, application_form_url: "https://example.com/form")
     @book_read = book_reads(:one)
