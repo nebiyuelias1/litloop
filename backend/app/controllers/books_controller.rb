@@ -42,6 +42,17 @@ class BooksController < ApplicationController
 
   def create
     @book = Book.new(book_params)
+
+    # A search result can be a book we already have (stale results, a slightly
+    # different title from another provider): open that one rather than
+    # saving a duplicate.
+    if (existing = Books::CatalogueMatch.find(@book))
+      return respond_to do |format|
+        format.html { redirect_to existing }
+        format.json { render json: existing, status: :ok }
+      end
+    end
+
     respond_to do |format|
       if @book.save
         format.html { redirect_to @book }
@@ -55,24 +66,7 @@ class BooksController < ApplicationController
 
   def search
     query = params[:query]
-    @books = if query.present?
-      local_results = Book.full_text_search(query).limit(10).to_a
-      Book.preload_average_ratings(local_results)
-
-      if local_results.size < 5
-        lookup_results = BookLookup.find_many(title: query, author: query) || []
-        external_books = lookup_results.map { |res| map_lookup_result_to_book(res) }
-
-        combined = (local_results + external_books).uniq do |book|
-          [ book.title.to_s.downcase.strip, book.author.to_s.downcase.strip ]
-        end
-        combined.first(10)
-      else
-        local_results
-      end
-    else
-      []
-    end
+    @books = query.present? ? search_results(query) : []
 
     respond_to do |format|
       format.html { render layout: false }
@@ -118,6 +112,34 @@ class BooksController < ApplicationController
 
   private
 
+  # Catalogue matches first, then books from the lookup providers. External
+  # results that are already in the catalogue are shown as the catalogue book,
+  # so picking one never creates a duplicate.
+  def search_results(query)
+    books = Book.full_text_search(query).limit(10).to_a
+
+    if books.size < 5
+      external = BookLookup.search(query).map do |result|
+        book = map_lookup_result_to_book(result)
+        Books::CatalogueMatch.find(book, candidates: books) || Books::CatalogueMatch.find(book) || book
+      end
+      books += external
+    end
+    books = books.uniq { |book| search_identity(book) }.first(10)
+
+    Book.preload_average_ratings(books.select(&:persisted?))
+    books
+  end
+
+  # Catalogue duplicates with the same title and author (waiting in the admin
+  # review queue) show once, as the first and best-ranked of them.
+  def search_identity(book)
+    return book.object_id unless book.persisted?
+    return book.id if book.author.blank? || book.author == Book::UNKNOWN_AUTHOR
+
+    [ Books::DuplicateMatcher.normalize(book.title), Books::DuplicateMatcher.normalize(book.author) ]
+  end
+
   # One grouped query each instead of a ratings/book_reads query per card.
   def load_card_stats(books)
     ids = books.map(&:id)
@@ -147,7 +169,14 @@ class BooksController < ApplicationController
   end
 
   def set_book
-    @book = Book.find(params[:id])
+    @book = Book.find_by(id: params[:id])
+    return if @book
+
+    # A duplicate merged into another book: send old links to the one that absorbed it.
+    survivor_id = BookMerge.survivor_id_for(params[:id].to_i)
+    raise ActiveRecord::RecordNotFound, "Couldn't find Book with 'id'=#{params[:id]}" unless Book.exists?(survivor_id)
+
+    redirect_to url_for(request.query_parameters.merge(id: survivor_id)), status: :moved_permanently
   end
 
   def book_params

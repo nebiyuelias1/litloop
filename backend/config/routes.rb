@@ -1,6 +1,13 @@
 Rails.application.routes.draw do
   namespace :admin do
     resources :books
+    resources :book_duplicate_candidates, only: [ :index, :show ] do
+      collection { post :scan }
+      member do
+        post :merge
+        post :dismiss
+      end
+    end
     resources :book_clubs
     resources :book_club_members
     resources :book_reads

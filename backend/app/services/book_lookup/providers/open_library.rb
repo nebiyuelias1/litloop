@@ -7,14 +7,26 @@ module BookLookup
       OPEN_LIBRARY_URL = "https://openlibrary.org/search.json"
       ExternalServiceError = Class.new(StandardError)
 
-      def initialize(title:, author:, max_candidates:)
+      # Open Library uses ISO 639-2 codes; the catalogue and Google Books use 639-1.
+      LANGUAGE_CODES = {
+        "amh" => "am", "eng" => "en", "orm" => "om", "tir" => "ti", "som" => "so",
+        "ara" => "ar", "fre" => "fr", "fra" => "fr", "ger" => "de", "deu" => "de",
+        "spa" => "es", "ita" => "it", "por" => "pt", "rus" => "ru", "chi" => "zh",
+        "zho" => "zh", "jpn" => "ja", "kor" => "ko", "hin" => "hi", "swa" => "sw"
+      }.freeze
+
+      # query: free text from a search box; title/author: a structured lookup.
+      def initialize(title: nil, author: nil, max_candidates:, query: nil)
+        @query = query
         @title = title
         @author = author
         @max_candidates = max_candidates
       end
 
+      # nil when the provider couldn't answer (error, timeout, open circuit),
+      # so callers can tell a failure from "no matches" ([]).
       def search
-        return [] if @title.blank?
+        return [] if @title.blank? && @query.blank?
 
         uri = URI(OPEN_LIBRARY_URL)
         uri.query = URI.encode_www_form(query_params)
@@ -31,7 +43,7 @@ module BookLookup
             raise ExternalServiceError, "status=#{response.code} body=#{response.body.to_s[0, 500]}"
           end
         end
-        return [] if response.nil?
+        return nil if response.nil?
 
         data = JSON.parse(response.body)
         docs = data.fetch("docs", [])
@@ -39,13 +51,15 @@ module BookLookup
         docs.map { |doc| build_result(doc) }.compact
       rescue => e
         Rails.logger.error("OpenLibrary lookup error: #{e.message}")
-        []
+        nil
       end
 
       private
 
       def query_params
-        query_string = if @title.present? && @author.present?
+        query_string = if @query.present?
+          @query
+        elsif @title.present? && @author.present?
           "title:#{@title} author:#{@author}"
         else
           @title.presence || @author.presence
@@ -64,7 +78,7 @@ module BookLookup
           author: Array(doc["author_name"]).join(", "),
           description: extract_description(doc),
           cover_image: cover_url(doc["cover_i"]),
-          isbn: Array(doc["isbn"]).first,
+          isbn: pick_isbn(doc["isbn"]),
           publisher: Array(doc["publisher"]).first,
           published_at: parse_published_at(doc["first_publish_year"]),
           page_count: doc["number_of_pages_median"],
@@ -77,8 +91,17 @@ module BookLookup
         )
       end
 
+      # A work lists the languages of all its editions; only trust it when there's one.
       def parse_language(languages)
-        Array(languages).first
+        languages = Array(languages)
+        LANGUAGE_CODES[languages.first] if languages.one?
+      end
+
+      # A work lists every edition's ISBN; prefer one that passes its checksum, ISBN-13 first.
+      def pick_isbn(isbns)
+        isbns = Array(isbns)
+        valid = isbns.select { |isbn| Books::DuplicateMatcher.valid_isbn(isbn) }
+        valid.find { |isbn| isbn.delete("^0-9X").length == 13 } || valid.first || isbns.first
       end
 
       def extract_description(doc)
