@@ -22,7 +22,9 @@ module Books
 
     ETHIOPIC = /\p{Ethiopic}/
     ETHIOPIC_NUMERALS = "፩-፼"
-    VOLUME_WORDS = /\b(?:vol(?:ume)?|part|book|no)\b|ቅጽ|ክፍል|መጽሐፍ/i
+    # Words (normalized) that put a volume number right after them: "ቅጽ ፪", "Vol. 2",
+    # "ቁ.3". ቅፅ and መጽሐፍ normalize to ቅጽ and መጽሀፍ.
+    VOLUME_WORDS = %w[vol volume part book no number ቅጽ ክፍል ጥራዝ ቁ ቁጥር መጽሀፍ].to_set.freeze
 
     def self.normalize(text)
       return "" if text.blank?
@@ -56,12 +58,56 @@ module Books
     }.freeze
 
     # Volume/part numbers in a title: "ቅጽ ፪", "Volume 2" and "Part Two" all give ["2"].
+    # A number counts when a volume word comes right before it, or when it is a bare
+    # numeral ending the title ("ኅብረ ብዕር ፫", "የአእምሮ ጉዳይ 2 (…)"). Number words and
+    # roman numerals only count after a volume word, so "one" or "I" in a title
+    # don't; four-digit numbers are years, not volumes. Series positions are left
+    # out: see series_numbers.
     def self.volume_numbers(text)
-      normalize(text).split.filter_map do |word|
-        if word.match?(/\A(?:\d+|[#{ETHIOPIC_NUMERALS}]+)\z/) then ethiopic_to_i(word).to_s
-        elsif NUMBER_WORDS.key?(word) then NUMBER_WORDS[word].to_s
-        end
-      end.uniq.sort
+      return [] if text.blank?
+
+      text = text.gsub(/\([^()]*\)/) { |group| series_position?(group) ? " " : group }
+      words = normalize(text).split
+      main = normalize(text.split(/[:፡(]/).first).split
+
+      numbers = numbers_after_volume_words(words)
+      numbers += [ words.last, main.last ].uniq.compact.filter_map { |word| volume_value(word) }
+      numbers.map(&:to_s).uniq.sort
+    end
+
+    # The book's place in a series, from a note like "(A Song of Ice and Fire, Book 1)",
+    # "(Women's Murder Club, #1)" or "(የልጆች መጻሕፍት ቁ ፩)". One edition often lists it
+    # and another leaves it out, so it only tells books apart when both have one.
+    def self.series_numbers(text)
+      return [] if text.blank?
+
+      text.scan(/\([^()]*\)/).select { |group| series_position?(group) }.flat_map do |group|
+        words = normalize(group).split
+        numbers_after_volume_words(words).presence || [ volume_value(words.last) ].compact
+      end.map(&:to_s).uniq.sort
+    end
+
+    # A parenthesized note naming a series and a position in it. "(ቅጽ 2)" alone is
+    # the volume itself, not a series position.
+    def self.series_position?(group)
+      words = normalize(group).split
+      return false if words.size < 2 || VOLUME_WORDS.include?(words.first)
+
+      group.match?(/#\s*[\d#{ETHIOPIC_NUMERALS}]+\s*\)\z/) || numbers_after_volume_words(words).any?
+    end
+
+    def self.numbers_after_volume_words(words)
+      words.each_cons(2).filter_map do |marker, word|
+        volume_value(word, words: true) if VOLUME_WORDS.include?(marker)
+      end
+    end
+
+    def self.volume_value(word, words: false)
+      return NUMBER_WORDS[word] if words && NUMBER_WORDS.key?(word)
+      return unless word&.match?(/\A(?:\d+|[#{ETHIOPIC_NUMERALS}]+)\z/)
+
+      value = ethiopic_to_i(word)
+      value if value.positive? && value < 1000
     end
 
     # "፲፪" -> 12, "፪፻" -> 200; plain digit strings pass through.
@@ -106,7 +152,7 @@ module Books
 
     # Precomputed normalized values for one book, so a scan normalizes each book once.
     class Profile
-      attr_reader :book, :titles, :main_titles, :authors, :isbn, :volumes, :publisher
+      attr_reader :book, :titles, :main_titles, :authors, :isbn, :volumes, :series, :publisher
 
       def initialize(book)
         @book = book
@@ -116,6 +162,7 @@ module Books
         @authors = author_unknown? ? [] : [ book.author, book.author_romanized ].map { |a| DuplicateMatcher.normalize(a) }.compact_blank.uniq
         @isbn = DuplicateMatcher.valid_isbn(book.isbn)
         @volumes = raw_titles.flat_map { |t| DuplicateMatcher.volume_numbers(t) }.uniq.sort
+        @series = raw_titles.flat_map { |t| DuplicateMatcher.series_numbers(t) }.uniq.sort
         @publisher = DuplicateMatcher.normalize(book.publisher)
       end
 
@@ -176,6 +223,9 @@ module Books
       if a.volumes != b.volumes
         score *= 0.6
         reasons << "Volume numbers differ (#{a.volumes.join(",").presence || "none"} vs #{b.volumes.join(",").presence || "none"})"
+      elsif a.series.any? && b.series.any? && a.series != b.series
+        score *= 0.6
+        reasons << "Series numbers differ (#{a.series.join(",")} vs #{b.series.join(",")})"
       end
 
       if !same_work && a.book.language.present? && b.book.language.present? && a.book.language != b.book.language

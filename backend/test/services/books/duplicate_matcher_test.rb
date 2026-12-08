@@ -22,6 +22,44 @@ class Books::DuplicateMatcherTest < ActiveSupport::TestCase
     assert_equal [ "2" ], M.volume_numbers("Volume 02")
   end
 
+  test "volume numbers come from volume words or a numeral ending the title" do
+    assert_equal [ "3" ], M.volume_numbers("ኅብረ ብዕር ፫")
+    assert_equal [ "2" ], M.volume_numbers("የአእምሮ ጉዳይ 2 (አስተሳሰብን የመግራት ሕክምና)")
+    assert_equal [ "1" ], M.volume_numbers("ራኤል(1)")
+    assert_equal [ "2" ], M.volume_numbers("ያልተዘመረላቸው (ቅጽ.2)")
+    assert_equal [ "1" ], M.volume_numbers("አዶልፍ ሒትለርና የናዚ ፓርቲ 1889-1933 [ቅፅ አንድ]")
+    assert_equal [ "3" ], M.volume_numbers("Commemoration of the Eucharist - Part III")
+    assert_equal [ "2" ], M.volume_numbers("ሕይወት በመንግሥቱ ቤተ-መንግስት ቁ.2")
+  end
+
+  test "ordinary words, years and series positions aren't volume numbers" do
+    assert_empty M.volume_numbers("I, Robot")
+    assert_empty M.volume_numbers("One Hundred Years of Solitude")
+    assert_empty M.volume_numbers("The First Circle")
+    assert_empty M.volume_numbers("25 የስኬት ቁልፎች")
+    assert_empty M.volume_numbers("ፊታውራሪ ሀብተጊዮርጊስ (አባመላ) 1844-1919")
+    assert_empty M.volume_numbers("A Game of Thrones (A Song of Ice and Fire, Book 1)")
+    assert_empty M.volume_numbers("አዳምና ሌሎች መንፈሳዊ ታሪኮች (የልጆች መጻሕፍት ቁ ፩)")
+    assert_empty M.volume_numbers("1st to Die (Women's Murder Club, #1)")
+  end
+
+  test "series numbers come from a series note" do
+    assert_equal [ "1" ], M.series_numbers("A Game of Thrones (A Song of Ice and Fire, Book 1)")
+    assert_equal [ "1" ], M.series_numbers("1st to Die (Women's Murder Club, #1)")
+    assert_equal [ "1" ], M.series_numbers("አዳምና ሌሎች መንፈሳዊ ታሪኮች (የልጆች መጻሕፍት ቁ ፩)")
+    assert_empty M.series_numbers("ደሬሳ (ቅጽ 1)")
+  end
+
+  test "an edition listing its series position still matches one that doesn't" do
+    assert_operator score({ title: "A Game of Thrones (A Song of Ice and Fire, Book 1)", author: "George R. R. Martin" },
+                          { title: "A Game of Thrones", author: "George R. R. Martin" }), :>=, 0.92
+  end
+
+  test "books told apart only by their series numbers don't match" do
+    assert_operator score({ title: "ከደንቢያ - ጎንደር እስከ ዋሽንግተን ዲሲ (ከደንቢያ - ጎንደር እስከ ዋሽንግተን ዲሲ, #1)", author: "ሀ" },
+                          { title: "ከደንቢያ - ጎንደር እስከ ዋሽንግተን ዲሲ (ከደንቢያ - ጎንደር እስከ ዋሽንግተን ዲሲ, #2)", author: "ሀ" }), :<, Books::DuplicateScanner::THRESHOLD
+  end
+
   test "valid_isbn checks the checksum and converts ISBN-10 to 13" do
     assert_equal "9780306406157", M.valid_isbn("978-0-306-40615-7")
     assert_equal "9780306406157", M.valid_isbn("0-306-40615-2")
