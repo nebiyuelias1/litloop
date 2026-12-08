@@ -75,6 +75,38 @@ class Books::MergeTest < ActiveSupport::TestCase
     assert_equal [ @survivor.id, third.id ].minmax, [ moved.book_id, moved.duplicate_id ]
   end
 
+  test "a pair dismissed as different books stays dismissed on the survivor" do
+    third = books(:three)
+    reviewed_at = 2.days.ago.change(usec: 0)
+    BookDuplicateCandidate.create!(book_id: @duplicate.id, duplicate_id: third.id, score: 0.85,
+                                   status: "dismissed", reviewed_by: users(:two), reviewed_at: reviewed_at)
+
+    merge
+
+    moved = BookDuplicateCandidate.sole
+    assert_equal [ @survivor.id, third.id ].minmax, [ moved.book_id, moved.duplicate_id ]
+    assert_equal "dismissed", moved.status
+    assert_equal users(:two), moved.reviewed_by
+    assert_equal reviewed_at, moved.reviewed_at
+
+    # The next scan, even one that would pair these books again, leaves it dismissed.
+    Books::DuplicateScanner.new(threshold: 0.0).call
+    assert_equal [ "dismissed" ], BookDuplicateCandidate.where(book_id: moved.book_id, duplicate_id: moved.duplicate_id).pluck(:status)
+  end
+
+  test "a dismissal wins over a pending pair with the same book" do
+    third = books(:three)
+    BookDuplicateCandidate.create!(book_id: @duplicate.id, duplicate_id: third.id, score: 0.85,
+                                   status: "dismissed", reviewed_by: users(:two), reviewed_at: 1.day.ago)
+    pending = BookDuplicateCandidate.create!(book_id: @survivor.id, duplicate_id: third.id, score: 0.9)
+
+    merge
+
+    assert_equal pending, BookDuplicateCandidate.sole
+    assert_equal "dismissed", pending.reload.status
+    assert_equal users(:two), pending.reviewed_by
+  end
+
   test "keeps the author over the Unknown Author placeholder" do
     @survivor.update!(author: Book::UNKNOWN_AUTHOR)
     merge

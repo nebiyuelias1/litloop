@@ -129,22 +129,36 @@ module Books
       BookTag.where(book_id: duplicate.id).delete_all
     end
 
-    # Other pending pairs that involved the duplicate now involve the survivor,
-    # so a three-way duplicate still surfaces after the first merge.
+    # Pairs that involved the duplicate now involve the survivor, so a three-way
+    # duplicate still surfaces after the first merge, and a pair an admin
+    # dismissed as different books stays dismissed instead of being re-found by
+    # the next scan.
     def move_duplicate_candidates
-      BookDuplicateCandidate.involving(duplicate.id).where.not(status: "pending").delete_all
-
       BookDuplicateCandidate.involving(duplicate.id).find_each do |candidate|
         other_id = candidate.book_id == duplicate.id ? candidate.duplicate_id : candidate.book_id
+        if other_id == survivor.id
+          candidate.delete
+          next
+        end
+
         low, high = [ other_id, survivor.id ].minmax
         existing = BookDuplicateCandidate.find_by(book_id: low, duplicate_id: high)
-
-        if other_id == survivor.id || existing
-          existing.update!(score: candidate.score, reasons: candidate.reasons) if existing&.status == "pending" && candidate.score > existing.score
-          candidate.delete
-        else
+        if existing.nil?
           candidate.update!(book_id: low, duplicate_id: high)
+        else
+          combine_candidates(existing, candidate)
+          candidate.delete
         end
+      end
+    end
+
+    # Both books were paired with the same third book. A dismissal is an admin's
+    # decision and wins; between two pending pairs the stronger match wins.
+    def combine_candidates(existing, moved)
+      if existing.status == "pending" && moved.status == "dismissed"
+        existing.update!(status: "dismissed", reviewed_by_id: moved.reviewed_by_id, reviewed_at: moved.reviewed_at)
+      elsif existing.status == "pending" && moved.score > existing.score
+        existing.update!(score: moved.score, reasons: moved.reasons)
       end
     end
 
