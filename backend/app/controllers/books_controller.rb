@@ -123,11 +123,21 @@ class BooksController < ApplicationController
         book = map_lookup_result_to_book(result)
         Books::CatalogueMatch.find(book, candidates: books) || Books::CatalogueMatch.find(book) || book
       end
-      books = (books + external).uniq { |book| book.persisted? ? book.id : book.object_id }.first(10)
+      books += external
     end
+    books = books.uniq { |book| search_identity(book) }.first(10)
 
     Book.preload_average_ratings(books.select(&:persisted?))
     books
+  end
+
+  # Catalogue duplicates with the same title and author (waiting in the admin
+  # review queue) show once, as the first and best-ranked of them.
+  def search_identity(book)
+    return book.object_id unless book.persisted?
+    return book.id if book.author.blank? || book.author == Book::UNKNOWN_AUTHOR
+
+    [ Books::DuplicateMatcher.normalize(book.title), Books::DuplicateMatcher.normalize(book.author) ]
   end
 
   # One grouped query each instead of a ratings/book_reads query per card.

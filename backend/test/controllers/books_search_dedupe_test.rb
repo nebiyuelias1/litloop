@@ -27,6 +27,17 @@ class BooksSearchDedupeTest < ActionDispatch::IntegrationTest
     assert_equal [ "Dune" ], books.reject { |b| b["persisted"] }.map { |b| b["title"] }
   end
 
+  test "catalogue duplicates with the same title and author show once" do
+    copy = Book.create!(title: "ኦሮማይ።", author: "በዓሉ ግርማ")
+    other = Book.create!(title: "ኦሮማይ", author: Book::UNKNOWN_AUTHOR)
+
+    stub_lookup([]) { get books_search_path(query: "ኦሮማይ", format: :json) }
+
+    ids = response.parsed_body.map { |b| b["id"] }
+    assert_equal 1, (ids & [ @oromay.id, copy.id ]).size
+    assert_includes ids, other.id
+  end
+
   test "saving a book we already have returns the existing one" do
     assert_no_difference -> { Book.count } do
       post books_path(format: :json), params: { book: { title: "ኦሮማይ።", author: "በአሉ ግርማ" } }
