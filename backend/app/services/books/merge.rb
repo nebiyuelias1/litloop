@@ -5,7 +5,7 @@ module Books
   class Merge
     FIELDS = %w[title author description cover_image published_at publisher isbn
                 language page_count title_en title_romanized author_romanized
-                country_of_origin source source_url].freeze
+                source source_url].freeze
 
     # The book to keep by default: the one more people already point at, then the older one.
     def self.default_survivor(a, b)
@@ -74,8 +74,6 @@ module Books
         )
 
         survivor.assign_attributes(chosen_attributes)
-        survivor.enrichment = merged_enrichment
-        survivor.enriched_at = [ survivor.enriched_at, duplicate.enriched_at ].compact.max
         survivor.save!
 
         move_associations
@@ -100,13 +98,6 @@ module Books
         end
         [ field, source.public_send(field) ]
       end
-    end
-
-    def merged_enrichment
-      mine, theirs = survivor.enrichment, duplicate.enrichment
-      return mine.presence || theirs unless mine.is_a?(Hash) && theirs.is_a?(Hash)
-
-      theirs.deep_merge(mine) # the survivor's values win on conflicts
     end
 
     # update_all skips callbacks on purpose: re-pointing a club read must not
