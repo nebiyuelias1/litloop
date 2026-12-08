@@ -25,7 +25,7 @@ module BookLookup
       results.presence
     end
 
-    # False when a provider missed the deadline, so the answer is partial.
+    # False when a provider failed or missed the deadline, so the answer is partial.
     def complete?
       @complete
     end
@@ -42,7 +42,7 @@ module BookLookup
           end
         rescue => e
           Rails.logger.error("BookLookup #{provider_class.name} error: #{e.class}: #{e.message}")
-          []
+          nil
         end
       end
 
@@ -52,7 +52,7 @@ module BookLookup
         threads.map do |thread|
           wait = give_up_at && [ give_up_at - Process.clock_gettime(Process::CLOCK_MONOTONIC), 0 ].max
           # A late provider keeps running until its own HTTP timeout; its answer is dropped.
-          thread.join(wait) ? Array(thread.value) : nil
+          thread.join(wait) ? thread.value : nil
         end
       end
       @complete = results.none?(&:nil?)

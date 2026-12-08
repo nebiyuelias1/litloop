@@ -63,7 +63,7 @@ class OpenLibraryTest < ActiveSupport::TestCase
     end
 
     provider.stub(:stoplight, fake_stoplight) do
-      assert_equal [], provider.search
+      assert_nil provider.search
     end
   end
 end

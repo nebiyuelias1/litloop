@@ -48,4 +48,20 @@ class BookLookup::FinderTest < ActiveSupport::TestCase
     assert_equal [ "Dune" ], finder.find.map(&:title)
     assert_not finder.complete?
   end
+
+  test "a provider that fails marks the answer partial" do
+    working = provider_class([ BookLookup::Result.new(title: "Dune", author: "Frank Herbert", source: "ok") ])
+
+    [ provider_class(error: RuntimeError.new("boom")), provider_class(nil) ].each do |broken|
+      finder = BookLookup::Finder.new(query: "dune", providers: [ broken, working ])
+      assert_equal [ "Dune" ], finder.find.map(&:title)
+      assert_not finder.complete?
+    end
+  end
+
+  test "providers that answer, even with nothing, make the answer complete" do
+    finder = BookLookup::Finder.new(query: "zzz", providers: [ provider_class, provider_class ])
+    finder.find
+    assert finder.complete?
+  end
 end

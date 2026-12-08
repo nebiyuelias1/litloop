@@ -47,4 +47,25 @@ class BookLookupTest < ActiveSupport::TestCase
     google_provider.verify
     open_library_provider.verify
   end
+
+  test "search doesn't cache an answer missing a failed provider" do
+    google = BookLookup::Result.new(title: "Oromay", author: "Baalu Girma", source: "google_books")
+    cache = ActiveSupport::Cache::MemoryStore.new
+
+    Rails.stub(:cache, cache) do
+      BookLookup::Providers::GoogleBooks.stub(:new, ->(**) { Struct.new(:search).new([ google ]) }) do
+        BookLookup::Providers::OpenLibrary.stub(:new, ->(**) { Struct.new(:search).new(nil) }) do
+          assert_equal [ "Oromay" ], BookLookup.search("oromay").map(&:title)
+        end
+      end
+      assert_nil cache.read([ "book_lookup/search/v1", "oromay", 10 ])
+
+      BookLookup::Providers::GoogleBooks.stub(:new, ->(**) { Struct.new(:search).new([ google ]) }) do
+        BookLookup::Providers::OpenLibrary.stub(:new, ->(**) { Struct.new(:search).new([]) }) do
+          BookLookup.search("oromay")
+        end
+      end
+      assert_equal [ "Oromay" ], cache.read([ "book_lookup/search/v1", "oromay", 10 ]).map(&:title)
+    end
+  end
 end

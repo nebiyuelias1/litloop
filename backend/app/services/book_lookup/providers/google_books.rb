@@ -16,6 +16,8 @@ module BookLookup
         @api_key = ENV["GOOGLE_BOOKS_API_KEY"]
       end
 
+      # nil when the provider couldn't answer (error, timeout, open circuit),
+      # so callers can tell a failure from "no matches" ([]).
       def search
         return [] if @title.blank? && @query.blank?
 
@@ -34,7 +36,7 @@ module BookLookup
             raise ExternalServiceError, "status=#{response.code} body=#{response.body.to_s[0, 500]}"
           end
         end
-        return [] if response.nil?
+        return nil if response.nil?
 
         data = JSON.parse(response.body)
         items = data.fetch("items", [])
@@ -42,7 +44,7 @@ module BookLookup
         items.map { |item| build_result(item) }.compact
       rescue => e
         Rails.logger.error("GoogleBooks lookup error: #{e.message}")
-        []
+        nil
       end
 
       private
