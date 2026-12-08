@@ -34,6 +34,11 @@ module Admin
       @survivor ||= Books::Merge.default_survivor(*@candidate.books)
       @other = (@candidate.books - [ @survivor ]).first
       @picks = Books::Merge.default_picks(@survivor, @other)
+      # Choices carried over when the admin switches which book to keep.
+      params.fetch(:picks, {}).permit(*Books::Merge::FIELDS).each do |field, id|
+        book = @candidate.books.find { |b| b.id.to_s == id.to_s }
+        @picks[field] = book if book
+      end
       @reference_counts = @candidate.books.index_with { |book| Books::Merge.reference_count(book) }
       @next_candidate = next_pending
     end
@@ -44,7 +49,13 @@ module Admin
 
       duplicate = (@candidate.books - [ survivor ]).first
       picks = params[:picks]&.permit(*Books::Merge::FIELDS).to_h
-      Books::Merge.new(survivor:, duplicate:, picks:, user: current_user).call
+      merged = BookDuplicateCandidate.transaction do
+        next false unless still_pending?
+
+        Books::Merge.new(survivor:, duplicate:, picks:, user: current_user).call
+        true
+      end
+      return already_reviewed unless merged
 
       # Look up the next pair afterwards: the merge deletes or re-points pairs involving the duplicate.
       redirect_to after_review_path(next_pending),
@@ -52,7 +63,14 @@ module Admin
     end
 
     def dismiss
-      @candidate.dismiss!(current_user)
+      dismissed = BookDuplicateCandidate.transaction do
+        next false unless still_pending?
+
+        @candidate.dismiss!(current_user)
+        true
+      end
+      return already_reviewed unless dismissed
+
       redirect_to after_review_path(next_pending), notice: "Marked ##{@candidate.book_id} and ##{@candidate.duplicate_id} as different books."
     end
 
@@ -77,8 +95,18 @@ module Admin
     end
 
     def require_pending
-      return if @candidate.status == "pending"
+      already_reviewed unless @candidate.status == "pending"
+    end
 
+    # Rechecked inside the merge or dismiss transaction: another admin may have
+    # reviewed the pair, or a merge re-pointed it, since this request loaded it.
+    # SQLite transactions take the write lock up front, so the answer holds
+    # until this one commits.
+    def still_pending?
+      BookDuplicateCandidate.pending.exists?(id: @candidate.id, book_id: @candidate.book_id, duplicate_id: @candidate.duplicate_id)
+    end
+
+    def already_reviewed
       redirect_to admin_book_duplicate_candidate_path(@candidate), alert: "That pair was already reviewed."
     end
 

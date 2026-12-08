@@ -60,6 +60,11 @@ module Books
 
     def call
       Book.transaction do
+        # Snapshot and combine the books as they are now, not as the request
+        # loaded them. SQLite transactions take the write lock up front, so
+        # nothing else can change them before this commits.
+        survivor.reload
+        duplicate.reload
         BookMerge.create!(
           survivor_id: survivor.id,
           merged_book_id: duplicate.id,

@@ -58,6 +58,49 @@ class Admin::BookDuplicateCandidatesControllerTest < ActionDispatch::Integration
     assert Book.exists?(@duplicate.id)
   end
 
+  # Runs `meanwhile` just before the action's transaction: another admin's
+  # request committing at that moment.
+  def interrupted_by(meanwhile, &request)
+    transaction = BookDuplicateCandidate.method(:transaction)
+    interrupted = false
+    interrupting = lambda do |*args, **options, &block|
+      unless interrupted
+        interrupted = true
+        meanwhile.call
+      end
+      transaction.call(*args, **options, &block)
+    end
+    BookDuplicateCandidate.stub(:transaction, interrupting, &request)
+  end
+
+  test "a pair dismissed by another admin mid-request isn't merged" do
+    dismiss = -> { BookDuplicateCandidate.find(@candidate.id).dismiss!(users(:two)) }
+    interrupted_by(dismiss) do
+      post merge_admin_book_duplicate_candidate_path(@candidate), params: { keep: @book.id }
+    end
+
+    assert_redirected_to admin_book_duplicate_candidate_path(@candidate)
+    assert Book.exists?(@duplicate.id)
+    assert_equal users(:two), @candidate.reload.reviewed_by
+  end
+
+  test "a pair merged by another admin mid-request isn't dismissed" do
+    merge = -> { Books::Merge.new(survivor: @book, duplicate: @duplicate, user: users(:two)).call }
+    interrupted_by(merge) do
+      post dismiss_admin_book_duplicate_candidate_path(@candidate)
+    end
+
+    assert_redirected_to admin_book_duplicate_candidate_path(@candidate)
+    assert_not BookDuplicateCandidate.exists?(@candidate.id)
+  end
+
+  test "switching which book to keep keeps the chosen field values" do
+    get admin_book_duplicate_candidate_path(@candidate, keep: @duplicate.id, picks: { title: @book.id })
+
+    assert_select "input[name=keep][value='#{@duplicate.id}'][checked]"
+    assert_select "input[name='picks[title]'][value='#{@book.id}'][checked]"
+  end
+
   test "scan runs in the background" do
     assert_enqueued_with(job: FindDuplicateBooksJob) do
       post scan_admin_book_duplicate_candidates_path

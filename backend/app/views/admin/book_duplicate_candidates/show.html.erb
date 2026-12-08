@@ -37,7 +37,7 @@
             <th scope="col" class="<%= "dedupe-keep" if book == @survivor %>">
               <label>
                 <%= radio_button_tag :keep, book.id, book == @survivor, disabled: !pending,
-                      onchange: "window.location.search = '?keep=' + this.value" %>
+                      onchange: "const query = new URLSearchParams(new FormData(this.form)); query.delete('authenticity_token'); window.location.search = query" %>
                 <span>
                   Keep #<%= book.id %><%= " (suggested)" if book == @survivor %><br>
                   <span class="dedupe-muted">
