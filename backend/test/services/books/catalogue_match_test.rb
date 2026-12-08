@@ -30,4 +30,10 @@ class Books::CatalogueMatchTest < ActiveSupport::TestCase
   test "FTS syntax in a title doesn't raise" do
     assert_nil Books::CatalogueMatch.find(Book.new(title: 'He said "NEAR(" AND', author: "Someone"))
   end
+
+  test "a provider result tagged with another language still matches" do
+    # Catalogue books default to "am"; Google often reports "en" for the same work.
+    fikir = Book.create!(title: "Fikir Eske Mekabir", author: "Haddis Alemayehu")
+    assert_equal fikir, Books::CatalogueMatch.find(Book.new(title: "Fikir Eske Mekabir", author: "Haddis Alemayehu", language: "en"))
+  end
 end

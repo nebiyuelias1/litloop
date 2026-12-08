@@ -85,4 +85,11 @@ class Books::DuplicateMatcherTest < ActiveSupport::TestCase
     assert_operator M.new.match(a, b).score, :<, Books::DuplicateScanner::THRESHOLD
     assert_equal 1.0, M.new.match(a, b, same_work: true).score
   end
+
+  test "same_work ignores a language mismatch" do
+    a = book(title: "Fikir Eske Mekabir", author: "Haddis Alemayehu", language: "am")
+    b = book(title: "Fikir Eske Mekabir", author: "Haddis Alemayehu", language: "en")
+    assert_includes M.new.match(a, b).reasons, "Languages differ (am vs en)"
+    assert_equal 1.0, M.new.match(a, b, same_work: true).score
+  end
 end

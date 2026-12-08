@@ -137,8 +137,9 @@ module Books
     end
 
     # same_work: true compares works rather than editions (search results,
-    # "is this already in the catalogue?"), so different ISBNs and page counts
-    # don't count against a match.
+    # "is this already in the catalogue?"), so different ISBNs, page counts and
+    # languages don't count against a match. Language is also unreliable data:
+    # the column defaults to "am" and imports mix "en" with "English".
     def match(a, b, same_work: false)
       a = profile(a) unless a.is_a?(Profile)
       b = profile(b) unless b.is_a?(Profile)
@@ -177,7 +178,7 @@ module Books
         reasons << "Volume numbers differ (#{a.volumes.join(",").presence || "none"} vs #{b.volumes.join(",").presence || "none"})"
       end
 
-      if a.book.language.present? && b.book.language.present? && a.book.language != b.book.language
+      if !same_work && a.book.language.present? && b.book.language.present? && a.book.language != b.book.language
         score -= 0.15
         reasons << "Languages differ (#{a.book.language} vs #{b.book.language})"
       end
