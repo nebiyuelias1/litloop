@@ -36,4 +36,20 @@ class Books::CatalogueMatchTest < ActiveSupport::TestCase
     fikir = Book.create!(title: "Fikir Eske Mekabir", author: "Haddis Alemayehu")
     assert_equal fikir, Books::CatalogueMatch.find(Book.new(title: "Fikir Eske Mekabir", author: "Haddis Alemayehu", language: "en"))
   end
+
+  test "finds a book stored with a hyphenated ISBN" do
+    stored = Book.create!(title: "ፍቅር እስከ መቃብር", author: "ሐዲስ ዓለማየሁ", isbn: "978-1-86197-271-2")
+    assert_equal stored, Books::CatalogueMatch.find(Book.new(title: "Fikir Eske Mekabir", author: "Haddis Alemayehu", isbn: "9781861972712"))
+  end
+
+  test "the ISBN match isn't lost among many books sharing its digits" do
+    60.times { |i| Book.create!(title: "Filler #{i}", author: "Someone", isbn: "x7271#{i}") }
+    stored = Book.create!(title: "ፍቅር እስከ መቃብር", author: "ሐዲስ ዓለማየሁ", isbn: "9781861972712")
+    assert_equal stored, Books::CatalogueMatch.find(Book.new(title: "Fikir Eske Mekabir", author: "Haddis Alemayehu", isbn: "978-1861972712"))
+  end
+
+  test "finds a title with its words in another order" do
+    stored = Book.create!(title: "Red Blue", author: "Someone Else")
+    assert_equal stored, Books::CatalogueMatch.find(Book.new(title: "Blue Red", author: "Someone Else"))
+  end
 end
