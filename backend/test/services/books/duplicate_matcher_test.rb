@@ -130,4 +130,23 @@ class Books::DuplicateMatcherTest < ActiveSupport::TestCase
     assert_includes M.new.match(a, b).reasons, "Languages differ (am vs en)"
     assert_equal 1.0, M.new.match(a, b, same_work: true).score
   end
+
+  test "a shared main title alone isn't an exact match" do
+    heir = book(title: "Star Wars: Heir to the Empire", author: "Timothy Zahn")
+    rising = book(title: "Star Wars: Dark Force Rising", author: "Timothy Zahn")
+    match = M.new.match(heir, rising, same_work: true)
+    assert_operator match.score, :<=, M::WEAK_EVIDENCE_CEILING
+    assert_includes match.reasons, "Main title 100%, full titles differ"
+  end
+
+  test "an edition with a subtitle still matches one without" do
+    assert_equal 1.0, score({ title: "Oromay: A Novel", author: "Baalu Girma" }, { title: "Oromay", author: "Baalu Girma" })
+  end
+
+  test "metadata bonuses don't lift an unknown-author match past the ceiling" do
+    shared = { title: "Oromay", publisher: "Mega", published_at: Date.new(1983, 1, 1), page_count: 200 }
+    match = M.new.match(book(**shared, author: Book::UNKNOWN_AUTHOR), book(**shared, author: "Baalu Girma"))
+    assert_equal M::WEAK_EVIDENCE_CEILING, match.score
+    assert_includes match.reasons, "Same publisher"
+  end
 end

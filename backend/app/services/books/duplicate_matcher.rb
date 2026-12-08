@@ -4,6 +4,11 @@ module Books
   class DuplicateMatcher
     Match = Struct.new(:score, :reasons, keyword_init: true)
 
+    # Highest score for a pair on weak evidence (no comparable author, or only a
+    # shared main title): enough for the review queue, below CatalogueMatch::MIN_SCORE
+    # and the admin page's "likely".
+    WEAK_EVIDENCE_CEILING = 0.89
+
     # Book attributes the matcher reads; the scanner selects only these.
     FIELDS = %i[id title title_en title_romanized author author_romanized
                 isbn publisher published_at page_count language].freeze
@@ -196,8 +201,21 @@ module Books
         return Match.new(score: 1.0, reasons: [ "Same ISBN (#{a.isbn})" ])
       end
 
-      title = best_similarity(a.titles + a.main_titles, b.titles + b.main_titles)
-      if title
+      # Weak evidence caps the final score (after the bonuses below) so the pair
+      # gets a careful look in review instead of being matched automatically.
+      ceiling = nil
+
+      # A main title ("Oromay" from "Oromay: A Novel") is compared with the other
+      # book's full title, so an edition with a subtitle still matches one without.
+      title = [ best_similarity(a.titles + a.main_titles, b.titles), best_similarity(a.titles, b.main_titles) ].compact.max
+      # Two main titles alone may just be a shared series name: "Star Wars: Heir
+      # to the Empire" vs "Star Wars: Dark Force Rising".
+      main_only = best_similarity(a.main_titles, b.main_titles)
+      if main_only && main_only > title.to_f
+        title = main_only
+        ceiling = WEAK_EVIDENCE_CEILING
+        reasons << "Main title #{percent(title)}, full titles differ"
+      elsif title
         reasons << "Title #{percent(title)}"
       else
         # e.g. an Amharic-only title vs a Latin-only one: nothing comparable.
@@ -211,8 +229,9 @@ module Books
         0.65 * title + 0.35 * author
       else
         reasons << "Author unknown on one side"
-        # Title alone is weak evidence: keep these below "likely" so they get a careful look.
-        [ title * 0.9, 0.89 ].min
+        # Title alone is weak evidence.
+        ceiling = WEAK_EVIDENCE_CEILING
+        title * 0.9
       end
 
       if a.isbn && b.isbn && !same_work
@@ -260,6 +279,7 @@ module Books
         end
       end
 
+      score = [ score, ceiling ].min if ceiling
       Match.new(score: score.clamp(0.0, 1.0).round(3), reasons: reasons)
     end
 
