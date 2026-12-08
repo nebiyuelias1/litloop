@@ -16,10 +16,19 @@ module Books
 
     def call
       matches = find_matches
-      existing = BookDuplicateCandidate.all.index_by { |c| [ c.book_id, c.duplicate_id ] }
       created = updated = 0
 
+      # Scoring runs outside the transaction (it's slow); everything that reads
+      # what we're about to write runs inside it. SQLite transactions are
+      # IMMEDIATE (they take the write lock up front), so a second scan or a
+      # merge can't change these rows between the read and our writes: an
+      # overlapping scan waits, then sees the pairs this one created.
       BookDuplicateCandidate.transaction do
+        existing = BookDuplicateCandidate.all.index_by { |c| [ c.book_id, c.duplicate_id ] }
+        # A merge may have deleted a book since it was scored.
+        live_ids = Book.pluck(:id).to_set
+        matches = matches.select { |pair, _| pair.all? { |id| live_ids.include?(id) } }
+
         matches.each do |(book_id, duplicate_id), match|
           candidate = existing[[ book_id, duplicate_id ]]
           if candidate.nil?

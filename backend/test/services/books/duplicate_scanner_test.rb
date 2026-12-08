@@ -34,4 +34,35 @@ class Books::DuplicateScannerTest < ActiveSupport::TestCase
     assert_equal 1, Books::DuplicateScanner.new.call.removed
     assert_empty BookDuplicateCandidate.all
   end
+
+  # Scans, running `meanwhile` just before the scanner's transaction begins
+  # (after scoring): an overlapping scan or a merge committing at that moment.
+  def scan_interrupted_by(&meanwhile)
+    transaction = BookDuplicateCandidate.method(:transaction)
+    interrupted = false
+    interrupting = lambda do |*args, **options, &block|
+      unless interrupted
+        interrupted = true
+        meanwhile.call
+      end
+      transaction.call(*args, **options, &block)
+    end
+    BookDuplicateCandidate.stub(:transaction, interrupting) { Books::DuplicateScanner.new.call }
+  end
+
+  test "a pair another scan created in the meantime isn't inserted twice" do
+    result = scan_interrupted_by { Books::DuplicateScanner.new.call }
+
+    assert_equal 0, result.created
+    assert_equal [ [ @a.id, @b.id ] ], BookDuplicateCandidate.pluck(:book_id, :duplicate_id)
+  end
+
+  test "a book deleted in the meantime is skipped" do
+    c = Book.create!(title: "ፍቅር እስከ መቃብር", author: "ሐዲስ ዓለማየሁ")
+
+    result = scan_interrupted_by { c.destroy! }
+
+    assert_equal 1, result.created
+    assert_equal [ [ @a.id, @b.id ] ], BookDuplicateCandidate.pluck(:book_id, :duplicate_id)
+  end
 end
