@@ -9,9 +9,10 @@ module Books
 
     Result = Struct.new(:created, :updated, :removed, keyword_init: true)
 
-    def initialize(threshold: THRESHOLD, matcher: DuplicateMatcher.new)
+    def initialize(threshold: THRESHOLD, matcher: DuplicateMatcher.new, max_block_size: MAX_BLOCK_SIZE)
       @threshold = threshold
       @matcher = matcher
+      @max_block_size = max_block_size
     end
 
     def call
@@ -28,6 +29,14 @@ module Books
         # A merge may have deleted a book since it was scored.
         live_ids = Book.pluck(:id).to_set
         matches = matches.select { |pair, _| pair.all? { |id| live_ids.include?(id) } }
+        # Blocking can miss a pair (its only shared keys are in oversized blocks),
+        # so score pending pairs directly before treating them as stale.
+        existing.each do |pair, candidate|
+          next if candidate.status != "pending" || matches.key?(pair)
+
+          match = rescore(pair)
+          matches[pair] = match if match && match.score >= @threshold
+        end
 
         matches.each do |(book_id, duplicate_id), match|
           candidate = existing[[ book_id, duplicate_id ]]
@@ -49,6 +58,7 @@ module Books
     # { [lower_id, higher_id] => Match } for every pair at or above the threshold.
     def find_matches
       profiles = Book.select(*DuplicateMatcher::FIELDS).map { |book| @matcher.profile(book) }
+      @profiles = profiles.index_by { |profile| profile.book.id }
 
       blocks = Hash.new { |hash, key| hash[key] = [] }
       profiles.each { |profile| profile.block_keys.each { |key| blocks[key] << profile } }
@@ -56,7 +66,7 @@ module Books
       compared = Set.new
       matches = {}
       blocks.each_value do |group|
-        next if group.size < 2 || group.size > MAX_BLOCK_SIZE
+        next if group.size < 2 || group.size > @max_block_size
 
         group.combination(2) do |a, b|
           a, b = b, a if a.book.id > b.book.id
@@ -68,6 +78,13 @@ module Books
         end
       end
       matches
+    end
+
+    private
+
+    def rescore(pair)
+      a, b = pair.map { |id| @profiles&.dig(id) }
+      @matcher.match(a, b) if a && b
     end
   end
 end

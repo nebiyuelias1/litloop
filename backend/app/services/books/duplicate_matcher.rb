@@ -175,6 +175,9 @@ module Books
       def block_keys
         keys = (titles + authors).flat_map(&:split).select { |word| word.length >= (word.match?(ETHIOPIC) ? 2 : 3) }
         keys = keys.map { |word| "w:#{word}" }
+        # The whole title: a selective key that still pairs "It" with "It" when
+        # its words are too short, or too common, to form a usable block.
+        keys += (titles + main_titles).map { |title| "t:#{title.delete(" ")}" }
         keys << "isbn:#{isbn}" if isbn
         keys.uniq
       end

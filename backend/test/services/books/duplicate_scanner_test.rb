@@ -35,6 +35,23 @@ class Books::DuplicateScannerTest < ActiveSupport::TestCase
     assert_empty BookDuplicateCandidate.all
   end
 
+  test "a pair whose shared words are all in oversized blocks is still found" do
+    it_a = Book.create!(title: "It", author: "Stephen King")
+    it_b = Book.create!(title: "It", author: "Stephen King")
+    Book.create!(title: "Carrie", author: "Stephen King")
+
+    Books::DuplicateScanner.new(max_block_size: 2).call
+    assert BookDuplicateCandidate.exists?(book_id: it_a.id, duplicate_id: it_b.id)
+  end
+
+  test "a pending pair blocking misses isn't removed while it still matches" do
+    Books::DuplicateScanner.new.call
+    candidate = BookDuplicateCandidate.sole
+
+    Books::DuplicateScanner.new(max_block_size: 1).call
+    assert_equal candidate, BookDuplicateCandidate.sole
+  end
+
   # Scans, running `meanwhile` just before the scanner's transaction begins
   # (after scoring): an overlapping scan or a merge committing at that moment.
   def scan_interrupted_by(&meanwhile)
