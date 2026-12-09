@@ -1,12 +1,13 @@
 require "csv"
 require "open-uri"
 
+BOOKS_CSV_URL = "https://raw.githubusercontent.com/nebiyuelias1/book-scraper/refs/heads/main/data/ethiopian_books.csv".freeze
+
 namespace :import_books do
   desc "Import books from csv into db"
   task sync_books: :environment do
-    url = "https://raw.githubusercontent.com/nebiyuelias1/book-scraper/refs/heads/main/data/ethiopian_books.csv"
     begin
-      csv_text = URI.open(url).read
+      csv_text = URI.open(BOOKS_CSV_URL).read
       csv = CSV.parse(csv_text, headers: true, encoding: "UTF-8")
 
       total_books_imported = 0
@@ -46,5 +47,15 @@ namespace :import_books do
       end
       puts "Imported a total of: #{total_books_imported} books."
     end
+  end
+
+  desc "Repair ISBNs of books imported while sync_books stored the publisher as the ISBN (DRY_RUN=1 to preview)"
+  task repair_isbns: :environment do
+    rows = CSV.parse(URI.open(BOOKS_CSV_URL).read, headers: true, encoding: "UTF-8").map(&:to_h)
+    dry_run = ENV["DRY_RUN"].present?
+    result = Books::IsbnRepair.new(rows, dry_run: dry_run).call
+
+    puts "#{dry_run ? "Would fix" : "Fixed"} #{result.fixed} ISBNs, #{dry_run ? "would clear" : "cleared"} #{result.cleared} " \
+         "publisher names with no ISBN to replace them; left #{result.untouched} books alone."
   end
 end
