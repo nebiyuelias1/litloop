@@ -210,4 +210,41 @@ class BookReadTest < ActiveSupport::TestCase
     assert_not @book_read.valid?
     assert_includes @book_read.errors[:base], "A book swap can't also have a book or a poll"
   end
+
+  test "map url searches the typed location when no place was picked" do
+    assert_equal "Vino Vino Cafe", @book_read.meetup_location_with_address
+    assert_equal "https://www.google.com/maps/search/?api=1&query=Vino+Vino+Cafe", @book_read.meetup_map_url
+  end
+
+  test "map url opens the picked place" do
+    @book_read.assign_attributes(meetup_place_id: "ChIJabc-123_x", meetup_address: "Bole Rd, Addis Ababa")
+    assert @book_read.valid?
+
+    assert_equal "Vino Vino Cafe, Bole Rd, Addis Ababa", @book_read.meetup_location_with_address
+    assert_equal "https://www.google.com/maps/search/?api=1&query=Vino+Vino+Cafe%2C+Bole+Rd%2C+Addis+Ababa&query_place_id=ChIJabc-123_x",
+      @book_read.meetup_map_url
+  end
+
+  test "drops the address when no place is picked" do
+    @book_read.assign_attributes(meetup_place_id: " ", meetup_address: "Bole Rd")
+    @book_read.validate
+
+    assert_nil @book_read.meetup_place_id
+    assert_nil @book_read.meetup_address
+  end
+
+  test "rejects malformed place ids" do
+    @book_read.meetup_place_id = "abc\"><script>"
+    assert_not @book_read.valid?
+    assert @book_read.errors[:meetup_place_id].any?
+  end
+
+  test "changing the picked place's address queues an updated invite" do
+    @book_read.save!
+    clear_enqueued_jobs
+
+    assert_enqueued_with(job: SendBookReadInviteJob) do
+      @book_read.update!(meetup_place_id: "ChIJother", meetup_address: "Other St")
+    end
+  end
 end

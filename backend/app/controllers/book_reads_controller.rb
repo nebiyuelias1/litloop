@@ -144,6 +144,8 @@ class BookReadsController < ApplicationController
       :max_capacity,
       :meetup_time,
       :meetup_location,
+      :meetup_place_id,
+      :meetup_address,
       poll_attributes: [
         :id, :text, :end_date,
         poll_options_attributes: [ :id, :book_id, :content, :_destroy ]

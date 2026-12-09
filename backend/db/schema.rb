@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_06_100100) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_10_100000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -115,6 +115,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_06_100100) do
     t.integer "max_capacity"
     t.integer "host_id", null: false
     t.integer "calendar_sequence", default: 0, null: false
+    t.string "meetup_place_id"
+    t.string "meetup_address"
     t.index ["book_club_id"], name: "index_book_reads_on_book_club_id"
     t.index ["book_id"], name: "index_book_reads_on_book_id"
     t.index ["host_id"], name: "index_book_reads_on_host_id"

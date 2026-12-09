@@ -233,13 +233,51 @@
     min: (@book_read.new_record? ? Time.current : nil),
     error: @book_read.errors[:meetup_time] %>
 
-    <%= render "components/input",
-    form: form,
-    name: :meetup_location,
-    label: "Meetup Location",
-    placeholder: "e.g., Starbucks",
-    classes: "sm:col-span-2",
-    error: @book_read.errors[:meetup_location] %>
+    <% if PlaceSearch::GooglePlaces.configured? %>
+      <div
+        class="relative sm:col-span-2"
+        data-controller="place-autocomplete"
+        data-place-autocomplete-url-value="<%= places_search_path(format: :json) %>"
+        data-place-autocomplete-empty-text-value="<%= t("place_search_no_results") %>">
+        <%= render "components/input",
+        form: form,
+        name: :meetup_location,
+        label: "Meetup Location",
+        placeholder: t("place_search_placeholder"),
+        autocomplete: "off",
+        data: {
+          place_autocomplete_target: "input",
+          action:
+            "input->place-autocomplete#search keydown->place-autocomplete#keydown",
+        },
+        error: @book_read.errors[:meetup_location] %>
+        <%= form.hidden_field :meetup_place_id,
+        data: {
+          place_autocomplete_target: "placeId",
+        } %>
+        <%= form.hidden_field :meetup_address,
+        data: {
+          place_autocomplete_target: "address",
+        } %>
+        <p
+          data-place-autocomplete-target="selected"
+          class="hidden mt-1 text-xs text-content-muted truncate"></p>
+        <div
+          data-place-autocomplete-target="results"
+          class="
+            hidden absolute z-50 mt-1 w-full bg-surface shadow-xl max-h-64 rounded-md
+            overflow-y-auto border border-border
+          "></div>
+      </div>
+    <% else %>
+      <%= render "components/input",
+      form: form,
+      name: :meetup_location,
+      label: "Meetup Location",
+      placeholder: "e.g., Starbucks",
+      classes: "sm:col-span-2",
+      error: @book_read.errors[:meetup_location] %>
+    <% end %>
   </div>
 
   <div
