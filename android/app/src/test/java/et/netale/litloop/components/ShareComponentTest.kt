@@ -3,9 +3,37 @@ package et.netale.litloop.components
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
 
 class ShareComponentTest {
+    @get:Rule
+    val tempFolder = TemporaryFolder()
+
+    @Test
+    fun deleteStaleSharesKeepsRecentSharesAndRemovesOldOnes() {
+        val sharedDir = tempFolder.newFolder("shared")
+        val now = 10 * ShareComponent.SHARE_MAX_AGE_MS
+        val recent = File(sharedDir, "recent").apply { mkdirs() }
+        File(recent, "flyer.png").writeBytes(byteArrayOf(1))
+        recent.setLastModified(now - 1_000)
+        val stale = File(sharedDir, "stale").apply { mkdirs() }
+        File(stale, "flyer.png").writeBytes(byteArrayOf(1))
+        stale.setLastModified(now - ShareComponent.SHARE_MAX_AGE_MS - 1_000)
+
+        ShareComponent.deleteStaleShares(sharedDir, now)
+
+        assertTrue(File(recent, "flyer.png").exists())
+        assertFalse(stale.exists())
+    }
+
+    @Test
+    fun deleteStaleSharesIgnoresMissingDirectory() {
+        ShareComponent.deleteStaleShares(File(tempFolder.root, "missing"), System.currentTimeMillis())
+    }
+
     @Test
     fun isShareableHttpUrlAllowsOnlyHttpAndHttps() {
         assertTrue(ShareComponent.isShareableHttpUrl("https://litloop.club/book_clubs/1"))

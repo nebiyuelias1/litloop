@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { sendNativeShare, supportsNativeShare } from "controllers/bridge/share_controller";
+import { requestNativeShare, sendNativeShare, supportsNativeShare } from "controllers/bridge/share_controller";
 
 // Same 24x24 line paths as app/views/shared/_book_swap_icon.html.erb (two books trading places).
 const BOOK_SWAP_ICON_PATHS = [
@@ -48,10 +48,18 @@ export default class extends Controller {
     this.setLoading(true);
     try {
       const canvas = await this.drawFlyerCanvas();
+
+      // App WebViews ignore <a download> links, so in the apps the flyer is handed to the
+      // native share sheet, which offers saving it (Save Image on iOS, Files/Drive on Android).
+      if (supportsNativeShare()) {
+        await this.shareNatively(canvas);
+        return;
+      }
+
       const dataUrl = canvas.toDataURL("image/png");
 
       const link = document.createElement("a");
-      link.download = `meetup-story-flyer-${this.bookReadIdValue}.png`;
+      link.download = this.flyerFilename;
       link.href = dataUrl;
       link.click();
 
@@ -68,18 +76,13 @@ export default class extends Controller {
     this.setLoading(true);
     try {
       const canvas = await this.drawFlyerCanvas();
-      const filename = `meetup-story-flyer-${this.bookReadIdValue}.png`;
-      const title = this.shareTitleValue || "Book Club Meetup Flyer";
-      const text =
-        this.shareTextValue ||
-        `Join us at ${this.clubNameValue} for a discussion on "${this.titleValue}"!`;
+      const filename = this.flyerFilename;
+      const title = this.flyerShareTitle;
+      const text = this.flyerShareText;
 
       if (supportsNativeShare()) {
-        const dataUrl = canvas.toDataURL("image/png");
-        const image = dataUrl.split(",")[1];
-        if (image && sendNativeShare("image", { image, filename, title, text })) {
-          return;
-        }
+        await this.shareNatively(canvas);
+        return;
       }
 
       const blob = await new Promise((resolve) =>
@@ -105,10 +108,45 @@ export default class extends Controller {
     } catch (error) {
       if (error?.name === "AbortError") return;
       console.error("Failed to share flyer:", error);
-      await this.download();
+      if (supportsNativeShare()) {
+        // Downloading would only retry the same native share.
+        this.notify(this.downloadErrorMsgValue || "Failed to generate flyer.", "error");
+      } else {
+        await this.download();
+      }
     } finally {
       this.setLoading(false);
     }
+  }
+
+  // Opens the app's share sheet with the flyer. Throws if the app could not show it,
+  // so callers can show an error rather than failing silently.
+  async shareNatively(canvas) {
+    const image = canvas.toDataURL("image/png").split(",")[1];
+    if (!image) throw new Error("Flyer image is empty");
+
+    const status = await requestNativeShare("image", {
+      image,
+      filename: this.flyerFilename,
+      title: this.flyerShareTitle,
+      text: this.flyerShareText,
+    });
+    if (status !== "shared") throw new Error(`Native flyer share ${status}`);
+  }
+
+  get flyerFilename() {
+    return `meetup-story-flyer-${this.bookReadIdValue}.png`;
+  }
+
+  get flyerShareTitle() {
+    return this.shareTitleValue || "Book Club Meetup Flyer";
+  }
+
+  get flyerShareText() {
+    return (
+      this.shareTextValue ||
+      `Join us at ${this.clubNameValue} for a discussion on "${this.titleValue}"!`
+    );
   }
 
   async shareLink() {

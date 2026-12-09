@@ -75,7 +75,7 @@ class ShareTest < ApplicationSystemTestCase
     visit book_club_book_read_path(@club, @book_read)
     assert_selector "button[onclick*='share_flyer_dialog']"
 
-    install_native_share_bridge!
+    install_native_share_bridge!(image_reply: "shared")
 
     find("button[onclick*='share_flyer_dialog']").click
     assert_selector "#share_flyer_dialog[open]"
@@ -92,24 +92,13 @@ class ShareTest < ApplicationSystemTestCase
     assert_match %r{/book_clubs/#{@club.id}/book_reads/#{@book_read.id}\z}, messages[0].dig("data", "url")
     assert_no_text "Link copied"
 
-    # Stub external QR/cover image loads so canvas drawing finishes immediately without network access.
-    page.execute_script(<<~JS)
-      const box = document.querySelector("#share_flyer_dialog [data-controller='share-flyer']");
-      const ctrl = window.Stimulus.getControllerForElementAndIdentifier(box, "share-flyer");
-      ctrl.loadImage = async () => null;
-    JS
+    stub_flyer_image_loads!
 
     within "#share_flyer_dialog" do
       find("button[data-action='click->share-flyer#share']").click
     end
 
-    # Wait for async canvas drawing and bridge message delivery.
-    Timeout.timeout(5) do
-      loop do
-        break if page.evaluate_script("window.__bridgeMessages.length") >= 2
-        sleep 0.05
-      end
-    end
+    wait_for_bridge_messages(2)
 
     messages = page.evaluate_script("window.__bridgeMessages")
     assert_equal 2, messages.length
@@ -117,19 +106,81 @@ class ShareTest < ApplicationSystemTestCase
     assert_equal "image", messages[1]["event"]
     assert_equal "meetup-story-flyer-#{@book_read.id}.png", messages[1].dig("data", "filename")
     assert messages[1].dig("data", "image").to_s.length > 100
+    assert_no_text "Failed to generate flyer."
+    assert_selector "#share_flyer_dialog button[data-action='click->share-flyer#share']:not([disabled])"
+  end
+
+  test "share flyer shows an error when the app reports the native image share failed" do
+    open_flyer_dialog_in_app(image_reply: "failed")
+
+    within "#share_flyer_dialog" do
+      find("button[data-action='click->share-flyer#share']").click
+    end
+
+    assert_text "Failed to generate flyer."
+    messages = page.evaluate_script("window.__bridgeMessages")
+    assert_equal 1, messages.length
+    assert_equal "image", messages[0]["event"]
+  end
+
+  test "download flyer in the app hands the image to the native share sheet" do
+    open_flyer_dialog_in_app(image_reply: "shared")
+
+    find("#share_flyer_dialog button[data-action='click->share-flyer#download']").click
+
+    wait_for_bridge_messages(1)
+    messages = page.evaluate_script("window.__bridgeMessages")
+    assert_equal "image", messages[0]["event"]
+    assert_equal "meetup-story-flyer-#{@book_read.id}.png", messages[0].dig("data", "filename")
+    assert_no_text "Flyer downloaded successfully!"
+    assert_no_text "Failed to generate flyer."
   end
 
   private
 
-  def install_native_share_bridge!
+  def open_flyer_dialog_in_app(image_reply:)
+    visit book_club_book_read_path(@club, @book_read)
+    install_native_share_bridge!(image_reply: image_reply)
+    find("button[onclick*='share_flyer_dialog']").click
+    assert_selector "#share_flyer_dialog[open]"
+    stub_flyer_image_loads!
+  end
+
+  # Stub external QR/cover image loads so canvas drawing finishes immediately without network access.
+  def stub_flyer_image_loads!
     page.execute_script(<<~JS)
+      const box = document.querySelector("#share_flyer_dialog [data-controller='share-flyer']");
+      const ctrl = window.Stimulus.getControllerForElementAndIdentifier(box, "share-flyer");
+      ctrl.loadImage = async () => null;
+    JS
+  end
+
+  # Wait for async canvas drawing and bridge message delivery.
+  def wait_for_bridge_messages(count)
+    Timeout.timeout(5) do
+      loop do
+        break if page.evaluate_script("window.__bridgeMessages.length") >= count
+        sleep 0.05
+      end
+    end
+  end
+
+  # image_reply: the status the fake app sends back for "image" messages ("shared"/"failed"), or nil for no reply.
+  def install_native_share_bridge!(image_reply: nil)
+    page.execute_script(<<~JS, image_reply)
       window.__bridgeMessages = [];
+      const imageReply = arguments[0];
       Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
       window.HotwireNative.web.setAdapter({
         platform: "android",
         supportedComponents: ["tab-bar", "navigation-bar", "session", "share"],
         supportsComponent(name) { return this.supportedComponents.includes(name); },
-        receive(message) { window.__bridgeMessages.push(message); }
+        receive(message) {
+          window.__bridgeMessages.push(message);
+          if (message.event === "image" && imageReply) {
+            setTimeout(() => window.HotwireNative.web.receive({ ...message, data: { status: imageReply } }), 0);
+          }
+        }
       });
     JS
   end

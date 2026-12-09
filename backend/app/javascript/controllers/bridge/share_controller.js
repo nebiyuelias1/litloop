@@ -22,6 +22,42 @@ export function sendNativeShare(event, data = {}) {
   return messageId !== null
 }
 
+// Like sendNativeShare, but waits for the app to say whether the share sheet actually opened.
+// Resolves to "shared", "failed" (the app reported an error or never answered) or
+// "unsupported" (not running in an app that supports the share component).
+export function requestNativeShare(event, data = {}, { timeout = 15000 } = {}) {
+  if (!supportsNativeShare()) return Promise.resolve("unsupported")
+
+  return new Promise((resolve) => {
+    let messageId = null
+    let timer = null
+    let settled = false
+    const finish = (status) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      if (messageId !== null) window.HotwireNative.web.removeCallbackFor(messageId)
+      resolve(status)
+    }
+
+    messageId = window.HotwireNative.web.send({
+      component: "share",
+      event,
+      data: {
+        ...data,
+        metadata: { url: window.location.href },
+      },
+      callback: (message) => finish(message?.data?.status === "shared" ? "shared" : "failed"),
+    })
+
+    if (messageId === null) {
+      finish("unsupported")
+    } else {
+      timer = setTimeout(() => finish("failed"), timeout)
+    }
+  })
+}
+
 export default class extends BridgeComponent {
   static component = "share"
 }
