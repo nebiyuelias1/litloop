@@ -123,24 +123,58 @@ class ShareTest < ApplicationSystemTestCase
     assert_equal "image", messages[0]["event"]
   end
 
-  test "download flyer in the app hands the image to the native share sheet" do
-    open_flyer_dialog_in_app(image_reply: "shared")
+  test "download flyer in the app saves the image natively" do
+    open_flyer_dialog_in_app(save_reply: "saved")
 
     find("#share_flyer_dialog button[data-action='click->share-flyer#download']").click
 
     wait_for_bridge_messages(1)
     messages = page.evaluate_script("window.__bridgeMessages")
-    assert_equal "image", messages[0]["event"]
+    assert_equal "save", messages[0]["event"]
     assert_equal "meetup-story-flyer-#{@book_read.id}.png", messages[0].dig("data", "filename")
-    assert_no_text "Flyer downloaded successfully!"
+    assert_text "Flyer downloaded successfully!"
     assert_no_text "Failed to generate flyer."
+  end
+
+  test "download flyer shows an error when the app reports the native save failed" do
+    open_flyer_dialog_in_app(save_reply: "failed")
+
+    find("#share_flyer_dialog button[data-action='click->share-flyer#download']").click
+
+    assert_text "Failed to generate flyer."
+    assert_no_text "Flyer downloaded successfully!"
+    messages = page.evaluate_script("window.__bridgeMessages")
+    assert_equal 1, messages.length
+    assert_equal "save", messages[0]["event"]
+  end
+
+  test "download flyer in an older native app without share bridge avoids data URL link click" do
+    visit book_club_book_read_path(@club, @book_read)
+    page.execute_script(<<~JS)
+      document.documentElement.setAttribute("data-hotwire-native", "");
+      window.__anchorClicks = [];
+      const origClick = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function() {
+        window.__anchorClicks.push(this.href);
+        return origClick.apply(this, arguments);
+      };
+    JS
+
+    find("button[onclick*='share_flyer_dialog']").click
+    assert_selector "#share_flyer_dialog[open]"
+    stub_flyer_image_loads!
+
+    find("#share_flyer_dialog button[data-action='click->share-flyer#download']").click
+
+    assert_text "Failed to generate flyer."
+    assert_equal [], page.evaluate_script("window.__anchorClicks")
   end
 
   private
 
-  def open_flyer_dialog_in_app(image_reply:)
+  def open_flyer_dialog_in_app(image_reply: nil, save_reply: nil)
     visit book_club_book_read_path(@club, @book_read)
-    install_native_share_bridge!(image_reply: image_reply)
+    install_native_share_bridge!(image_reply: image_reply, save_reply: save_reply)
     find("button[onclick*='share_flyer_dialog']").click
     assert_selector "#share_flyer_dialog[open]"
     stub_flyer_image_loads!
@@ -165,11 +199,13 @@ class ShareTest < ApplicationSystemTestCase
     end
   end
 
-  # image_reply: the status the fake app sends back for "image" messages ("shared"/"failed"), or nil for no reply.
-  def install_native_share_bridge!(image_reply: nil)
-    page.execute_script(<<~JS, image_reply)
+  # image_reply / save_reply: the status the fake app sends back ("shared"/"saved"/"failed"), or nil for no reply.
+  def install_native_share_bridge!(image_reply: nil, save_reply: nil)
+    page.execute_script(<<~JS, image_reply, save_reply)
       window.__bridgeMessages = [];
       const imageReply = arguments[0];
+      const saveReply = arguments[1];
+      document.documentElement.setAttribute("data-hotwire-native", "");
       Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
       window.HotwireNative.web.setAdapter({
         platform: "android",
@@ -179,6 +215,8 @@ class ShareTest < ApplicationSystemTestCase
           window.__bridgeMessages.push(message);
           if (message.event === "image" && imageReply) {
             setTimeout(() => window.HotwireNative.web.receive({ ...message, data: { status: imageReply } }), 0);
+          } else if (message.event === "save" && saveReply) {
+            setTimeout(() => window.HotwireNative.web.receive({ ...message, data: { status: saveReply } }), 0);
           }
         }
       });

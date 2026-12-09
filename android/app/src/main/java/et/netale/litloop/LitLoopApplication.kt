@@ -12,6 +12,7 @@ import et.netale.litloop.components.NavigationBarComponent
 import et.netale.litloop.components.SessionComponent
 import et.netale.litloop.components.ShareComponent
 import et.netale.litloop.components.TabBarComponent
+import et.netale.litloop.routing.InlineUriRouteDecisionHandler
 import et.netale.litloop.routing.SessionChangedRouteDecisionHandler
 
 class LitLoopApplication : Application() {
@@ -31,6 +32,7 @@ class LitLoopApplication : Application() {
         // Hotwire's defaults, after ours.
         Hotwire.registerRouteDecisionHandlers(
             SessionChangedRouteDecisionHandler(),
+            InlineUriRouteDecisionHandler(),
             AppNavigationRouteDecisionHandler(),
             BrowserTabRouteDecisionHandler(),
             SystemNavigationRouteDecisionHandler()

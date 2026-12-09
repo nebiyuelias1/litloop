@@ -29,6 +29,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Hotwire's defaults, after ours.
         Hotwire.registerRouteDecisionHandlers([
             SessionChangedRouteDecisionHandler(),
+            InlineUriRouteDecisionHandler(),
             AppNavigationRouteDecisionHandler(),
             SafariViewControllerRouteDecisionHandler(),
             SystemNavigationRouteDecisionHandler()

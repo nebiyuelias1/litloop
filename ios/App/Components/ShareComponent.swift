@@ -6,12 +6,14 @@
 import Foundation
 import HotwireNative
 import LinkPresentation
+import Photos
 import UIKit
 import UniformTypeIdentifiers
 
-// Native share sheet (bridge--share):
+// Native share sheet & image save (bridge--share):
 //   "link"   opens UIActivityViewController for a web URL ({ url, title?, text? })
 //   "image"  opens UIActivityViewController for a PNG image ({ image, filename?, title?, text? })
+//   "save"   saves a PNG image directly to the Photos library ({ image, filename? })
 final class ShareComponent: BridgeComponent {
     override class var name: String { "share" }
 
@@ -21,6 +23,8 @@ final class ShareComponent: BridgeComponent {
             shareLink(message)
         case "image":
             shareImage(message)
+        case "save":
+            saveImage(message)
         default:
             break
         }
@@ -72,6 +76,61 @@ final class ShareComponent: BridgeComponent {
             let presented = self.presentShareSheet(items: items)
             self.replyStatus(presented ? "shared" : "failed", to: message)
         }
+    }
+
+    private func saveImage(_ message: Message) {
+        let jsonData = message.jsonData
+
+        Task { [weak self] in
+            let bytes = await Task.detached(priority: .userInitiated) {
+                ShareComponent.decodeImageBytes(jsonData: jsonData)
+            }.value
+
+            guard let self else { return }
+            guard let bytes else {
+                self.replyStatus("failed", to: message)
+                return
+            }
+
+            let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+            guard status == .authorized || status == .limited else {
+                self.replyStatus("failed", to: message)
+                return
+            }
+
+            do {
+                try await PHPhotoLibrary.shared().performChanges {
+                    let request = PHAssetCreationRequest.forAsset()
+                    request.addResource(with: .photo, data: bytes, options: nil)
+                }
+                self.replyStatus("saved", to: message)
+            } catch {
+                NSLog("ShareComponent: failed to save photo: \(error.localizedDescription)")
+                self.replyStatus("failed", to: message)
+            }
+        }
+    }
+
+    private nonisolated static func decodeImageBytes(jsonData: String) -> Data? {
+        guard let json = jsonData.data(using: .utf8),
+              let data = try? JSONDecoder().decode(ImageData.self, from: json),
+              let rawImage = data.image, !rawImage.isEmpty else {
+            return nil
+        }
+
+        let base64: String
+        if let range = rawImage.range(of: "base64,") {
+            base64 = String(rawImage[range.upperBound...])
+        } else {
+            base64 = rawImage
+        }
+
+        guard let bytes = Data(base64Encoded: base64, options: .ignoreUnknownCharacters),
+              !bytes.isEmpty,
+              UIImage(data: bytes) != nil else {
+            return nil
+        }
+        return bytes
     }
 
     // Tells the web side whether the share sheet opened, so it can show an error when it did not.

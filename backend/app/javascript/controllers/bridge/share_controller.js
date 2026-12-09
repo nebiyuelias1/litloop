@@ -1,8 +1,13 @@
 import { BridgeComponent } from "@hotwired/hotwire-native-bridge"
 
-// Native share sheet bridge (see ShareComponent on Android and iOS):
+// Native share sheet & image save bridge (see ShareComponent on Android and iOS):
 //   "link"   opens the device share sheet for a URL ({ url, title, text? })
 //   "image"  opens the device share sheet for a PNG ({ image, filename, title?, text? })
+//   "save"   saves a PNG directly to the device gallery/Photos ({ image, filename, title?, text? })
+export function isHotwireNativeApp() {
+  return document.documentElement.hasAttribute("data-hotwire-native")
+}
+
 export function supportsNativeShare() {
   return Boolean(window.HotwireNative?.web?.supportsComponent("share"))
 }
@@ -22,8 +27,8 @@ export function sendNativeShare(event, data = {}) {
   return messageId !== null
 }
 
-// Like sendNativeShare, but waits for the app to say whether the share sheet actually opened.
-// Resolves to "shared", "failed" (the app reported an error or never answered) or
+// Like sendNativeShare, but waits for the app to say whether the action succeeded.
+// Resolves to "shared", "saved", "failed" (the app reported an error or never answered), or
 // "unsupported" (not running in an app that supports the share component).
 export function requestNativeShare(event, data = {}, { timeout = 15000 } = {}) {
   if (!supportsNativeShare()) return Promise.resolve("unsupported")
@@ -47,7 +52,10 @@ export function requestNativeShare(event, data = {}, { timeout = 15000 } = {}) {
         ...data,
         metadata: { url: window.location.href },
       },
-      callback: (message) => finish(message?.data?.status === "shared" ? "shared" : "failed"),
+      callback: (message) => {
+        const status = message?.data?.status
+        finish(status === "shared" || status === "saved" ? status : "failed")
+      },
     })
 
     if (messageId === null) {

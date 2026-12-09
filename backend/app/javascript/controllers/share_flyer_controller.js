@@ -1,5 +1,10 @@
 import { Controller } from "@hotwired/stimulus";
-import { requestNativeShare, sendNativeShare, supportsNativeShare } from "controllers/bridge/share_controller";
+import {
+  isHotwireNativeApp,
+  requestNativeShare,
+  sendNativeShare,
+  supportsNativeShare,
+} from "controllers/bridge/share_controller";
 
 // Same 24x24 line paths as app/views/shared/_book_swap_icon.html.erb (two books trading places).
 const BOOK_SWAP_ICON_PATHS = [
@@ -47,12 +52,23 @@ export default class extends Controller {
   async download() {
     this.setLoading(true);
     try {
+      // Older native builds without the share bridge route <a download href="data:..."> clicks
+      // into Android's SystemNavigationRouteDecisionHandler, which overflows Binder IPC and
+      // crashes the app with TransactionTooLargeException.
+      if (isHotwireNativeApp() && !supportsNativeShare()) {
+        this.notify(this.downloadErrorMsgValue || "Failed to generate flyer.", "error");
+        return;
+      }
+
       const canvas = await this.drawFlyerCanvas();
 
-      // App WebViews ignore <a download> links, so in the apps the flyer is handed to the
-      // native share sheet, which offers saving it (Save Image on iOS, Files/Drive on Android).
+      // App WebViews cannot save <a download href="data:..."> links directly, so save natively
+      // to Pictures/LitLoop (Android MediaStore) or Photos (iOS PHPhotoLibrary).
       if (supportsNativeShare()) {
-        await this.shareNatively(canvas);
+        const status = await this.saveNatively(canvas);
+        if (status === "saved") {
+          this.notify(this.downloadSuccessMsgValue || "Flyer downloaded successfully!");
+        }
         return;
       }
 
@@ -75,6 +91,11 @@ export default class extends Controller {
   async share() {
     this.setLoading(true);
     try {
+      if (isHotwireNativeApp() && !supportsNativeShare()) {
+        this.notify(this.downloadErrorMsgValue || "Failed to generate flyer.", "error");
+        return;
+      }
+
       const canvas = await this.drawFlyerCanvas();
       const filename = this.flyerFilename;
       const title = this.flyerShareTitle;
@@ -108,8 +129,8 @@ export default class extends Controller {
     } catch (error) {
       if (error?.name === "AbortError") return;
       console.error("Failed to share flyer:", error);
-      if (supportsNativeShare()) {
-        // Downloading would only retry the same native share.
+      if (supportsNativeShare() || isHotwireNativeApp()) {
+        // Downloading would either retry the native bridge or fail on older builds.
         this.notify(this.downloadErrorMsgValue || "Failed to generate flyer.", "error");
       } else {
         await this.download();
@@ -132,6 +153,23 @@ export default class extends Controller {
       text: this.flyerShareText,
     });
     if (status !== "shared") throw new Error(`Native flyer share ${status}`);
+  }
+
+  // Saves the flyer directly to the device gallery/Photos via the native bridge.
+  async saveNatively(canvas) {
+    const image = canvas.toDataURL("image/png").split(",")[1];
+    if (!image) throw new Error("Flyer image is empty");
+
+    const status = await requestNativeShare("save", {
+      image,
+      filename: this.flyerFilename,
+      title: this.flyerShareTitle,
+      text: this.flyerShareText,
+    });
+    if (status !== "saved" && status !== "shared") {
+      throw new Error(`Native flyer save ${status}`);
+    }
+    return status;
   }
 
   get flyerFilename() {

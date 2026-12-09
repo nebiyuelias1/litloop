@@ -1,9 +1,13 @@
 package et.netale.litloop.components
 
 import android.content.ClipData
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import android.util.Base64
 import android.util.Log
 import androidx.core.content.FileProvider
@@ -13,11 +17,13 @@ import dev.hotwire.core.bridge.Message
 import dev.hotwire.navigation.destinations.HotwireDestination
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
 import java.util.UUID
 
-// Native share sheet (bridge--share):
+// Native share sheet & image save (bridge--share):
 //   "link"   opens the Android Sharesheet for a web URL ({ url, title?, text? })
 //   "image"  opens the Android Sharesheet for a PNG image ({ image, filename?, title?, text? })
+//   "save"   saves a PNG image directly to Pictures/LitLoop via MediaStore ({ image, filename?, title?, text? })
 class ShareComponent(
     name: String,
     private val bridgeDelegate: BridgeDelegate<HotwireDestination>
@@ -28,6 +34,7 @@ class ShareComponent(
             "link" -> runCatching { JSONObject(message.jsonData) }.getOrNull()?.let { shareLink(it) }
             // The image payload is a multi-megabyte base64 PNG, so it is parsed off the main thread.
             "image" -> shareImage(message)
+            "save" -> saveImage(message)
         }
     }
 
@@ -92,7 +99,72 @@ class ShareComponent(
         }.start()
     }
 
-    // Tells the web side whether the share sheet opened, so it can show an error when it did not.
+    private fun saveImage(message: Message) {
+        // On Android 9 (API 28), writing to MediaStore requires runtime WRITE_EXTERNAL_STORAGE.
+        // Fall back to the share sheet so the user can still save without a permission prompt.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            shareImage(message)
+            return
+        }
+
+        val activity = bridgeDelegate.destination.fragment.activity ?: run {
+            replyStatus(message, STATUS_FAILED)
+            return
+        }
+        val appContext = activity.applicationContext
+
+        Thread {
+            val saved = saveImageToMediaStore(appContext, message.jsonData)
+            activity.runOnUiThread {
+                if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
+                replyStatus(message, if (saved) STATUS_SAVED else STATUS_FAILED)
+            }
+        }.start()
+    }
+
+    private fun saveImageToMediaStore(context: Context, jsonData: String): Boolean {
+        val data = runCatching { JSONObject(jsonData) }
+            .onFailure { Log.e(TAG, "Invalid image save payload", it) }
+            .getOrNull() ?: return false
+        val rawImage = data.optNonBlankString("image") ?: return false
+        val filename = sanitizeFilename(data.optNonBlankString("filename"))
+        val bytes = decodeBase64Image(rawImage) ?: return false
+
+        val resolver = context.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, filename)
+            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/LitLoop")
+                put(MediaStore.Images.Media.IS_PENDING, 1)
+            }
+        }
+
+        val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return false
+        return try {
+            resolver.openOutputStream(uri)?.use { it.write(bytes) }
+                ?: throw IOException("Failed to open output stream for $uri")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val done = ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }
+                resolver.update(uri, done, null, null)
+            }
+            true
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to save image to MediaStore", e)
+            runCatching { resolver.delete(uri, null, null) }
+            false
+        }
+    }
+
+    private fun decodeBase64Image(rawImage: String): ByteArray? {
+        val base64 = rawImage.substringAfter("base64,", rawImage)
+        return runCatching { Base64.decode(base64, Base64.DEFAULT) }
+            .onFailure { Log.e(TAG, "Invalid base64 image data", it) }
+            .getOrNull()
+            ?.takeIf { it.isNotEmpty() }
+    }
+
+    // Tells the web side whether the share sheet opened or the image saved, so it can show feedback.
     // The reply replaces the (large) image payload with just the status. Must run on the main thread.
     private fun replyStatus(message: Message, status: String) {
         replyWith(message.replacing(jsonData = JSONObject().put("status", status).toString()))
@@ -148,6 +220,7 @@ class ShareComponent(
     companion object {
         private const val TAG = "ShareComponent"
         private const val STATUS_SHARED = "shared"
+        private const val STATUS_SAVED = "saved"
         private const val STATUS_FAILED = "failed"
         internal const val SHARE_MAX_AGE_MS = 60 * 60 * 1000L
         private val fileLock = Any()
