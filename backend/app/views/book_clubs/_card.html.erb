@@ -34,6 +34,7 @@
         <div class="card-title title-sm font-bold text-content">
           <%= club.name %>
         </div>
+        <%= render "book_clubs/location", club: club %>
         <!-- Club Description -->
         <p class="line-clamp-2 min-h-[38px]">
           <%= club.description.presence %>

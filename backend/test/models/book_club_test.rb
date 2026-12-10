@@ -207,4 +207,49 @@ class BookClubTest < ActiveSupport::TestCase
     assert_includes BookClub.visible_to(nil), club
     assert_includes BookClub.visible_to(users(:three)), club
   end
+
+  test "city is optional" do
+    club = BookClub.new(name: "No Place Club", owner: users(:one))
+
+    assert club.valid?
+    assert_nil club.city
+    assert_not club.online?
+  end
+
+  test "city must be a curated key" do
+    club = BookClub.new(name: "Made Up Club", owner: users(:one), city: "atlantis")
+
+    assert_not club.valid?
+    assert_includes club.errors[:city], "is not included in the list"
+
+    club.city = "addis_ababa"
+    assert club.valid?
+  end
+
+  test "blank city is stored as nil" do
+    club = BookClub.create!(name: "Blank City Club", owner: users(:one), city: "")
+    assert_nil club.reload.city
+
+    club.update!(city: "  taipei ")
+    assert_equal "taipei", club.reload.city
+  end
+
+  test "located_in filters by city key or online" do
+    addis = BookClub.create!(name: "Addis", owner: users(:one), city: "addis_ababa")
+    taipei = BookClub.create!(name: "Taipei", owner: users(:one), city: "taipei")
+    online = BookClub.create!(name: "Online", owner: users(:one), online: true)
+    hybrid = BookClub.create!(name: "Hybrid", owner: users(:one), city: "taipei", online: true)
+
+    assert_equal [ addis ], BookClub.located_in("addis_ababa").to_a
+    assert_equal [ taipei, hybrid ].sort_by(&:id), BookClub.located_in("taipei").sort_by(&:id)
+    assert_equal [ online, hybrid ].sort_by(&:id), BookClub.located_in("online").sort_by(&:id)
+  end
+
+  test "located_in ignores blank and unknown values" do
+    everything = BookClub.count
+
+    assert_equal everything, BookClub.located_in(nil).count
+    assert_equal everything, BookClub.located_in("").count
+    assert_equal everything, BookClub.located_in("atlantis").count
+  end
 end

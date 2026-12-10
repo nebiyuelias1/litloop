@@ -27,6 +27,8 @@
               ">Public Club</span>
           <% end %>
 
+          <%= render "book_clubs/location", club: club %>
+
           <% if club.owner %>
             <span class="inline-flex items-center gap-1.5 text-sm text-content-subtle">
               <%= render "shared/avatar",
