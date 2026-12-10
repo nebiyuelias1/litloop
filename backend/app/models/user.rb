@@ -23,10 +23,17 @@ class User < ApplicationRecord
   has_many :discussion_questions, dependent: :nullify
   has_many :suggested_poll_options, class_name: "PollOption", foreign_key: "suggested_by_id", dependent: :nullify
 
+  AVATAR_SIZE = 256
+  LARGE_PHOTO_SIZE = 1600
+
   # The member's own profile photo. Takes precedence over avatar_url, the
-  # picture a sign-in provider reported.
+  # picture a sign-in provider reported. The whole photo is kept; the avatar
+  # shows the square framed in Settings (photo_crop), or else the centre.
   has_one_attached :photo do |attachable|
-    attachable.variant :avatar, resize_to_fill: [ 256, 256 ], preprocessed: true
+    attachable.variant :avatar, resize_to_fill: [ AVATAR_SIZE, AVATAR_SIZE ],
+      preprocessed: ->(user) { user.photo_crop.blank? }
+    # All of it, for the profile's photo viewer and the crop editor.
+    attachable.variant :large, resize_to_limit: [ LARGE_PHOTO_SIZE, LARGE_PHOTO_SIZE ], preprocessed: true
   end
 
   MAX_PHOTO_SIZE = 5.megabytes
@@ -38,6 +45,7 @@ class User < ApplicationRecord
   BIO_MAX_LENGTH = 200
 
   before_validation :normalize_name, :normalize_bio
+  before_validation :reframe_new_photo
   before_save :track_password_choice, if: :will_save_change_to_encrypted_password?
   # New accounts keep the language they signed up in (see ApplicationController#set_locale).
   before_validation :default_locale, on: :create
@@ -206,10 +214,46 @@ class User < ApplicationRecord
   # Drops the uploaded photo and the provider's picture, back to the drawn reader.
   def remove_picture!
     photo.purge_later if photo.attached?
-    update_column(:avatar_url, nil) if avatar_url.present?
+    update_columns(avatar_url: nil, photo_crop: nil) if avatar_url.present? || photo_crop.present?
+  end
+
+  # The square framed in the Settings crop editor, as fractions of the photo's
+  # width and height: "x" and "y" for its top-left corner, "width" and
+  # "height" for its size. A frame reaching past the photo is pulled back
+  # inside; anything else unusable is dropped, leaving the centre.
+  def photo_crop=(value)
+    @photo_crop_assigned = true
+    super(PhotoCrop.normalize(value))
+  end
+
+  # The photo as an avatar: the framed square, else the centre (also while the
+  # photo's size isn't known, as the frame is cut in pixels).
+  def avatar_photo
+    area = photo_crop_area
+    area ? photo.variant(crop: area, resize_to_fill: [ AVATAR_SIZE, AVATAR_SIZE ]) : photo.variant(:avatar)
+  end
+
+  # photo_crop in the photo's pixels: [left, top, side, side].
+  def photo_crop_area
+    return unless photo_crop.present? && photo.attached?
+
+    PhotoCrop.pixels(photo_crop, *photo.blob.metadata.values_at("width", "height"))
+  end
+
+  # Reads a new photo's size now, rather than in the background job, so the
+  # framed avatar shows from the first page after saving.
+  def measure_photo
+    photo.blob.analyze if photo.attached? && !photo.blob.analyzed?
   end
 
   private
+
+  # A new photo comes with its own frame from the crop editor; one uploaded
+  # without (no JavaScript) shows its centre, not the last photo's frame.
+  def reframe_new_photo
+    self.photo_crop = nil if attachment_changes["photo"] && !@photo_crop_assigned
+    @photo_crop_assigned = false
+  end
 
   def acceptable_photo
     return unless photo.attached? && attachment_changes["photo"]

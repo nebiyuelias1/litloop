@@ -6,6 +6,8 @@
   password_errors = password_fields.any? { |field| resource.errors[field].any? }
   provider = resource.placeholder_email_provider
   owned_clubs = resource.owned_book_clubs.order(:name).pluck(:name)
+  # The saved upload, whole, for the crop editor to reframe (provider pictures aren't ours to crop).
+  saved_photo = resource.photo.attached? && resource.photo.persisted?
 %>
 <div class="mx-auto max-w-2xl">
   <h1 class="title text-2xl font-bold text-content"><%= t("users.settings.title") %></h1>
@@ -16,6 +18,9 @@
           html: { multipart: true, data: { controller: "avatar-picker submit-once",
             action: "submit->submit-once#lock turbo:submit-end->submit-once#unlock",
             submit_once_busy_label_value: t("users.settings.saving"),
+            avatar_picker_photo_crop_outlet: "#photo-crop",
+            avatar_picker_saved_src_value: (rails_representation_path(resource.photo.variant(:large)) if saved_photo),
+            avatar_picker_saved_crop_value: (resource.photo_crop || {}).to_json,
             avatar_picker_max_bytes_value: User::MAX_PHOTO_SIZE,
             avatar_picker_types_value: User::ALLOWED_PHOTO_TYPES.join(","),
             avatar_picker_type_error_value: t("activerecord.errors.models.user.attributes.photo.invalid_type"),
@@ -28,9 +33,11 @@
           <div class="relative shrink-0">
             <%= render "shared/avatar", user: resource, link: false,
                 classes: "h-20 w-20 sm:h-24 sm:w-24 border border-border bg-background text-2xl font-bold text-primary" %>
-            <%# The picked file, before it is saved %>
-            <img data-avatar-picker-target="preview" alt=""
-              class="absolute inset-0 hidden h-full w-full rounded-[28%] border border-border object-cover">
+            <%# The picked file or new frame, before it is saved %>
+            <div data-avatar-picker-target="preview"
+              class="absolute inset-0 hidden overflow-hidden rounded-[28%] border border-border bg-background">
+              <img data-avatar-picker-target="previewImage" alt="" class="absolute max-w-none object-cover">
+            </div>
           </div>
 
           <div class="min-w-0">
@@ -46,6 +53,14 @@
                     aria: { describedby: "settings-photo-hint" },
                     data: { avatar_picker_target: "input", action: "change->avatar-picker#pick" } %>
               </label>
+              <%# Shown by avatar-picker once it can open the crop editor %>
+              <button type="button" hidden data-avatar-picker-target="adjust" data-action="avatar-picker#adjust"
+                class="inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium text-primary transition-colors hover:text-accent cursor-pointer <%= focus %>">
+                <svg class="mr-1.5 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 2.25v15.75h15.75M2.25 6H18v15.75" />
+                </svg>
+                <%= t("users.settings.adjust_photo") %>
+              </button>
               <% if resource.picture? %>
                 <button type="submit" form="remove-photo" data-avatar-picker-target="remove"
                   class="inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium text-content-subtle transition-colors hover:text-error cursor-pointer <%= focus %>">
@@ -53,7 +68,13 @@
                 </button>
               <% end %>
             </div>
-            <p id="settings-photo-hint" class="mt-2 text-xs text-content-muted"><%= t("users.settings.photo_hint") %></p>
+            <p id="settings-photo-hint" data-avatar-picker-target="hint" data-pending-label="<%= t("users.settings.photo_pending") %>"
+              aria-live="polite" class="mt-2 text-xs text-content-muted"><%= t("users.settings.photo_hint") %></p>
+            <%# The frame chosen in the crop editor; disabled, so not sent, until there is one %>
+            <% PhotoCrop::KEYS.each do |key| %>
+              <%= hidden_field_tag "user[photo_crop][#{key}]", nil, id: nil, disabled: true,
+                    data: { avatar_picker_target: "cropField", key: key } %>
+            <% end %>
             <% photo_error = resource.errors[:photo].first %>
             <p data-avatar-picker-target="error" role="alert"
               class="mt-1 text-xs font-medium text-error <%= 'hidden' if photo_error.blank? %>"><%= photo_error %></p>
@@ -91,6 +112,7 @@
     <% end %>
   </section>
   <%= form_with url: user_profile_photo_path, method: :delete, id: "remove-photo", class: "hidden" do %><% end %>
+  <%= render "users/photo_crop_dialog" %>
 
   <%# Preferences: rows that apply at once, no Save button. %>
   <section aria-labelledby="settings-preferences" class="mt-6 <%= panel %>">

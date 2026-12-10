@@ -10,15 +10,17 @@ class Users::RegistrationsController < Devise::RegistrationsController
   # Replaces Devise's own callback of the same name, so it repeats Devise's actions.
   prepend_before_action :authenticate_scope!, only: [ :edit, :update, :destroy, :update_profile, :remove_photo, :send_password_setup ]
 
-  # PATCH /users/profile: name, bio and photo. Unlike the password form these need
-  # no current password, which members who sign in with Telegram, LINE or
-  # Google never had.
+  # PATCH /users/profile: name, bio, photo and how the photo is framed. Unlike
+  # the password form these need no current password, which members who sign
+  # in with Telegram, LINE or Google never had.
   def update_profile
     if resource.update(profile_params)
+      resource.measure_photo
       redirect_to edit_user_registration_path, notice: t("users.settings.profile_saved")
     else
-      # Drop a rejected upload so the page keeps showing the saved picture.
+      # Drop a rejected upload or frame so the page keeps showing the saved picture.
       resource.attachment_changes.delete("photo")
+      resource.restore_attributes([ :photo_crop ])
       clean_up_passwords resource
       set_minimum_password_length
       render :edit, status: :unprocessable_entity
@@ -66,6 +68,6 @@ class Users::RegistrationsController < Devise::RegistrationsController
   end
 
   def profile_params
-    params.require(:user).permit(:name, :bio, :photo)
+    params.require(:user).permit(:name, :bio, :photo, photo_crop: PhotoCrop::KEYS)
   end
 end

@@ -1,0 +1,29 @@
+<%#
+  The whole profile photo, uncropped, opened from the avatar on the profile.
+  Locals:
+    - user: User with an uploaded photo
+    - own: whether it's the visitor's own profile (offers a way to change it)
+%>
+<%
+  photo = user.photo.variant(:large)
+  # The large copy's size, so the sheet keeps the photo's shape while it loads.
+  width, height = user.photo.blob.metadata.values_at("width", "height").map(&:to_i)
+  if width.positive? && height.positive?
+    shrink = [ 1.0, User::LARGE_PHOTO_SIZE.fdiv([ width, height ].max) ].min
+    width = (width * shrink).round
+    height = (height * shrink).round
+  end
+%>
+<% footer = capture do %>
+  <div class="flex justify-end">
+    <%= link_to t("users.show.change_photo"), edit_user_registration_path,
+        class: "btn-secondary w-full justify-center sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" %>
+  </div>
+<% end if local_assigns[:own] %>
+<%= render layout: "shared/dialog", locals: { id: "profile-photo-dialog", title: user.to_s, size: :lg, footer: footer } do %>
+  <%# Lazy: a closed dialog's image loads only when it opens %>
+  <%= image_tag rails_representation_path(photo), alt: t("users.show.photo_alt", name: user.to_s),
+        width: (width if width.positive?), height: (height if height.positive?),
+        loading: "lazy", decoding: "async",
+        class: "mx-auto block h-auto max-h-[65dvh] w-auto max-w-full rounded-xl bg-background object-contain" %>
+<% end %>
