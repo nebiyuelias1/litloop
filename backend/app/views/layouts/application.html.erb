@@ -143,7 +143,7 @@
       <%= render "shared/navbar" %>
       <%# Apps launch without the tab bar; normal pages show it %>
       <% if hotwire_native_app? %>
-        <div data-controller="bridge--tab-bar" data-bridge--tab-bar-event-value="show" hidden></div>
+        <%= native_tab_bar_tag("show") %>
       <% end %>
 
       <main class="flex-1 w-full pb-16 sm:pb-0 hotwire-native:pb-0">
