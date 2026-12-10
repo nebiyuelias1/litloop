@@ -10,7 +10,9 @@ import dev.hotwire.navigation.routing.BrowserTabRouteDecisionHandler
 import dev.hotwire.navigation.routing.SystemNavigationRouteDecisionHandler
 import et.netale.litloop.components.NavigationBarComponent
 import et.netale.litloop.components.SessionComponent
+import et.netale.litloop.components.ShareComponent
 import et.netale.litloop.components.TabBarComponent
+import et.netale.litloop.routing.InlineUriRouteDecisionHandler
 import et.netale.litloop.routing.SessionChangedRouteDecisionHandler
 import io.sentry.android.core.SentryAndroid
 
@@ -34,11 +36,13 @@ class LitLoopApplication : Application() {
         Hotwire.registerBridgeComponents(
             BridgeComponentFactory("tab-bar", ::TabBarComponent),
             BridgeComponentFactory("navigation-bar", ::NavigationBarComponent),
-            BridgeComponentFactory("session", ::SessionComponent)
+            BridgeComponentFactory("session", ::SessionComponent),
+            BridgeComponentFactory("share", ::ShareComponent)
         )
         // Hotwire's defaults, after ours.
         Hotwire.registerRouteDecisionHandlers(
             SessionChangedRouteDecisionHandler(),
+            InlineUriRouteDecisionHandler(),
             AppNavigationRouteDecisionHandler(),
             BrowserTabRouteDecisionHandler(),
             SystemNavigationRouteDecisionHandler()
