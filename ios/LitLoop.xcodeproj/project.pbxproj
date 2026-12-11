@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		791C02C12FEF86B2004964BA /* HotwireNative in Frameworks */ = {isa = PBXBuildFile; productRef = 791C02C02FEF86B2004964BA /* HotwireNative */; };
+		791C02DA2FEF8A00004964BA /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = 791C02D92FEF8A00004964BA /* Sentry */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -70,6 +71,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				791C02C12FEF86B2004964BA /* HotwireNative in Frameworks */,
+				791C02DA2FEF8A00004964BA /* Sentry in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -134,6 +136,7 @@
 				791C02D12FEF8A00004964BA /* TelegramLogin */,
 				791C02D52FEF8A00004964BA /* LineSDK */,
 				791C02D72FEF8A00004964BA /* GoogleSignIn */,
+				791C02D92FEF8A00004964BA /* Sentry */,
 			);
 			productName = LitLoop;
 			productReference = 791C02752FEF8341004964BA /* LitLoop.app */;
@@ -222,6 +225,7 @@
 				791C02D02FEF8A00004964BA /* XCRemoteSwiftPackageReference "telegram-login-ios" */,
 				791C02D42FEF8A00004964BA /* XCRemoteSwiftPackageReference "line-sdk-ios-swift" */,
 				791C02D62FEF8A00004964BA /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				791C02D82FEF8A00004964BA /* XCRemoteSwiftPackageReference "sentry-cocoa" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 791C02762FEF8341004964BA /* Products */;
@@ -610,6 +614,14 @@
 				minimumVersion = 1.0.0;
 			};
 		};
+		791C02D82FEF8A00004964BA /* XCRemoteSwiftPackageReference "sentry-cocoa" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/getsentry/sentry-cocoa";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.36.1;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -648,6 +660,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 791C02D62FEF8A00004964BA /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
 			productName = GoogleSignIn;
+		};
+		791C02D92FEF8A00004964BA /* Sentry */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 791C02D82FEF8A00004964BA /* XCRemoteSwiftPackageReference "sentry-cocoa" */;
+			productName = Sentry;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
