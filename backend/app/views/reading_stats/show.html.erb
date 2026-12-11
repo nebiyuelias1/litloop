@@ -1,0 +1,103 @@
+<% content_for :title, t(".title") %>
+<%
+  panel = "rounded-2xl border border-border bg-surface"
+  focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  weeks = 26
+  # Columns are weeks (Monday first), so the grid ends with this week.
+  first_day = @stats.today.beginning_of_week - (weeks - 1).weeks
+  progress = @stats.heatmap
+  shade = ->(amount) {
+    if amount.nil? || amount <= 0 then "bg-background ring-1 ring-inset ring-border"
+    elsif amount < 0.02 then "bg-accent/30"
+    elsif amount < 0.05 then "bg-accent/60"
+    else "bg-accent"
+    end
+  }
+  percent = ->(fraction) { number_to_percentage(fraction.to_f * 100, precision: 0) }
+%>
+<div class="mx-auto max-w-2xl">
+  <h1 class="title text-2xl font-bold text-content"><%= t(".title") %></h1>
+  <p class="mt-2 max-w-prose text-sm leading-relaxed text-content-subtle"><%= t(".lede") %></p>
+
+  <% unless @linked %>
+    <p class="mt-5 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-content">
+      <%= t(".not_linked") %>
+      <%= link_to t(".link_device"), link_device_path, class: "rounded font-semibold text-primary hover:text-accent #{focus}" %>
+    </p>
+  <% end %>
+
+  <dl class="mt-6 grid grid-cols-3 gap-3">
+    <% [ [ t(".current_streak"), t(".days", count: @stats.current_streak) ],
+         [ t(".longest_streak"), t(".days", count: @stats.longest_streak) ],
+         [ t(".finished_this_year"), @stats.finished_by_year.fetch(@stats.today.year.to_s, 0) ] ].each do |label, value| %>
+      <div class="<%= panel %> p-4">
+        <dt class="text-xs font-medium text-content-subtle"><%= label %></dt>
+        <dd class="title mt-1 text-xl font-bold text-content"><%= value %></dd>
+      </div>
+    <% end %>
+  </dl>
+
+  <section aria-labelledby="reading-activity" class="mt-6 <%= panel %> p-4 sm:p-5">
+    <h2 id="reading-activity" class="text-sm font-semibold text-content"><%= t(".activity", count: progress.size) %></h2>
+    <div class="mt-3 overflow-x-auto">
+      <div class="grid grid-flow-col grid-rows-7 gap-1 w-max" role="img" aria-label="<%= t(".activity_label", count: progress.size) %>">
+        <% (first_day..(first_day + (weeks * 7 - 1))).each do |date| %>
+          <% if date > @stats.today %>
+            <span class="h-3 w-3" aria-hidden="true"></span>
+          <% else %>
+            <% amount = progress[date] %>
+            <span class="h-3 w-3 rounded-sm <%= shade.call(amount) %>"
+              title="<%= l(date, format: :long) %>: <%= amount ? t(".progress", percent: percent.call(amount)) : t(".no_reading") %>"></span>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="reading-current" class="mt-6 <%= panel %>">
+    <h2 id="reading-current" class="title px-5 pt-5 pb-2 text-lg font-bold text-content sm:px-6"><%= t(".currently_reading") %></h2>
+    <% if @stats.currently_reading.any? %>
+      <ul class="divide-y divide-border">
+        <% @stats.currently_reading.each do |book| %>
+          <li class="px-5 py-4 sm:px-6">
+            <p class="text-sm font-medium text-content"><%= book.title.presence || t(".untitled") %></p>
+            <% if book.authors.present? %>
+              <p class="text-xs text-content-subtle"><%= book.authors %></p>
+            <% end %>
+            <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-background" aria-hidden="true">
+              <div class="h-full rounded-full bg-primary" style="width: <%= (book.percent.to_f * 100).round(1) %>%"></div>
+            </div>
+            <p class="mt-1 text-xs text-content-muted">
+              <%= percent.call(book.percent) %>
+              <% if (finish = @stats.estimated_finish_on(book)) %>
+                · <%= t(".estimated_finish", date: l(finish, format: :long)) %>
+              <% end %>
+            </p>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="px-5 pb-5 text-sm text-content-subtle sm:px-6"><%= t(".nothing_current") %></p>
+    <% end %>
+  </section>
+
+  <section aria-labelledby="reading-finished" class="mt-6 <%= panel %>">
+    <h2 id="reading-finished" class="title px-5 pt-5 pb-2 text-lg font-bold text-content sm:px-6"><%= t(".finished") %></h2>
+    <% if @stats.finished_books.any? %>
+      <ul class="divide-y divide-border">
+        <% @stats.finished_books.group_by { |book| book.finished_at.in_time_zone(@stats.zone).beginning_of_month.to_date }.each do |month, books| %>
+          <li class="px-5 py-4 sm:px-6">
+            <p class="text-xs font-semibold text-content-subtle"><%= l(month, format: :month_year) %> · <%= books.size %></p>
+            <ul class="mt-1 space-y-1">
+              <% books.each do |book| %>
+                <li class="text-sm text-content"><%= book.title.presence || t(".untitled") %><% if book.authors.present? %> <span class="text-content-subtle">· <%= book.authors %></span><% end %></li>
+              <% end %>
+            </ul>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="px-5 pb-5 text-sm text-content-subtle sm:px-6"><%= t(".nothing_finished") %></p>
+    <% end %>
+  </section>
+</div>
