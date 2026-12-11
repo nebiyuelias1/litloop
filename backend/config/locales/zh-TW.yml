@@ -377,6 +377,39 @@ zh-TW:
   swap_no_discussion: "換書會沒有討論問題。"
   schedule_another_session: "安排新的活動"
 
+  club_insights:
+    tab: "洞察"
+    countries_heading: "已探索的國家"
+    countries_count:
+      one: "1 個國家"
+      other: "%{count} 個國家"
+    continents_count:
+      one: "1 個大洲"
+      other: "%{count} 個大洲"
+    headline_html: "已探索 %{countries}，橫跨 %{continents}"
+    map_label: "顯示讀書會所讀書籍作者國籍的世界地圖"
+    select_hint: "點選一個國家，查看讀書會讀過的來自那裡的書。"
+    books_count:
+      one: "1 本書"
+      other: "%{count} 本書"
+    unmapped:
+      one: "讀書會讀過的書中有 1 本尚未設定作者國籍。"
+      other: "讀書會讀過的書中有 %{count} 本尚未設定作者國籍。"
+    empty_title: "還沒有國家"
+    empty_body: "讀書會讀過作者國籍已知的書後，這些國家會在這裡亮起。"
+    zoom_in: "放大"
+    zoom_out: "縮小"
+    reset_zoom: "顯示整張地圖"
+    zoom_hint_ctrl: "按住 Ctrl 並捲動以縮放地圖"
+    zoom_hint_cmd: "按住 ⌘ 並捲動以縮放地圖"
+    regions:
+      world: "世界"
+      africa: "非洲"
+      europe: "歐洲"
+      asia: "亞洲"
+      north_america: "北美洲"
+      south_america: "南美洲"
+      oceania: "大洋洲"
   books:
     show:
       og_title: "%{title}，作者：%{author}"
@@ -390,6 +423,7 @@ zh-TW:
       publisher: "出版社"
       published: "出版時間"
       language: "語言"
+      country: "作者國籍"
       isbn: "ISBN"
       cover_alt: "《%{title}》封面"
       about: "關於本書"

@@ -221,3 +221,49 @@
   outline-offset: 2px;
   border-radius: 2px;
 }
+
+/* Club Insights countries map (book_clubs/_countries_map). Countries the club
+   has read from are filled with the accent, deeper for more books. Strokes
+   keep the same on-screen width at any zoom. */
+.countries-map path {
+  fill: color-mix(in srgb, var(--color-content-subtle) 20%, transparent);
+  stroke: var(--color-surface);
+  stroke-width: 0.6px;
+  vector-effect: non-scaling-stroke;
+}
+
+.countries-map [data-code] {
+  cursor: pointer;
+}
+
+.countries-map path[data-code] {
+  fill: var(--color-accent);
+  fill-opacity: var(--read-weight, 0.6);
+  transition: fill-opacity 120ms ease-out;
+}
+
+.countries-map path[data-code]:hover,
+.countries-map path[data-selected] {
+  fill-opacity: 1;
+}
+
+.countries-map path[data-selected] {
+  stroke: var(--color-content);
+  stroke-width: 1.5px;
+}
+
+.countries-map .countries-map-dot {
+  fill: var(--color-accent);
+  stroke: var(--color-surface);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.countries-map [data-selected] .countries-map-dot {
+  stroke: var(--color-content);
+  stroke-width: 2px;
+}
+
+.countries-map .countries-map-hit {
+  fill: transparent;
+}

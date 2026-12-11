@@ -1,0 +1,32 @@
+<%#
+  Insights tab panel: what the club reads. Phase 1 is the countries-read map.
+  Locals:
+    - club: BookClub
+    - club_countries: ClubCountries
+%>
+<section data-club-tabs-target="panel" data-tab="insights" hidden class="pt-5" id="club_insights">
+  <% if club_countries.any? %>
+    <h2 class="text-base font-bold text-content"><%= t("club_insights.countries_heading") %></h2>
+    <p class="mt-1 text-sm text-content-subtle">
+      <%= t("club_insights.headline_html",
+      countries: tag.strong(t("club_insights.countries_count", count: club_countries.countries.size), class: "font-semibold text-content"),
+      continents: tag.strong(t("club_insights.continents_count", count: club_countries.regions.size), class: "font-semibold text-content")) %>
+    </p>
+
+    <%= render "book_clubs/countries_map", countries: club_countries.countries %>
+  <% else %>
+    <div class="rounded-3xl border border-dashed border-border bg-surface p-8 text-center">
+      <svg class="mx-auto mb-4 h-12 w-12 text-content-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
+      </svg>
+      <h3 class="mb-1 text-lg font-medium text-content"><%= t("club_insights.empty_title") %></h3>
+      <p class="text-content-subtle"><%= t("club_insights.empty_body") %></p>
+    </div>
+  <% end %>
+
+  <% if club_countries.unmapped_count.positive? %>
+    <p class="mt-4 text-xs text-content-muted" id="club_insights_unmapped">
+      <%= t("club_insights.unmapped", count: club_countries.unmapped_count) %>
+    </p>
+  <% end %>
+</section>
