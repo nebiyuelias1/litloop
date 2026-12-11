@@ -581,3 +581,41 @@ zh-TW:
             photo:
               invalid_type: "必須是 JPEG、PNG、WEBP 或 GIF 圖片"
               too_large: "太大了（最大 5 MB）"
+  book_clubs:
+    index:
+      title: "讀書俱樂部"
+      new_club: "建立讀書會"
+      no_my_clubs: "你還沒有加入讀書會。"
+      browse_all: "瀏覽全部讀書會"
+      no_clubs: "還沒有讀書會。"
+      start_club: "建立讀書會"
+      search_label: "搜尋讀書會"
+      search_placeholder: "依名稱或主題搜尋讀書會"
+      filters_label: "篩選讀書會"
+      no_results: "沒有與「%{query}」相符的讀書會。"
+      clear_search: "清除搜尋"
+      no_filtered: "這裡還沒有讀書會。"
+      searching: "正在搜尋…"
+      results:
+        one: "1 個讀書會"
+        other: "%{count} 個讀書會"
+      no_upcoming: "未來 %{days} 天內沒有讀書會聚會。"
+      filters:
+        my: "我的讀書會"
+        all: "全部讀書會"
+        upcoming: "即將聚會"
+        open: "可直接加入"
+    card:
+      public: "公開"
+      private: "私密"
+      next_read: "下次閱讀："
+      edit: "編輯讀書會"
+      apply: "申請加入"
+      cancel_request: "取消加入申請"
+      cancelling: "正在取消..."
+      cancel_request_confirm: "確定要取消加入申請嗎？"
+  avatar_group:
+    more_members:
+      one: "還有 1 位成員"
+      other: "還有 %{count} 位成員"
+  see_all: "查看全部"

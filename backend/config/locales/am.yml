@@ -590,3 +590,41 @@ am:
             photo:
               invalid_type: "JPEG፣ PNG፣ WEBP ወይም GIF ምስል መሆን አለበት"
               too_large: "በጣም ትልቅ ነው (ቢበዛ 5 MB)"
+  book_clubs:
+    index:
+      title: "የመጽሐፍ ክለቦች"
+      new_club: "አዲስ ክለብ"
+      no_my_clubs: "እስካሁን ክለብ አልተቀላቀሉም።"
+      browse_all: "ሁሉንም ክለቦች ይመልከቱ"
+      no_clubs: "እስካሁን የመጽሐፍ ክለብ የለም።"
+      start_club: "ክለብ ይመስርቱ"
+      search_label: "ክለቦችን ፈልግ"
+      search_placeholder: "ክለቦችን በስም ወይም በርዕስ ይፈልጉ"
+      filters_label: "ክለቦችን አጣራ"
+      no_results: "ከ“%{query}” ጋር የሚዛመድ ክለብ የለም።"
+      clear_search: "ፍለጋውን አጽዳ"
+      no_filtered: "እዚህ እስካሁን ክለብ የለም።"
+      searching: "በመፈለግ ላይ…"
+      results:
+        one: "1 ክለብ"
+        other: "%{count} ክለቦች"
+      no_upcoming: "በሚቀጥሉት %{days} ቀናት የሚገናኝ ክለብ የለም።"
+      filters:
+        my: "የእኔ ክለቦች"
+        all: "ሁሉም ክለቦች"
+        upcoming: "በቅርቡ የሚገናኙ"
+        open: "ክፍት ክለቦች"
+    card:
+      public: "ክፍት"
+      private: "የግል"
+      next_read: "ቀጣይ ንባብ፡"
+      edit: "ክለቡን አስተካክል"
+      apply: "ለመቀላቀል ያመልክቱ"
+      cancel_request: "የመቀላቀል ጥያቄን ሰርዝ"
+      cancelling: "በመሰረዝ ላይ..."
+      cancel_request_confirm: "የመቀላቀል ጥያቄዎን መሰረዝ ይፈልጋሉ?"
+  avatar_group:
+    more_members:
+      one: "ተጨማሪ 1 አባል"
+      other: "ተጨማሪ %{count} አባላት"
+  see_all: "ሁሉንም ይመልከቱ"

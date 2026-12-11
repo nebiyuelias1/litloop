@@ -15,7 +15,7 @@ class UsersController < ApplicationController
 
     @clubs = visible_clubs.where(id: memberships.keys).includes(photo_attachment: :blob).order(:name)
     @memberships = memberships
-    @next_reads = next_reads_for(@clubs)
+    @next_reads = BookClub.next_reads_for(@clubs, now: @now)
 
     @reads_count = reads_scope.count
     if params[:view] == "calendar"
@@ -98,13 +98,6 @@ class UsersController < ApplicationController
       end
       by_club
     end
-  end
-
-  # { club_id => BookRead } for each club's next scheduled meetup.
-  def next_reads_for(clubs)
-    BookRead.where(book_club_id: clubs.map(&:id), meetup_time: @now..)
-      .includes(:book, :poll, :book_swap).order(:meetup_time)
-      .group_by(&:book_club_id).transform_values(&:first)
   end
 
   # Reads in clubs the viewer can see that this user hosted or said they'd go to.

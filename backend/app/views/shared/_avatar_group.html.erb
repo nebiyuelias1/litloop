@@ -13,7 +13,7 @@
       <%= render "shared/avatar", user: user, classes: avatar_classes, link: false %>
     <% end %>
     <% if users.size > limit %>
-      <div class="rounded-[28%] <%= ring_class %> bg-background text-content-subtle <%= text_size %> font-semibold flex items-center justify-center relative z-10 <%= size_classes %>" title="<%= pluralize(users.size - limit, 'more member') %>">
+      <div class="rounded-[28%] <%= ring_class %> bg-background text-content-subtle <%= text_size %> font-semibold flex items-center justify-center relative z-10 <%= size_classes %>" title="<%= t("avatar_group.more_members", count: users.size - limit) %>">
         +<%= users.size - limit %>
       </div>
     <% end %>

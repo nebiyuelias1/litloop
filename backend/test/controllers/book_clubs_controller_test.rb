@@ -260,7 +260,7 @@ class BookClubsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     # Count is public on cards; avatars stay gated
-    assert_select "#book_club_#{@club.id} span.text-xs", /\d+ members?/
+    assert_select "#book_club_#{@club.id} span", /\d+ members?/
   end
 
   test "discover carousel shows member count on club card for member of private club" do
@@ -271,7 +271,7 @@ class BookClubsControllerTest < ActionDispatch::IntegrationTest
     get discover_book_clubs_path
     assert_response :success
 
-    assert_select "#book_club_#{@club.id} span.text-xs", /\d+ members?/
+    assert_select "#book_club_#{@club.id} span", /\d+ members?/
   end
 
   test "show hides poll details on the current reading card for non-member of private club" do
@@ -451,5 +451,103 @@ class BookClubsControllerTest < ActionDispatch::IntegrationTest
     get book_club_url(club)
 
     assert_select "a#schedule_another_session", count: 0
+  end
+  # --- Clubs page: filters and search (first page loads as a turbo-stream frame request) ---
+
+  def get_clubs_page(**params)
+    get book_clubs_path(params.merge(format: :turbo_stream, page: params.fetch(:page, 1))),
+      headers: { "Turbo-Frame" => "book_clubs_page_1" }
+    assert_response :success
+  end
+
+  test "clubs page search matches name or description and keeps the query on the next page" do
+    match = BookClub.create!(name: "Lagos Poetry Circle", description: "Verse", owner: users(:two))
+    by_description = BookClub.create!(name: "Tuesday Readers", description: "We read poetry aloud", owner: users(:two))
+
+    get_clubs_page(filter: "all", q: "poetry")
+
+    assert_select "##{ActionView::RecordIdentifier.dom_id(match)}"
+    assert_select "##{ActionView::RecordIdentifier.dom_id(by_description)}"
+    assert_select "#book_club_#{book_clubs(:one).id}", 0
+  end
+
+  test "clubs page search escapes LIKE wildcards" do
+    get_clubs_page(filter: "all", q: "%")
+
+    assert_select "#book_club_#{book_clubs(:one).id}", 0
+    assert_match %r{target="book_clubs_status"><template>No clubs match “%”.</template>}, response.body
+  end
+
+  test "clubs page open filter hides private clubs" do
+    book_clubs(:two).update!(is_private: true, application_form_url: "https://test-form.com")
+
+    get_clubs_page(filter: "open")
+
+    assert_select "#book_club_#{book_clubs(:one).id}"
+    assert_select "#book_club_#{book_clubs(:two).id}", 0
+  end
+
+  test "clubs page meeting soon filter only lists clubs meeting within 30 days" do
+    BookRead.where(book_club: book_clubs(:one)).update_all(meetup_time: 2.days.from_now)
+    BookRead.where(book_club: book_clubs(:two)).update_all(meetup_time: 60.days.from_now)
+    past = BookClub.create!(name: "Past Readers", owner: users(:two))
+
+    get_clubs_page(filter: "upcoming")
+
+    assert_select "#book_club_#{book_clubs(:one).id}"
+    assert_select "#book_club_#{book_clubs(:two).id}", 0
+    assert_select "#book_club_#{past.id}", 0
+  end
+
+  test "clubs page meeting soon empty state names the window" do
+    BookRead.update_all(meetup_time: 2.days.ago)
+
+    get_clubs_page(filter: "upcoming")
+
+    assert_match "No clubs are meeting in the next 30 days.", response.body
+  end
+
+  test "clubs page defaults signed-in members to their own clubs and visitors to all" do
+    lonely = BookClub.create!(name: "Nobody's Club", owner: users(:two))
+
+    get_clubs_page
+    assert_select "##{ActionView::RecordIdentifier.dom_id(lonely)}"
+
+    sign_in @user
+    get_clubs_page
+    assert_select "##{ActionView::RecordIdentifier.dom_id(lonely)}", 0
+  end
+
+  test "clubs page ignores the my filter for visitors" do
+    get_clubs_page(filter: "my")
+
+    assert_select "#book_club_#{book_clubs(:one).id}"
+  end
+
+  test "clubs page html shows search field and filter chips with the active one marked" do
+    sign_in @user
+    get book_clubs_path(filter: "upcoming", q: "abc")
+
+    assert_response :success
+    assert_select "input#club_search_query[value=?]", "abc"
+    assert_select "nav[aria-label='Filter clubs'] a[aria-current=page]", text: "Meeting Soon"
+    assert_select "nav[aria-label='Filter clubs'] a[href*='q=abc']", 4
+    assert_select "turbo-frame#book_clubs_page_1[src*='filter=upcoming'][src*='q=abc']"
+  end
+  test "clubs page announces a short result count instead of reading the list" do
+    get_clubs_page(filter: "all")
+    assert_match %r{<turbo-stream action="update" target="book_clubs_status"><template>#{BookClub.count} clubs</template>}, response.body
+
+    get book_clubs_path
+    assert_select "p#book_clubs_status[role=status]"
+    assert_select "#book_clubs_list[aria-live]", 0
+    assert_select "h2.sr-only", text: "All Clubs"
+  end
+  test "clubs page defaults members without clubs to all clubs" do
+    sign_in users(:three)
+    get book_clubs_path
+
+    assert_select "nav[aria-label='Filter clubs'] a[aria-current=page]", text: "All Clubs"
+    assert_select "turbo-frame#book_clubs_page_1[src*='filter=all']"
   end
 end

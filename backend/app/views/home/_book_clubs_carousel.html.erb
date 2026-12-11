@@ -4,7 +4,8 @@
       <div class="carousel-item flex-none w-80">
         <%= render "book_clubs/card",
         club: club,
-        joined_club_ids: @joined_club_ids %>
+        joined_club_ids: @joined_club_ids,
+        next_reads: @next_reads, pending_request_ids: @pending_request_ids %>
       </div>
     <% end %>
   <% end %>
