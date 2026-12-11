@@ -1,17 +1,22 @@
 <%#
-  The whole profile photo, uncropped, opened from the avatar on the profile.
+  The member's whole picture, opened from the avatar on their profile: their
+  uploaded photo uncropped, else the picture their sign-in provider reported.
   Locals:
-    - user: User with an uploaded photo
+    - user: User with a picture (User#picture?)
     - own: whether it's the visitor's own profile (offers a way to change it)
 %>
 <%
-  photo = user.photo.variant(:large)
-  # The large copy's size, so the sheet keeps the photo's shape while it loads.
-  width, height = user.photo.blob.metadata.values_at("width", "height").map(&:to_i)
-  if width.positive? && height.positive?
-    shrink = [ 1.0, User::LARGE_PHOTO_SIZE.fdiv([ width, height ].max) ].min
-    width = (width * shrink).round
-    height = (height * shrink).round
+  if user.photo.attached?
+    src = rails_representation_path(user.photo.variant(:large))
+    # The large copy's size, so the sheet keeps the photo's shape while it loads.
+    width, height = user.photo.blob.metadata.values_at("width", "height").map(&:to_i)
+    if width.positive? && height.positive?
+      shrink = [ 1.0, User::LARGE_PHOTO_SIZE.fdiv([ width, height ].max) ].min
+      width = (width * shrink).round
+      height = (height * shrink).round
+    end
+  else
+    src = user.large_avatar_url
   end
 %>
 <% footer = capture do %>
@@ -21,9 +26,10 @@
   </div>
 <% end if local_assigns[:own] %>
 <%= render layout: "shared/dialog", locals: { id: "profile-photo-dialog", title: user.to_s, size: :lg, footer: footer } do %>
-  <%# Lazy: a closed dialog's image loads only when it opens %>
-  <%= image_tag rails_representation_path(photo), alt: t("users.show.photo_alt", name: user.to_s),
-        width: (width if width.positive?), height: (height if height.positive?),
-        loading: "lazy", decoding: "async",
-        class: "mx-auto block h-auto max-h-[65dvh] w-auto max-w-full rounded-xl bg-background object-contain" %>
+  <%# Lazy: a closed dialog's image loads only when it opens. A provider's
+      small picture still fills a fair part of the sheet (min width). %>
+  <%= image_tag src, alt: t("users.show.photo_alt", name: user.to_s),
+        width: (width if width.to_i.positive?), height: (height if height.to_i.positive?),
+        loading: "lazy", decoding: "async", referrerpolicy: "no-referrer",
+        class: "mx-auto block h-auto min-w-[min(100%,18rem)] max-h-[65dvh] w-auto max-w-full rounded-xl bg-background object-contain" %>
 <% end %>

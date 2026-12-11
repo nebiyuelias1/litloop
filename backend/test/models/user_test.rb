@@ -217,6 +217,25 @@ class UserTest < ActiveSupport::TestCase
     assert_nil user.reload.photo_crop
   end
 
+  test "large_avatar_url asks Google for a large picture and leaves other providers' as they are" do
+    user = users(:one)
+
+    user.avatar_url = "https://lh3.googleusercontent.com/a/ACg8ocK=s96-c"
+    assert_equal "https://lh3.googleusercontent.com/a/ACg8ocK=s1600", user.large_avatar_url
+
+    user.avatar_url = "https://lh3.googleusercontent.com/a/photo"
+    assert_equal "https://lh3.googleusercontent.com/a/photo", user.large_avatar_url
+
+    user.avatar_url = "https://t.me/i/userpic/320/abc.jpg"
+    assert_equal "https://t.me/i/userpic/320/abc.jpg", user.large_avatar_url
+
+    user.avatar_url = "not a url"
+    assert_equal "not a url", user.large_avatar_url
+
+    user.avatar_url = nil
+    assert_nil user.large_avatar_url
+  end
+
   private
 
   def thirds_upload

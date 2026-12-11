@@ -90,6 +90,21 @@ class ProfilePhotoTest < ApplicationSystemTestCase
     end
   end
 
+  test "another member's photo opens whole from their profile" do
+    other = users(:two)
+    other.update!(photo: Rack::Test::UploadedFile.new(file_fixture("thirds.png"), "image/png"))
+    visit user_path(other)
+
+    find("button[aria-label=\"View #{other}'s photo\"]").click
+    within "#profile-photo-dialog[open]" do
+      assert_selector "h2", text: other.to_s
+      assert_selector "img[alt=\"#{other}'s profile photo\"]"
+      assert_no_link "Change photo"
+    end
+    find("#profile-photo-dialog button[aria-label='Close dialog']").click
+    assert_no_selector "#profile-photo-dialog[open]"
+  end
+
   private
 
   def vips_available?

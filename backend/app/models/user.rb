@@ -211,6 +211,22 @@ class User < ApplicationRecord
     photo.attached? || avatar_url.present?
   end
 
+  # The provider's picture at a size to view on its own. Google reports a
+  # 96px one ("...=s96-c") but serves any size from the same address; the
+  # other providers' pictures are shown as they come.
+  def large_avatar_url
+    return if avatar_url.blank?
+
+    host = begin
+      URI.parse(avatar_url).host.to_s
+    rescue URI::InvalidURIError
+      ""
+    end
+    return avatar_url unless host.end_with?(".googleusercontent.com")
+
+    avatar_url.sub(/=s\d+(-c)?\z/, "=s#{LARGE_PHOTO_SIZE}")
+  end
+
   # Drops the uploaded photo and the provider's picture, back to the drawn reader.
   def remove_picture!
     photo.purge_later if photo.attached?

@@ -204,8 +204,18 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "dialog#profile-photo-dialog a[href=?]", edit_user_registration_path, text: "Change photo"
   end
 
-  test "without an uploaded photo the avatar opens nothing" do
-    @other.update!(avatar_url: "https://example.com/provider.jpg")
+  test "a member's sign-in picture opens from their profile too, as large as Google serves it" do
+    @other.update!(avatar_url: "https://lh3.googleusercontent.com/a/ACg8ocK=s96-c")
+    sign_in @me
+    get user_path(@other)
+
+    assert_select "header button[aria-haspopup=dialog][aria-label=?]", "View #{@other}'s photo"
+    assert_select "dialog#profile-photo-dialog img[src=?][referrerpolicy=no-referrer]",
+      "https://lh3.googleusercontent.com/a/ACg8ocK=s1600"
+  end
+
+  test "with only the drawn reader, the avatar opens nothing" do
+    @other.update!(avatar_url: nil)
     sign_in @me
     get user_path(@other)
 

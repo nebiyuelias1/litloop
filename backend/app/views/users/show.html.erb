@@ -25,8 +25,8 @@
 
     <div class="flex items-center gap-4 sm:gap-7">
       <% avatar_classes = "w-20 h-20 sm:w-32 sm:h-32 border border-border bg-background text-3xl font-bold text-primary" %>
-      <% if @user.photo.attached? %>
-        <%# The avatar shows the square they framed; the whole photo is a tap away %>
+      <% if @user.picture? %>
+        <%# The avatar shows the square they framed (or a provider's small picture); the whole picture is a tap away %>
         <button type="button" onclick="document.getElementById('profile-photo-dialog').showModal()"
           aria-haspopup="dialog" aria-label="<%= t(".view_photo", name: @user.to_s) %>"
           class="group/photo relative shrink-0 cursor-zoom-in rounded-[28%] <%= focus %>">
@@ -152,6 +152,6 @@
 
 </div>
 
-<% if @user.photo.attached? %>
+<% if @user.picture? %>
   <%= render "users/photo_viewer", user: @user, own: @own %>
 <% end %>
