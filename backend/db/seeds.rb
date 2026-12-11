@@ -227,31 +227,38 @@ if !Rails.env.production?
     {
       name: "አዲስ አበባ መፅሐፍ ክለብ",
       description: "በአዲስ አበባ እና በዙሪያዋ ያሉ የመፅሐፍ ወዳጆች የሚገናኙበትና በኢትዮጵያ ስነ ጽሁፍ ላይ የሚወያዩበት ክለብ።",
+      city: "addis_ababa",
       owner: users[0]
     },
     {
       name: "Habesha Readers Circle",
       description: "A community for literature enthusiasts across East Africa discussing contemporary African writing & historical classics.",
+      city: "dire_dawa",
+      online: true,
       owner: users[1]
     },
     {
       name: "African Classics Society",
       description: "Dedicated to exploring foundational novels and philosophical works by celebrated African authors.",
+      city: "bahir_dar",
       owner: users[2]
     },
     {
       name: "Non-Fiction & Productivity Hub",
       description: "Weekly deep dives into habit building, personal finance, history, and science.",
+      city: "taipei",
       owner: users[3]
     },
     {
       name: "Addis Sci-Fi & Speculative Readers",
       description: "Exploring dystopian worlds, futuristic fiction, and speculative novels from around the globe.",
+      city: "addis_ababa",
       owner: users[4]
     },
     {
       name: "Secret Addis Reading Room",
       description: "A private circle for seasoned members. Request access to join our slow-reading sessions.",
+      city: "addis_ababa",
       owner: users[5],
       is_private: true,
       application_form_url: "https://forms.example.com/litloop-private-club"

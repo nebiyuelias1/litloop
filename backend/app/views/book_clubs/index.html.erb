@@ -7,12 +7,27 @@
   <% if current_user %>
     <div role="tablist" class="tabs tabs-box mb-3">
       <%= link_to "My Clubs",
-      book_clubs_path(filter: "my"),
+      book_clubs_path(filter: "my", city: params[:city]),
       class: "grow tab #{"tab-active" if params[:filter] != "all"}" %>
       <%= link_to "All Clubs",
-      book_clubs_path(filter: "all"),
+      book_clubs_path(filter: "all", city: params[:city]),
       class: "grow tab #{"tab-active" if params[:filter] == "all"}" %>
     </div>
+  <% end %>
+
+  <%= form_with url: book_clubs_path, method: :get, class: "mb-3", data: { controller: "auto-submit" } do %>
+    <%= hidden_field_tag :filter, params[:filter] if params[:filter].present? %>
+    <%= select_tag :city,
+      options_for_select(
+        [
+          [ t("club_city_filter_all"), "" ],
+          [ t("club_city_filter_online"), BookClub::ONLINE_FILTER ],
+        ],
+        params[:city],
+      ) + grouped_options_for_select(City.grouped_options, params[:city]),
+      aria: { label: t("club_city_filter_label") },
+      class: "select select-bordered w-full text-base sm:text-sm cursor-pointer",
+      data: { action: "change->auto-submit#submit" } %>
   <% end %>
 
   <div id="book_clubs_list" class="flex flex-col gap-6">
@@ -20,7 +35,7 @@
 
   <div id="pagination_placeholder">
     <% if @has_next_page %>
-      <%= turbo_frame_tag "book_clubs_page#{@next_page}", src: book_clubs_path(filter: params[:filter], format: :turbo_stream, page: @next_page), loading: :lazy do %>
+      <%= turbo_frame_tag "book_clubs_page#{@next_page}", src: book_clubs_path(filter: params[:filter], city: params[:city], format: :turbo_stream, page: @next_page), loading: :lazy do %>
         <%= render partial: "book_clubs/pagination_placeholder" %>
       <% end %>
     <% end %>

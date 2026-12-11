@@ -1,4 +1,32 @@
 am:
+  club_city_label: "ከተማ"
+  club_city_prompt: "ከተማ ይምረጡ"
+  club_city_hint: "ክለቡ የሚገናኝበት ቦታ። አባላት ክለቦችን በከተማ ማጣራት ይችላሉ።"
+  club_online_label: "ይህ ክለብ በበይነ መረብም ይገናኛል"
+  club_online_badge: "በመስመር ላይ"
+  club_city_filter_label: "ክለቦችን በከተማ አጣራ"
+  club_city_filter_all: "ሁሉም ከተሞች"
+  club_city_filter_online: "የመስመር ላይ ክለቦች"
+  countries:
+    ET: "ኢትዮጵያ"
+    TW: "ታይዋን"
+  cities:
+    addis_ababa: "አዲስ አበባ"
+    dire_dawa: "ድሬዳዋ"
+    bahir_dar: "ባሕር ዳር"
+    hawassa: "ሀዋሳ"
+    mekelle: "መቀሌ"
+    adama: "አዳማ"
+    gondar: "ጎንደር"
+    jimma: "ጅማ"
+    dessie: "ደሴ"
+    taipei: "ታይፔ"
+    new_taipei: "ኒው ታይፔ"
+    taoyuan: "ታኦዩዋን"
+    taichung: "ታይቹንግ"
+    tainan: "ታይናን"
+    kaohsiung: "ካኦሹንግ"
+    hsinchu: "ሲንቹ"
   reads_view:
     grain_label: "ካሬዎቹን አሳይ በ"
     grains:
