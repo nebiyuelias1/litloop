@@ -69,6 +69,7 @@ Rails.application.routes.draw do
   get "onboarding", to: "onboarding#show", as: :onboarding
 
   get "/books/search", to: "books#search", as: :books_search
+  get "/places/search", to: "places#search", as: :places_search
 
   # Book resources (public)
   resources :books do

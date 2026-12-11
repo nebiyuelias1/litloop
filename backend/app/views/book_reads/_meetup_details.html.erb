@@ -51,9 +51,47 @@
         </div>
         <div class="min-w-0">
           <span class="text-xs font-medium text-content-muted block mb-0.5"><%= t("location_label") %></span>
-          <p class="font-bold text-content text-sm sm:text-base leading-snug break-words">
-            <%= book_read.meetup_location.presence || t("not_set") %>
-          </p>
+          <% map_url = book_read.meetup_map_url %>
+          <% if map_url %>
+            <%= link_to map_url,
+            target: "_blank",
+            rel: "noopener",
+            class: "group block",
+            aria: {
+              label: "#{book_read.meetup_location_with_address} – #{t("open_in_maps")}",
+            } do %>
+              <span
+                class="
+                  block font-bold text-content text-sm sm:text-base leading-snug break-words
+                  group-hover:underline underline-offset-2
+                "><%= book_read.meetup_location %></span>
+              <% if book_read.meetup_address.present? %>
+                <span class="block text-xs text-content-muted break-words mt-0.5"><%= book_read.meetup_address %></span>
+              <% end %>
+              <span
+                class="
+                  inline-flex items-center gap-1 text-xs font-semibold text-accent mt-1
+                ">
+                <%= t("open_in_maps") %>
+                <svg
+                  class="w-3 h-3"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  aria-hidden="true">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </span>
+            <% end %>
+          <% else %>
+            <p class="font-bold text-content text-sm sm:text-base leading-snug break-words">
+              <%= t("not_set") %>
+            </p>
+          <% end %>
         </div>
       </div>
     </div>

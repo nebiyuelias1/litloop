@@ -62,7 +62,7 @@ module ClubHelper
 
     title = book_read.display_title("Book Club Meetup")
     details = "Book Club Meetup with #{book_club.name}. #{book_club_book_read_url(book_club, book_read)}"
-    location = book_read.meetup_location.presence || ""
+    location = book_read.meetup_location_with_address || ""
     start_time = book_read.meetup_time.utc.strftime("%Y%m%dT%H%M%SZ")
     end_time = (book_read.meetup_time + 2.hours).utc.strftime("%Y%m%dT%H%M%SZ")
 

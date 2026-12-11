@@ -51,6 +51,58 @@ class BookReadsTest < ApplicationSystemTestCase
     assert_text book.title
   end
 
+  test "picking a meetup place from search and opening it in maps" do
+    book = books(:one)
+    place = PlaceSearch::GooglePlaces::Result.new(place_id: "ChIJtomoca123", name: "Tomoca Coffee", address: "Wawel St, Addis Ababa")
+    fake_search = Object.new
+    fake_search.define_singleton_method(:search) { |query| query.downcase.start_with?("tomo") ? [ place ] : [] }
+
+    PlaceSearch::GooglePlaces.stub(:configured?, true) do
+      PlaceSearch::GooglePlaces.stub(:new, fake_search) do
+        visit new_book_club_book_read_path(@book_club)
+
+        fill_in "book_search_input", with: book.title
+        find("[data-book-autocomplete-target='results'] div", text: book.title, match: :first, wait: 5).click
+        pick_datetime "Meetup Time", 1.week.from_now, hour: 15, minute: 30
+
+        fill_in "Meetup Location", with: "Tomo"
+        find("[data-place-autocomplete-target='results'] button", text: "Tomoca Coffee", wait: 5).click
+
+        assert_field "Meetup Location", with: "Tomoca Coffee"
+        assert_selector "[data-place-autocomplete-target='selected']", text: "Wawel St, Addis Ababa"
+
+        click_on "Schedule Read"
+        assert_text "Book read scheduled successfully"
+      end
+    end
+
+    book_read = BookRead.last
+    assert_equal "ChIJtomoca123", book_read.meetup_place_id
+    assert_equal "Wawel St, Addis Ababa", book_read.meetup_address
+    assert_selector "a[href='#{book_read.meetup_map_url}']", text: "Tomoca Coffee"
+  end
+
+  test "retyping the meetup location after picking a place drops the place" do
+    place = PlaceSearch::GooglePlaces::Result.new(place_id: "ChIJtomoca123", name: "Tomoca Coffee", address: "Wawel St")
+    fake_search = Object.new
+    fake_search.define_singleton_method(:search) { |_query| [ place ] }
+
+    PlaceSearch::GooglePlaces.stub(:configured?, true) do
+      PlaceSearch::GooglePlaces.stub(:new, fake_search) do
+        visit new_book_club_book_read_path(@book_club)
+
+        fill_in "Meetup Location", with: "Tomo"
+        find("[data-place-autocomplete-target='results'] button", text: "Tomoca Coffee", wait: 5).click
+        assert_equal "ChIJtomoca123", find("#book_read_meetup_place_id", visible: false).value
+
+        fill_in "Meetup Location", with: "My place"
+        assert_equal "", find("#book_read_meetup_place_id", visible: false).value
+        assert_equal "", find("#book_read_meetup_address", visible: false).value
+        assert_no_selector "[data-place-autocomplete-target='selected']", visible: true
+      end
+    end
+  end
+
   test "showing errors when creating a book read without a book or poll" do
     visit new_book_club_book_read_path(@book_club)
 
