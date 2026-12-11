@@ -590,3 +590,69 @@ am:
             photo:
               invalid_type: "JPEG፣ PNG፣ WEBP ወይም GIF ምስል መሆን አለበት"
               too_large: "በጣም ትልቅ ነው (ቢበዛ 5 MB)"
+  linked_devices:
+    title: "የተገናኙ መሣሪያዎች"
+    lede: "KOReader የሚያሄዱ እና የንባብ ሂደትዎን እና ያደመቋቸውን ጽሑፎች የሚያመሳስሉ ኢ-አንባቢዎች።"
+    linked_on: "%{date} ተገናኝቷል"
+    last_synced: "ከ%{time} በፊት ተመሳስሏል"
+    never_synced: "ገና አልተመሳሰለም"
+    revoke: "ግንኙነት አቋርጥ"
+    revoke_confirm: "የ%{name} ግንኙነት ይቋረጥ? እንደገና እስኪያገናኙት ድረስ ማመሳሰል ያቆማል።"
+    none: "እስካሁን የተገናኘ መሣሪያ የለም።"
+    link_new: "መሣሪያ አገናኝ"
+    stats: "የንባብ ስታቲስቲክስ"
+  api_tokens:
+    destroy:
+      revoked: "የ%{name} ግንኙነት ተቋርጧል።"
+  device_links:
+    expired: "ያ ኮድ ጊዜው አልፏል ወይም ቀድሞ ጥቅም ላይ ውሏል። በመሣሪያዎ ላይ እንደገና ማገናኘት ይጀምሩ።"
+    new:
+      title: "ኢ-አንባቢ ያገናኙ"
+      lede: "በLitLoop ምናሌው ውስጥ «መሣሪያ አገናኝ»ን ሲመርጡ ኢ-አንባቢዎ ኮድ ያሳያል። ከመለያዎ ጋር ለማገናኘት እዚህ ያስገቡት።"
+      code_label: "ከመሣሪያዎ የመጣው ኮድ"
+      code_hint: "8 ፊደላትና ቁጥሮች፣ ለምሳሌ ABCD-EFGH። ትልቅ ወይም ትንሽ ፊደል ቢሆን ችግር የለውም።"
+      continue: "ቀጥል"
+      help: "ኮዶች ከ10 ደቂቃ በኋላ ጊዜያቸው ያልፋል። የእርስዎ ጊዜው ካለፈ፣ አዲስ ለማግኘት በኢ-አንባቢው ላይ «መሣሪያ አገናኝ»ን እንደገና ይምረጡ።"
+    create:
+      invalid_code: "ያ ኮድ ለመገናኘት ከሚጠብቅ መሣሪያ ጋር አይዛመድም። ያረጋግጡና እንደገና ይሞክሩ።"
+    confirm:
+      title: "ይህ መሣሪያ ይገናኝ?"
+      device: "መሣሪያ"
+      can: "የንባብ ሂደትንና የደመቁ ጽሑፎችን ወደ %{name} የLitLoop መለያ ያክላል።"
+      cannot: "በመለያዎ ውስጥ ሌላ ምንም ነገር ማየትም ሆነ መቀየር አይችልም።"
+      unlink_later: "በማንኛውም ጊዜ በቅንብሮች ውስጥ ግንኙነቱን ማቋረጥ ይችላሉ።"
+      only_if_yours: "ያጽድቁ አሁን በራስዎ መሣሪያ ላይ ማገናኘት ከጀመሩ ብቻ ነው።"
+      approve: "አጽድቅ"
+      deny: "ከልክል"
+    deny:
+      denied: "%{name} አልተገናኘም።"
+    done:
+      title: "ተገናኝቷል!"
+      lede: "%{name} በጥቂት ሰከንዶች ውስጥ መገናኘቱን ጨርሶ ንባብዎን ማመሳሰል ይጀምራል።"
+      settings: "የተገናኙ መሣሪያዎችን ይመልከቱ"
+  reading_stats:
+    show:
+      title: "የንባብ ስታቲስቲክስ"
+      lede: "ካገናኟቸው ኢ-አንባቢዎች። ቀናት በእርስዎ የሰዓት ሰቅ ይቆጠራሉ።"
+      not_linked: "ንባብዎን እዚህ ለማየት KOReader የሚያሄድ Kobo ወይም ሌላ ኢ-አንባቢ ያገናኙ።"
+      link_device: "መሣሪያ አገናኝ"
+      current_streak: "የአሁኑ ተከታታይ ቀናት"
+      longest_streak: "ረጅሙ ተከታታይ ቀናት"
+      finished_this_year: "በዚህ ዓመት የተጠናቀቁ"
+      days:
+        one: "%{count} ቀን"
+        other: "%{count} ቀናት"
+      activity:
+        one: "ባለፈው ዓመት %{count} የንባብ ቀን"
+        other: "ባለፈው ዓመት %{count} የንባብ ቀናት"
+      activity_label:
+        one: "የንባብ እንቅስቃሴ፦ ባለፈው ዓመት ሂደት የታየበት %{count} ቀን"
+        other: "የንባብ እንቅስቃሴ፦ ባለፈው ዓመት ሂደት የታየባቸው %{count} ቀናት"
+      progress: "የመጽሐፍ %{percent}"
+      no_reading: "ንባብ የለም"
+      currently_reading: "አሁን እያነበቡ ያሉት"
+      estimated_finish: "በዚህ ፍጥነት %{date} ይጨርሳሉ"
+      nothing_current: "ባለፉት 30 ቀናት በሂደት ላይ ያለ መጽሐፍ የለም።"
+      finished: "የተጠናቀቁ"
+      nothing_finished: "እስካሁን የተጠናቀቀ መጽሐፍ የለም።"
+      untitled: "ርዕስ የሌለው"
