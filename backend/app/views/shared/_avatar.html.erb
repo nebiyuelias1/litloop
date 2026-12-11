@@ -27,9 +27,9 @@
   <% else %>
     <%= user.name_initial %>
   <% end %>
-  <%# The member's own upload wins over the picture their sign-in provider reported. %>
-  <% picture = if user.respond_to?(:photo) && user.photo.attached? && user.photo.persisted?
-                 rails_representation_path(user.photo.variant(:avatar))
+  <%# The member's own upload, as they framed it, wins over the picture their sign-in provider reported. %>
+  <% picture = if user.respond_to?(:avatar_photo) && user.photo.attached? && user.photo.persisted?
+                 rails_representation_path(user.avatar_photo)
                elsif user.respond_to?(:avatar_url)
                  user.avatar_url.presence
                end %>
