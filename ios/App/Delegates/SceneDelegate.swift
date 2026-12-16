@@ -292,5 +292,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         appearance.configureWithOpaqueBackground()
         tabBarController.tabBar.standardAppearance = appearance
         tabBarController.tabBar.scrollEdgeAppearance = appearance
+        // An opaque appearance alone still lays pages out under the bar, which hides
+        // fixed-bottom web elements (e.g. dialog button rows). Stop the WebView above it.
+        tabBarController.tabBar.isTranslucent = false
     }
 }

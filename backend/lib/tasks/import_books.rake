@@ -33,7 +33,7 @@ namespace :import_books do
           t.language = row["language"]
           t.cover_image = row["cover_image"]
           t.publisher = row["publisher"]
-          t.isbn = row["publisher"]
+          t.isbn = row["isbn"]
           t.source = row["source"]
           t.source_url = row["url"]
           t.title_en = row["title_en"]
