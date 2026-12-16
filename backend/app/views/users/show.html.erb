@@ -24,8 +24,24 @@
     <% end %>
 
     <div class="flex items-center gap-4 sm:gap-7">
-      <%= render "shared/avatar", user: @user, link: false,
-          classes: "w-20 h-20 sm:w-32 sm:h-32 border border-border bg-background text-3xl font-bold text-primary" %>
+      <% avatar_classes = "w-20 h-20 sm:w-32 sm:h-32 border border-border bg-background text-3xl font-bold text-primary" %>
+      <% if @user.picture? %>
+        <%# The avatar shows the square they framed (or a provider's small picture); the whole picture is a tap away %>
+        <button type="button" onclick="document.getElementById('profile-photo-dialog').showModal()"
+          aria-haspopup="dialog" aria-label="<%= t(".view_photo", name: @user.to_s) %>"
+          class="group/photo relative shrink-0 cursor-zoom-in rounded-[28%] <%= focus %>">
+          <%= render "shared/avatar", user: @user, link: false,
+              classes: "#{avatar_classes} transition-transform duration-300 ease-out group-hover/photo:scale-[1.04] motion-reduce:transition-none" %>
+          <span aria-hidden="true"
+            class="pointer-events-none absolute -right-1 -bottom-1 flex h-7 w-7 items-center justify-center rounded-full border border-border bg-surface text-primary opacity-0 transition-opacity group-hover/photo:opacity-100 group-focus-visible/photo:opacity-100 sm:h-8 sm:w-8">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+            </svg>
+          </span>
+        </button>
+      <% else %>
+        <%= render "shared/avatar", user: @user, link: false, classes: avatar_classes %>
+      <% end %>
 
       <div class="min-w-0 flex-1 <%= 'pr-10' if @own %>">
         <h1 class="title break-words text-2xl font-bold text-content sm:text-[2.5rem] sm:font-normal sm:leading-[1.1]"><%= @user.to_s %></h1>
@@ -135,3 +151,7 @@
   </div>
 
 </div>
+
+<% if @user.picture? %>
+  <%= render "users/photo_viewer", user: @user, own: @own %>
+<% end %>

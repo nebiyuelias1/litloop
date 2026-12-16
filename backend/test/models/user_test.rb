@@ -147,4 +147,105 @@ class UserTest < ActiveSupport::TestCase
     assert svg.start_with?("<svg")
     assert_equal ReaderAvatar.for(users(:one)).to_svg, svg
   end
+
+  test "a new photo keeps the frame it came with" do
+    user = users(:one)
+    crop = { "x" => "0.25", "y" => "0", "width" => "0.5", "height" => "0.75" }
+    user.update!(photo: thirds_upload, photo_crop: crop)
+
+    assert_equal({ "x" => 0.25, "y" => 0.0, "width" => 0.5, "height" => 0.75 }, user.reload.photo_crop)
+  end
+
+  test "a new photo without a frame shows its centre, not the last photo's frame" do
+    user = users(:one)
+    user.update!(photo: thirds_upload, photo_crop: { x: 0, y: 0, width: 0.5, height: 0.75 })
+
+    user.update!(photo: thirds_upload)
+
+    assert_nil user.reload.photo_crop
+  end
+
+  test "reframing the saved photo, or saving other fields, keeps the photo" do
+    user = users(:one)
+    user.update!(photo: thirds_upload)
+    blob = user.photo.blob
+
+    user.update!(photo_crop: { x: 0.5, y: 0, width: 0.5, height: 0.75 })
+    user.update!(name: "Renamed")
+
+    assert_equal 0.5, user.reload.photo_crop["x"]
+    assert_equal blob, user.photo.blob
+  end
+
+  test "the avatar is cut from the frame once the photo's size is known" do
+    user = users(:one)
+    user.update!(photo: thirds_upload, photo_crop: { x: 1.0 / 3, y: 0, width: 1.0 / 3, height: 0.5 })
+    assert_equal user.photo.variant(:avatar).variation.key, user.avatar_photo.variation.key, "centre while unmeasured"
+
+    user.photo.blob.update!(metadata: user.photo.blob.metadata.merge("width" => 300, "height" => 200))
+
+    transformations = user.reload.avatar_photo.variation.transformations
+    assert_equal [ 100, 0, 100, 100 ], transformations[:crop]
+    assert_equal [ User::AVATAR_SIZE, User::AVATAR_SIZE ], transformations[:resize_to_fill]
+  end
+
+  test "the avatar shows exactly the framed square of the photo" do
+    skip "libvips isn't installed" unless vips_available?
+
+    user = users(:one)
+    # thirds.png is red, green and blue thirds side by side; frame the green one.
+    user.update!(photo: thirds_upload, photo_crop: { x: 1.0 / 3, y: 0.25, width: 1.0 / 3, height: 0.5 })
+    user.measure_photo
+
+    user.avatar_photo.processed.image.blob.open do |file|
+      image = Vips::Image.new_from_file(file.path)
+      assert_equal [ User::AVATAR_SIZE, User::AVATAR_SIZE ], [ image.width, image.height ]
+      # Its corners too: none of the red or blue thirds got in.
+      [ [ 0, 0 ], [ 255, 255 ], [ 128, 128 ] ].each do |x, y|
+        red, green, blue = image.getpoint(x, y)
+        assert green > 150 && red < 80 && blue < 80, "expected green at #{x},#{y}, got #{[ red, green, blue ].inspect}"
+      end
+    end
+  end
+
+  test "removing the picture forgets the frame" do
+    user = users(:one)
+    user.update!(photo: thirds_upload, photo_crop: { x: 0, y: 0, width: 0.5, height: 0.75 })
+
+    user.remove_picture!
+
+    assert_nil user.reload.photo_crop
+  end
+
+  test "large_avatar_url asks Google for a large picture and leaves other providers' as they are" do
+    user = users(:one)
+
+    user.avatar_url = "https://lh3.googleusercontent.com/a/ACg8ocK=s96-c"
+    assert_equal "https://lh3.googleusercontent.com/a/ACg8ocK=s1600", user.large_avatar_url
+
+    user.avatar_url = "https://lh3.googleusercontent.com/a/photo"
+    assert_equal "https://lh3.googleusercontent.com/a/photo", user.large_avatar_url
+
+    user.avatar_url = "https://t.me/i/userpic/320/abc.jpg"
+    assert_equal "https://t.me/i/userpic/320/abc.jpg", user.large_avatar_url
+
+    user.avatar_url = "not a url"
+    assert_equal "not a url", user.large_avatar_url
+
+    user.avatar_url = nil
+    assert_nil user.large_avatar_url
+  end
+
+  private
+
+  def thirds_upload
+    Rack::Test::UploadedFile.new(file_fixture("thirds.png"), "image/png")
+  end
+
+  def vips_available?
+    require "vips"
+    true
+  rescue LoadError
+    false
+  end
 end

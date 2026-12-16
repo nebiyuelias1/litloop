@@ -67,6 +67,69 @@ class AccountSettingsTest < ActionDispatch::IntegrationTest
     assert_not @me.reload.photo.attached?
   end
 
+  test "settings offer the crop editor, with the saved photo whole to reframe" do
+    @me.update!(photo: fixture_file_upload("thirds.png", "image/png"), photo_crop: { x: 0.25, y: 0, width: 0.5, height: 0.75 })
+    sign_in @me
+    get edit_user_registration_path
+
+    assert_select "form[action=?][data-avatar-picker-photo-crop-outlet=?]", user_profile_path, "#photo-crop" do |form|
+      assert_match %r{/rails/active_storage/representations/}, form.attr("data-avatar-picker-saved-src-value").to_s
+      assert_equal 0.25, JSON.parse(form.attr("data-avatar-picker-saved-crop-value").to_s)["x"]
+    end
+    # Sent only once something is framed, so saving the name alone keeps the frame.
+    %w[x y width height].each do |key|
+      assert_select "input[type=hidden][name=?][disabled]", "user[photo_crop][#{key}]"
+    end
+    assert_select "button[data-action='avatar-picker#adjust'][hidden]"
+    # Outside the profile form: the sheet's close control is a form of its own.
+    assert_select "form[action=?] dialog", user_profile_path, count: 0
+    assert_select "dialog#photo-crop-dialog [data-controller=photo-crop]" do
+      assert_select "input[type=range][data-photo-crop-target=zoom]"
+      assert_select "button[data-action='photo-crop#apply']"
+    end
+  end
+
+  test "a framed photo saves with its frame, and later saves of the name keep it" do
+    sign_in @me
+    patch user_profile_path, params: { user: {
+      photo: fixture_file_upload("thirds.png", "image/png"),
+      photo_crop: { x: "0.333333", y: "0.25", width: "0.333333", height: "0.5" }
+    } }
+    assert_redirected_to edit_user_registration_path
+    @me.reload
+    assert_equal({ "x" => 0.333333, "y" => 0.25, "width" => 0.333333, "height" => 0.5 }, @me.photo_crop)
+    # Measured before the redirect, so the framed avatar shows on the next page.
+    assert @me.photo.blob.analyzed?
+
+    patch user_profile_path, params: { user: { name: "Renamed Reader" } }
+    assert_equal 0.25, @me.reload.photo_crop["y"]
+  end
+
+  test "the saved photo can be reframed without uploading it again" do
+    @me.update!(photo: fixture_file_upload("thirds.png", "image/png"))
+    blob = @me.photo.blob
+    sign_in @me
+
+    patch user_profile_path, params: { user: { photo_crop: { x: "0.5", y: "0", width: "0.5", height: "0.75" } } }
+
+    @me.reload
+    assert_equal 0.5, @me.photo_crop["x"]
+    assert_equal blob, @me.photo.blob
+  end
+
+  test "a rejected save keeps showing the saved frame" do
+    @me.update!(photo: fixture_file_upload("thirds.png", "image/png"), photo_crop: { x: 0, y: 0, width: 0.5, height: 0.75 })
+    sign_in @me
+
+    patch user_profile_path, params: { user: { name: " ", photo_crop: { x: "0.5", y: "0.25", width: "0.5", height: "0.75" } } }
+
+    assert_response :unprocessable_entity
+    assert_select "form[data-avatar-picker-saved-crop-value]" do |form|
+      assert_equal 0.0, JSON.parse(form.attr("data-avatar-picker-saved-crop-value").to_s)["x"]
+    end
+    assert_equal 0.0, @me.reload.photo_crop["x"]
+  end
+
   test "remove drops both the upload and the provider's picture" do
     @me.update!(avatar_url: "https://example.com/provider.jpg")
     @me.photo.attach(fixture_file_upload("avatar.png", "image/png"))

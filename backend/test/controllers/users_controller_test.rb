@@ -181,4 +181,45 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     get user_path(@other)
     assert_select "title", text: /#{Regexp.escape(@other.to_s)}/
   end
+
+  test "a member's uploaded photo opens whole from the avatar on their profile" do
+    @other.update!(photo: fixture_file_upload("thirds.png", "image/png"), photo_crop: { x: 0, y: 0, width: 0.5, height: 0.75 })
+    sign_in @me
+    get user_path(@other)
+
+    assert_select "header button[aria-haspopup=dialog][aria-label=?][onclick*=?]",
+      "View #{@other}'s photo", "profile-photo-dialog"
+    assert_select "dialog#profile-photo-dialog" do
+      assert_select "h2", text: @other.to_s
+      assert_select "img[src*='/rails/active_storage/representations/'][alt=?][loading=lazy]", "#{@other}'s profile photo"
+      assert_select "a[href=?]", edit_user_registration_path, count: 0
+    end
+  end
+
+  test "your own photo viewer offers a way to change it" do
+    @me.update!(photo: fixture_file_upload("thirds.png", "image/png"))
+    sign_in @me
+    get profile_path
+
+    assert_select "dialog#profile-photo-dialog a[href=?]", edit_user_registration_path, text: "Change photo"
+  end
+
+  test "a member's sign-in picture opens from their profile too, as large as Google serves it" do
+    @other.update!(avatar_url: "https://lh3.googleusercontent.com/a/ACg8ocK=s96-c")
+    sign_in @me
+    get user_path(@other)
+
+    assert_select "header button[aria-haspopup=dialog][aria-label=?]", "View #{@other}'s photo"
+    assert_select "dialog#profile-photo-dialog img[src=?][referrerpolicy=no-referrer]",
+      "https://lh3.googleusercontent.com/a/ACg8ocK=s1600"
+  end
+
+  test "with only the drawn reader, the avatar opens nothing" do
+    @other.update!(avatar_url: nil)
+    sign_in @me
+    get user_path(@other)
+
+    assert_select "dialog#profile-photo-dialog", count: 0
+    assert_select "header button[aria-haspopup=dialog]", count: 0
+  end
 end
