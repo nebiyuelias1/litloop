@@ -1,31 +1,48 @@
 import { Controller } from "@hotwired/stimulus";
+import { sendNativeShare } from "controllers/bridge/share_controller";
 
 export default class extends Controller {
   static targets = ["label"];
   static values = {
     url: String,
     title: String,
+    text: String,
   };
 
   async share() {
-    const shareData = {
-      title: this.titleValue,
-      url: this.urlValue,
-    };
+    const url = this.resolvedUrl;
+    const shareData = { url };
+    if (this.hasTitleValue && this.titleValue) {
+      shareData.title = this.titleValue;
+    }
+    if (this.hasTextValue && this.textValue) {
+      shareData.text = this.textValue;
+    }
 
-    try {
-      if (navigator.share) {
+    if (sendNativeShare("link", shareData)) {
+      return;
+    }
+
+    if (navigator.share) {
+      try {
         await navigator.share(shareData);
         this.notify("Shared");
         return;
+      } catch (error) {
+        if (error?.name === "AbortError") return;
       }
+    }
 
-      await navigator.clipboard.writeText(this.urlValue);
+    try {
+      await navigator.clipboard.writeText(url);
       this.notify("Link copied");
     } catch (error) {
-      if (error?.name === "AbortError") return;
       this.notify("Copy failed", "error");
     }
+  }
+
+  get resolvedUrl() {
+    return new URL(this.urlValue || window.location.href, window.location.origin).href;
   }
 
   notify(text, type = "success") {

@@ -17,15 +17,18 @@ import { Controller } from "@hotwired/stimulus";
 const MAX_SCALE = 8;
 const TAP_SLOP = 8;
 const DOUBLE_TAP_MS = 300;
-const DOT_RADIUS_PX = 5;
+// Small enough that Rwanda's dot leaves Uganda tappable on a phone.
+const DOT_RADIUS_PX = 3.5;
 const HIT_RADIUS_PX = 12;
 
 export default class extends Controller {
-  static targets = ["svg", "viewport", "region", "marker", "explored", "detail", "placeholder", "listItem", "hint"];
-  static values = { places: Object, regions: Object };
+  static targets = ["svg", "viewport", "region", "marker", "hit", "explored", "detail", "placeholder", "listItem", "hint"];
+  static values = { places: Object, regions: Object, bounds: Array };
 
   connect() {
-    const [x, y, w, h] = this.svgTarget.getAttribute("viewBox").split(/\s+/).map(Number);
+    // Not read from the viewBox: zooming changes it, and Turbo's page cache
+    // brings the zoomed one back.
+    const [x, y, w, h] = this.boundsValue;
     this.base = { x, y, w, h };
     this.aspect = w / h;
     this.view = { ...this.base };
@@ -46,6 +49,7 @@ export default class extends Controller {
     // The panel starts hidden (width 0); markers are sized once it shows.
     this.resizeObserver = new ResizeObserver(() => this.apply());
     this.resizeObserver.observe(this.svgTarget);
+    this.markRegion("world");
     this.apply();
   }
 
@@ -105,6 +109,10 @@ export default class extends Controller {
 
   keydown(event) {
     if (event.target !== this.viewportTarget) return;
+    // Leave browser shortcuts (Ctrl/Cmd and +, Alt and Left) alone.
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    // Nothing to pan when the whole map shows, so arrows scroll the page.
+    if (event.key.startsWith("Arrow") && !this.zoomed()) return;
 
     const step = 0.15;
     const actions = {
@@ -253,6 +261,8 @@ export default class extends Controller {
   pointerMove(event) {
     const mouse = this.mouse;
     if (!mouse || event.pointerId !== mouse.id) return;
+    // The button was released outside the map, so no pointerup arrived.
+    if (!(event.buttons & 1)) return this.pointerUp(event);
 
     const point = { x: event.clientX, y: event.clientY };
     if (!mouse.dragging) {
@@ -300,7 +310,7 @@ export default class extends Controller {
     if (!this.hasHintTarget) return;
 
     const hint = this.hintTarget;
-    if (!hint.textContent) {
+    if (!hint.textContent.trim()) {
       const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
       hint.textContent = mac ? hint.dataset.hintCmd : hint.dataset.hintCtrl;
     }
@@ -431,6 +441,8 @@ export default class extends Controller {
     const zoomed = this.zoomed();
     // Fully zoomed out, one finger scrolls the page; zoomed in, it pans.
     this.svgTarget.style.touchAction = zoomed ? "none" : "pan-x pan-y";
+    // In the Android app, panning down mustn't pull to refresh.
+    this.viewportTarget.toggleAttribute("data-native-prevent-pull-to-refresh", zoomed);
     if (!this.mouse?.dragging) this.svgTarget.style.cursor = zoomed ? "grab" : "";
 
     // Keep dots the same size on screen at every zoom.
@@ -439,8 +451,8 @@ export default class extends Controller {
     const unitsPerPixel = w / width;
     this.markerTargets.forEach((marker) => {
       marker.querySelector(".countries-map-dot")?.setAttribute("r", DOT_RADIUS_PX * unitsPerPixel);
-      marker.querySelector(".countries-map-hit")?.setAttribute("r", HIT_RADIUS_PX * unitsPerPixel);
     });
+    this.hitTargets.forEach((hit) => hit.setAttribute("r", HIT_RADIUS_PX * unitsPerPixel));
   }
 
   markRegion(key) {

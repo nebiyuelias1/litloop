@@ -29,15 +29,43 @@ class BookLookupTest < ActiveSupport::TestCase
     assert_nil result[:author]
   end
 
-  test "find returns first google books result" do
-    result = BookLookup::Result.new(title: "Dune", author: "Frank Herbert")
-    provider = Minitest::Mock.new
-    provider.expect(:search, [ result ])
+  test "find returns the best combined result across providers" do
+    google = BookLookup::Result.new(title: "Dune", author: "Frank Herbert", source: "google_books", description: "Short.")
+    open_library = BookLookup::Result.new(title: "Dune", author: "Frank Herbert", source: "open_library", description: "A much longer description.")
+    google_provider = Minitest::Mock.new.expect(:search, [ google ])
+    open_library_provider = Minitest::Mock.new.expect(:search, [ open_library ])
 
-    BookLookup::Providers::GoogleBooks.stub(:new, provider) do
-      assert_equal result, BookLookup.find(title: "Dune", author: "Frank Herbert")
+    BookLookup::Providers::GoogleBooks.stub(:new, google_provider) do
+      BookLookup::Providers::OpenLibrary.stub(:new, open_library_provider) do
+        result = BookLookup.find(title: "Dune", author: "Frank Herbert")
+        assert_equal "Dune", result.title
+        assert_equal "A much longer description.", result.description
+        assert_equal %w[google_books open_library], result.sources.map { |s| s[:source] }
+      end
     end
 
-    provider.verify
+    google_provider.verify
+    open_library_provider.verify
+  end
+
+  test "search doesn't cache an answer missing a failed provider" do
+    google = BookLookup::Result.new(title: "Oromay", author: "Baalu Girma", source: "google_books")
+    cache = ActiveSupport::Cache::MemoryStore.new
+
+    Rails.stub(:cache, cache) do
+      BookLookup::Providers::GoogleBooks.stub(:new, ->(**) { Struct.new(:search).new([ google ]) }) do
+        BookLookup::Providers::OpenLibrary.stub(:new, ->(**) { Struct.new(:search).new(nil) }) do
+          assert_equal [ "Oromay" ], BookLookup.search("oromay").map(&:title)
+        end
+      end
+      assert_nil cache.read([ "book_lookup/search/v1", "oromay", 10 ])
+
+      BookLookup::Providers::GoogleBooks.stub(:new, ->(**) { Struct.new(:search).new([ google ]) }) do
+        BookLookup::Providers::OpenLibrary.stub(:new, ->(**) { Struct.new(:search).new([]) }) do
+          BookLookup.search("oromay")
+        end
+      end
+      assert_equal [ "Oromay" ], cache.read([ "book_lookup/search/v1", "oromay", 10 ]).map(&:title)
+    end
   end
 end

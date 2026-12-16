@@ -7,15 +7,19 @@ module BookLookup
       GOOGLE_BOOKS_URL = "https://www.googleapis.com/books/v1/volumes"
       ExternalServiceError = Class.new(StandardError)
 
-      def initialize(title:, author:, max_candidates:)
+      # query: free text from a search box; title/author: a structured lookup.
+      def initialize(title: nil, author: nil, max_candidates:, query: nil)
+        @query = query
         @title = title
         @author = author
         @max_candidates = max_candidates
         @api_key = ENV["GOOGLE_BOOKS_API_KEY"]
       end
 
+      # nil when the provider couldn't answer (error, timeout, open circuit),
+      # so callers can tell a failure from "no matches" ([]).
       def search
-        return [] if @title.blank?
+        return [] if @title.blank? && @query.blank?
 
         uri = URI(GOOGLE_BOOKS_URL)
         uri.query = URI.encode_www_form(query_params)
@@ -32,7 +36,7 @@ module BookLookup
             raise ExternalServiceError, "status=#{response.code} body=#{response.body.to_s[0, 500]}"
           end
         end
-        return [] if response.nil?
+        return nil if response.nil?
 
         data = JSON.parse(response.body)
         items = data.fetch("items", [])
@@ -40,13 +44,13 @@ module BookLookup
         items.map { |item| build_result(item) }.compact
       rescue => e
         Rails.logger.error("GoogleBooks lookup error: #{e.message}")
-        []
+        nil
       end
 
       private
 
       def query_params
-        q = [ @title, @author ].compact.uniq.join(" ")
+        q = @query.presence || [ @title, @author ].compact.uniq.join(" ")
 
         params = {
           q: q,
