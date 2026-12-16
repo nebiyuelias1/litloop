@@ -9,6 +9,11 @@ class CountryCodesTest < ActiveSupport::TestCase
     assert_nil CountryCodes.name_for("et")
   end
 
+  test "includes the smallest countries" do
+    assert_equal %w[LC KN VC VA],
+      [ "Saint Lucia", "Saint Kitts and Nevis", "Saint Vincent and the Grenadines", "Vatican City" ].map { |name| CountryCodes.code_for(name) }
+  end
+
   test "builds flag emoji from codes" do
     assert_equal "🇪🇹", CountryCodes.flag_for("ET")
     assert_nil CountryCodes.flag_for("Ethiopia")

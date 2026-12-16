@@ -160,6 +160,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_06_100100) do
     t.string "title_romanized"
     t.string "author_romanized"
     t.integer "page_count"
+    t.string "country_of_origin"
   end
 
   create_table "discussion_questions", force: :cascade do |t|

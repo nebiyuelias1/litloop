@@ -5,7 +5,7 @@ module Books
   class Merge
     FIELDS = %w[title author description cover_image published_at publisher isbn
                 language page_count title_en title_romanized author_romanized
-                source source_url].freeze
+                source source_url country_of_origin].freeze
 
     # The book to keep by default: the one more people already point at, then the older one.
     def self.default_survivor(a, b)
