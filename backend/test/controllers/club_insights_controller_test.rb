@@ -28,7 +28,17 @@ class ClubInsightsControllerTest < ActionDispatch::IntegrationTest
     get book_club_url(@club)
 
     assert_select "svg.countries-map path[data-code]", 0
+    assert_select "#club_insights_no_books", /No books read so far/
+  end
+
+  test "read books without a country don't say nothing was read" do
+    past_read(Book.create!(title: "Unknown origins", author: "Someone"))
+
+    get book_club_url(@club)
+
+    assert_select "#club_insights_no_books", 0
     assert_select "section[data-tab=insights]", /No countries yet/
+    assert_select "#club_insights_unmapped", /1 book/
   end
 
   test "tiny countries get a dot marker" do

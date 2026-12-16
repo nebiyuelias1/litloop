@@ -34,6 +34,10 @@ class ClubCountries
     @books.count { |book| book.country_of_origin.blank? }
   end
 
+  def books_read?
+    @books.any?
+  end
+
   def any?
     countries.any?
   end
