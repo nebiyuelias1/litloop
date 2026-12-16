@@ -177,4 +177,19 @@ class BookClubsTest < ApplicationSystemTestCase
     assert_selector "#book_club_show_join_button.btn"
     assert_selector "button[onclick*='members_dialog'] .-space-x-2 .w-6.h-6", visible: :all
   end
+  test "live club search keeps a locale that came from the URL" do
+    BookClub.create!(name: "Lalibela Readers", description: "Rock-hewn reading", owner: users(:two))
+
+    visit book_clubs_path(filter: "all", locale: "am")
+    assert_selector "#book_clubs_list article", minimum: 1
+
+    fill_in "club_search_query", with: "Lalibela"
+
+    assert_selector "#book_clubs_list article", count: 1, text: "Lalibela Readers"
+    assert_selector "#book_clubs_status", visible: :all, text: "1 ክለብ"
+    uri = URI.parse(current_url)
+    params = Rack::Utils.parse_query(uri.query)
+    assert_equal "/book_clubs", uri.path
+    assert_equal({ "locale" => "am", "filter" => "all", "q" => "Lalibela" }, params)
+  end
 end

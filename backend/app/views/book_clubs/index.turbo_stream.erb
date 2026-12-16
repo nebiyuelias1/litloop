@@ -1,13 +1,29 @@
 <% if @page.first? %>
+  <%
+    # Empty first page: one message for the page and the screen-reader status
+    empty_text, empty_action, empty_path =
+      if @page.records.any? then nil
+      elsif club_query.present? then [ t(".no_results", query: club_query), t(".clear_search"), book_clubs_path(filter: club_filter) ]
+      elsif club_filter == "my" then [ t(".no_my_clubs"), t(".browse_all"), book_clubs_path(filter: "all") ]
+      elsif club_filter == "upcoming"
+        [ t(".no_upcoming", days: BookClubsController::MEETING_SOON_WINDOW.in_days.to_i), t(".browse_all"), book_clubs_path(filter: "all") ]
+      elsif club_filter != "all" then [ t(".no_filtered"), t(".browse_all"), book_clubs_path(filter: "all") ]
+      else [ t(".no_clubs"), (t(".start_club") if current_user), new_book_club_path ]
+      end
+  %>
+  <%= turbo_stream.update "book_clubs_status", empty_text || t(".results", count: @total_clubs) %>
   <%= turbo_stream.update "book_clubs_list" do %>
+    <% if empty_text %>
+      <%= render "users/empty", text: empty_text, action: empty_action, path: empty_path %>
+    <% end %>
     <% @page.records.each do |club| %>
-      <%= render "book_clubs/card", club: club, joined_club_ids: @joined_club_ids %>
+      <%= render "book_clubs/card", club: club, joined_club_ids: @joined_club_ids, next_reads: @next_reads, pending_request_ids: @pending_request_ids %>
     <% end %>
   <% end %>
 <% else %>
   <%= turbo_stream.append "book_clubs_list" do %>
     <% @page.records.each do |club| %>
-      <%= render "book_clubs/card", club: club, joined_club_ids: @joined_club_ids %>
+      <%= render "book_clubs/card", club: club, joined_club_ids: @joined_club_ids, next_reads: @next_reads, pending_request_ids: @pending_request_ids %>
     <% end %>
   <% end %>
 <% end %>

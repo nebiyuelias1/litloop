@@ -581,3 +581,41 @@ en:
             photo:
               invalid_type: "must be a JPEG, PNG, WEBP or GIF image"
               too_large: "is too large (5 MB at most)"
+  book_clubs:
+    index:
+      title: "Book Clubs"
+      new_club: "New Club"
+      no_my_clubs: "You haven't joined a club yet."
+      browse_all: "Browse all clubs"
+      no_clubs: "No book clubs yet."
+      start_club: "Start a club"
+      search_label: "Search clubs"
+      search_placeholder: "Search clubs by name or topic"
+      filters_label: "Filter clubs"
+      no_results: "No clubs match “%{query}”."
+      clear_search: "Clear search"
+      no_filtered: "No clubs here yet."
+      searching: "Searching…"
+      results:
+        one: "1 club"
+        other: "%{count} clubs"
+      no_upcoming: "No clubs are meeting in the next %{days} days."
+      filters:
+        my: "My Clubs"
+        all: "All Clubs"
+        upcoming: "Meeting Soon"
+        open: "Open to Join"
+    card:
+      public: "Public"
+      private: "Private"
+      next_read: "Next read:"
+      edit: "Edit Club"
+      apply: "Apply to Join"
+      cancel_request: "Cancel Join Request"
+      cancelling: "Cancelling..."
+      cancel_request_confirm: "Are you sure you want to cancel your join request?"
+  avatar_group:
+    more_members:
+      one: "1 more member"
+      other: "%{count} more members"
+  see_all: "See All"

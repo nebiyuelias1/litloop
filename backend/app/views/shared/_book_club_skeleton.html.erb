@@ -1,34 +1,16 @@
-<% card_class = card_class if local_assigns[:card_class] %>
-
-<div class="card bg-base-100 border border-border h-full <%= card_class %>">
-  <figure>
-    <div class="w-full h-32 skeleton rounded-none"></div>
-  </figure>
-
-  <div class="card-body">
-    <!-- Club Name -->
-    <div class="card-title">
-      <div class="skeleton h-6 w-2/3"></div>
-    </div>
-    <!-- Club Description -->
-    <div class="min-h-[38px] flex flex-col gap-2">
-      <div class="skeleton h-4 w-full"></div>
-      <div class="skeleton h-4 w-5/6"></div>
-    </div>
-    <!-- Members list block -->
-    <div class="flex items-center gap-2 mb-1 mt-auto">
-      <div class="flex items-center space-x-3">
-        <div class="flex items-center -space-x-2">
-          <div class="rounded-[28%] skeleton w-6 h-6 ring-2 ring-surface"></div>
-          <div class="rounded-[28%] skeleton w-6 h-6 ring-2 ring-surface"></div>
-          <div class="rounded-[28%] skeleton w-6 h-6 ring-2 ring-surface"></div>
-        </div>
+<%# Loading stand-in shaped like book_clubs/_card: stacked when narrow, a row from 36rem %>
+<% card_class = local_assigns[:card_class] %>
+<div class="@container h-full w-full <%= card_class %>">
+  <div class="flex h-full flex-col gap-4 rounded-2xl border border-border bg-surface p-4 @xl:flex-row @xl:items-center @xl:gap-6 @xl:p-5">
+    <div class="flex min-w-0 flex-1 gap-3.5 @xl:gap-4">
+      <div class="skeleton h-14 w-14 shrink-0 rounded-[28%]"></div>
+      <div class="flex min-w-0 flex-1 flex-col gap-2">
+        <div class="skeleton h-5 w-2/3"></div>
+        <div class="skeleton h-3 w-1/3"></div>
+        <div class="skeleton mt-1 h-3.5 w-full"></div>
+        <div class="skeleton h-3.5 w-4/5"></div>
       </div>
-      <div class="skeleton h-3 w-16"></div>
     </div>
-    <!-- Action Row -->
-    <div class="card-actions justify-self-end w-full">
-      <div class="skeleton h-12 w-full"></div>
-    </div>
+    <div class="skeleton mt-auto h-10 w-full shrink-0 @xl:mt-0 @xl:w-40"></div>
   </div>
 </div>

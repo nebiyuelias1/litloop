@@ -7,11 +7,12 @@
 %>
   <div class="mb-2">
     <div class="flex items-baseline justify-between mb-4">
-      <div class="title title-sm font-bold text-content">
+      <%# Section heading: the 20px title step, a clear step above 16px card titles (DESIGN.md) %>
+      <h2 class="title text-title font-bold text-content">
         <%= title %>
-      </div>
+      </h2>
       <% if local_assigns[:see_all_path] %>
-        <%= link_to "See All",
+        <%= link_to t("see_all"),
         see_all_path,
         class: "btn btn-link text-accent hover:text-primary transition-colors",
         data: {

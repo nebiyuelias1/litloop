@@ -10,6 +10,13 @@ class BookClub < ApplicationRecord
     name.presence&.strip&.first&.upcase || "B"
   end
 
+  # { club_id => BookRead } for each club's next scheduled meetup.
+  def self.next_reads_for(clubs, now: Time.current)
+    BookRead.where(book_club_id: clubs.map(&:id), meetup_time: now..)
+      .includes(:book, :poll, :book_swap).order(:meetup_time)
+      .group_by(&:book_club_id).transform_values(&:first)
+  end
+
   has_many :book_reads, dependent: :destroy
   has_many :books, through: :book_reads
   has_many :book_club_members, dependent: :destroy
@@ -67,7 +74,7 @@ class BookClub < ApplicationRecord
   end
 
   def private_info_visible_to?(user)
-    !is_private || (user.present? && (owner == user || has_member?(user)))
+    !is_private || (user.present? && (owner_id == user.id || has_member?(user)))
   end
 
   def pending_request_from?(user)

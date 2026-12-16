@@ -90,6 +90,23 @@
   border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
 }
 
+/* Field placeholders: Faded Marginalia (content-muted, 5.2:1 on Book Page)
+   instead of DaisyUI's default grey (3.1:1), so hint text passes WCAG AA. */
+.input::placeholder,
+.input ::placeholder,
+.textarea::placeholder {
+  color: var(--color-content-muted);
+  opacity: 1;
+}
+
+/* Button focus per DESIGN.md: 2px Deep Spruce outline, 2px offset, not
+   DaisyUI's default navy. Applies to every primary and secondary button. */
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 /* Title utilities */
 .title {
   font-family: var(--font-serif);
