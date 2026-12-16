@@ -32,7 +32,10 @@
   </div>
   <div style="margin-bottom: 14px;">
     <span class="details-label">Where</span>
-    <span class="details-value"><%= @book_read.meetup_location %></span>
+    <span class="details-value"><%= @book_read.meetup_location_with_address %></span>
+    <% if (map_url = @book_read.meetup_map_url) %>
+      <a href="<%= map_url %>" style="display: block; margin-top: 4px; font-size: 13px;">Open in Maps</a>
+    <% end %>
   </div>
   <div style="margin-bottom: 14px;">
     <span class="details-label">Host</span>

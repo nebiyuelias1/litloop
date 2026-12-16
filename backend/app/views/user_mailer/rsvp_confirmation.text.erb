@@ -6,7 +6,8 @@ You have successfully RSVP'd for the upcoming book read session:
 
 - Book: <%= @book_read.book&.title || @book_read.book_swap&.title || "Discussion" %>
 - Time: <%= @book_read.meetup_time.strftime("%A, %B %d at %I:%M %p %Z") %>
-- Location: <%= @book_read.meetup_location %>
+- Location: <%= @book_read.meetup_location_with_address %>
+  Map: <%= @book_read.meetup_map_url %>
 - Club: <%= @book_read.book_club.name %>
 
 A calendar invite is attached to this email. We look forward to seeing you there!

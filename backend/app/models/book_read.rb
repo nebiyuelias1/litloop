@@ -14,6 +14,11 @@ class BookRead < ApplicationRecord
 
   validates :meetup_time, presence: true
   validates :meetup_location, presence: true
+  # Google place IDs are URL-safe base64-like strings.
+  validates :meetup_place_id, length: { maximum: 255 }, format: { with: /\A[\w-]+\z/ }, allow_blank: true
+  validates :meetup_address, length: { maximum: 500 }
+
+  before_validation :normalize_meetup_place
   validates :max_capacity, numericality: { only_integer: true, greater_than_or_equal_to: 2 }, allow_nil: true
   validates :host, presence: true
 
@@ -45,6 +50,22 @@ class BookRead < ApplicationRecord
     book_swap&.guidelines.to_s.squish.presence || I18n.t("swap_subtitle")
   end
 
+  # "Name, address" when a place was picked from search, else just what the host typed.
+  def meetup_location_with_address
+    [ meetup_location, meetup_address ].compact_blank.uniq.join(", ").presence
+  end
+
+  # Opens the meetup spot in Google Maps (the app when installed, else the website).
+  # With a place ID it opens the exact place; without one it searches the typed text.
+  def meetup_map_url
+    query = meetup_location_with_address
+    return if query.blank?
+
+    params = { api: 1, query: query }
+    params[:query_place_id] = meetup_place_id if meetup_place_id.present?
+    "https://www.google.com/maps/search/?#{params.to_query}"
+  end
+
   def can_post_discussion_question?(user)
     return false if user.blank? || swap?
 
@@ -66,12 +87,19 @@ class BookRead < ApplicationRecord
     end
   end
 
-  CALENDAR_UPDATE_TRIGGER_ATTRIBUTES = %w[meetup_location meetup_time].freeze
+  CALENDAR_UPDATE_TRIGGER_ATTRIBUTES = %w[meetup_location meetup_address meetup_time].freeze
 
   before_save :increment_calendar_sequence, if: :schedule_changed?
   after_commit :queue_schedule_update_invite, on: :update, if: :saved_change_to_schedule?
 
   private
+
+  # The address and place ID describe the picked place, so they go together:
+  # an address without a place ID is stale (the host retyped the location).
+  def normalize_meetup_place
+    self.meetup_place_id = meetup_place_id.to_s.strip.presence
+    self.meetup_address = meetup_place_id ? meetup_address.to_s.squish.presence : nil
+  end
 
   def schedule_changed?
     persisted? && CALENDAR_UPDATE_TRIGGER_ATTRIBUTES.any? { |attr| attribute_changed?(attr) }

@@ -13,6 +13,7 @@ import et.netale.litloop.components.SessionComponent
 import et.netale.litloop.components.ShareComponent
 import et.netale.litloop.components.TabBarComponent
 import et.netale.litloop.routing.InlineUriRouteDecisionHandler
+import et.netale.litloop.routing.MapsRouteDecisionHandler
 import et.netale.litloop.routing.SessionChangedRouteDecisionHandler
 import io.sentry.android.core.SentryAndroid
 
@@ -44,6 +45,7 @@ class LitLoopApplication : Application() {
             SessionChangedRouteDecisionHandler(),
             InlineUriRouteDecisionHandler(),
             AppNavigationRouteDecisionHandler(),
+            MapsRouteDecisionHandler(),
             BrowserTabRouteDecisionHandler(),
             SystemNavigationRouteDecisionHandler()
         )

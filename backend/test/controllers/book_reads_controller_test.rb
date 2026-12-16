@@ -326,7 +326,7 @@ class BookReadsControllerTest < ActionDispatch::IntegrationTest
     get book_club_book_read_url(@book_club, @book_read)
     assert_response :success
 
-    assert_select "p", text: "Vino Vino Cafe"
+    assert_select "a[href*=\"google.com/maps\"] span", text: "Vino Vino Cafe"
     assert_select "#rsvp_dialog"
     assert_select "#share_flyer_dialog"
   end
@@ -532,5 +532,53 @@ class BookReadsControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
     get new_book_club_book_read_url(@book_club)
     assert_select "input[type=radio][name=selection_type]", count: 3
+  end
+
+  test "saves the picked meetup place" do
+    sign_in @user
+    post book_club_book_reads_url(@book_club.id), params: {
+      book_read: {
+        book_id: @book.id,
+        meetup_time: 1.week.from_now,
+        meetup_location: "Tomoca Coffee",
+        meetup_place_id: "ChIJabc123",
+        meetup_address: "Wawel St, Addis Ababa"
+      }
+    }
+
+    book_read = BookRead.last
+    assert_equal "ChIJabc123", book_read.meetup_place_id
+    assert_equal "Wawel St, Addis Ababa", book_read.meetup_address
+  end
+
+  test "new form offers place search when Google Maps is configured" do
+    sign_in @user
+    PlaceSearch::GooglePlaces.stub(:configured?, true) do
+      get new_book_club_book_read_url(@book_club.id)
+    end
+
+    assert_select "[data-controller='place-autocomplete'] input[name='book_read[meetup_location]']"
+    assert_select "input[type=hidden][name='book_read[meetup_place_id]']"
+  end
+
+  test "new form keeps the plain location field without Google Maps" do
+    sign_in @user
+    PlaceSearch::GooglePlaces.stub(:configured?, false) do
+      get new_book_club_book_read_url(@book_club.id)
+    end
+
+    assert_select "[data-controller='place-autocomplete']", count: 0
+    assert_select "input[name='book_read[meetup_location]']"
+  end
+
+  test "show links the meetup location to maps" do
+    sign_in @user
+    book_read = book_reads(:one)
+    book_read.update_columns(meetup_place_id: "ChIJabc123", meetup_address: "Bole Rd")
+
+    get book_club_book_read_url(book_read.book_club, book_read)
+
+    assert_select "a[href=?]", book_read.meetup_map_url
+    assert_select "a", text: /Bole Rd/
   end
 end

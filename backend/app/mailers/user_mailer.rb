@@ -64,7 +64,7 @@ class UserMailer < ApplicationMailer
       e.dtend = Icalendar::Values::DateTime.new((@book_read.meetup_time + 2.hours).utc, tzid: "UTC")
       e.summary = "Book Read: #{(@book_read.book&.title || @book_read.book_swap&.title || "Discussion")}"
       e.description = "RSVP for #{@book_read.book_club.name}#{description_suffix}"
-      e.location = @book_read.meetup_location
+      e.location = @book_read.meetup_location_with_address
       e.ip_class = "PRIVATE"
       e.status = "CONFIRMED"
     end
