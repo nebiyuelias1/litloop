@@ -30,7 +30,11 @@ class Author < ApplicationRecord
 
   def self.for_name(name)
     known(name) || find_or_create_by!(normalized_name: normalize(name)) { |author| author.name = name.squish }
-  rescue ActiveRecord::RecordNotUnique
+  rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid => e
+    # Someone else created the same author since the lookup; the index or the
+    # uniqueness validation catches it.
+    raise if e.is_a?(ActiveRecord::RecordInvalid) && !e.record.errors.of_kind?(:normalized_name, :taken)
+
     find_by!(normalized_name: normalize(name))
   end
 

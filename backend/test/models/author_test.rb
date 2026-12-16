@@ -108,4 +108,30 @@ class AuthorTest < ActiveSupport::TestCase
     book.update!(author: "Haddis Alemayehu & Someone Else")
     assert_equal [ "ET" ], book.reload.country_codes, "adding a co-author keeps the country"
   end
+
+  test "for_name returns an author someone else creates at the same moment" do
+    race = lambda do |*|
+      Author.create!(name: "Same Moment")
+      Author.create!(name: "same  moment") # fails the uniqueness validation
+    end
+
+    Author.stub(:find_or_create_by!, race) do
+      assert_equal "Same Moment", Author.for_name("Same Moment").name
+    end
+  end
+
+  test "for_name still raises other validation errors" do
+    assert_raises(ActiveRecord::RecordInvalid) { Author.for_name("") }
+  end
+
+  test "linking authors is all or nothing" do
+    book = Book.create!(title: "Co-written", author: "Old Author")
+    old = book.authors.sole
+
+    assert_raises(ActiveRecord::NotNullViolation) do
+      book.link_authors([ Author.create!(name: "First"), Author.new ])
+    end
+
+    assert_equal [ old ], book.reload.authors.to_a
+  end
 end

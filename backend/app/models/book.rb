@@ -102,18 +102,23 @@ class Book < ApplicationRecord
   # Hand-made links survive until the string changes.
   def sync_authors
     names = AuthorNames.parse(author)
-    link_authors(names.map { |name| Author.known(name) || respelled_author(name) || Author.for_name(name) })
+    transaction do
+      link_authors(names.map { |name| Author.known(name) || respelled_author(name) || Author.for_name(name) })
+    end
     @authors_picked = false
   end
 
   # Links exactly these authors, in order, whatever the author string says.
+  # All or nothing: authors:backfill skips books that have any link.
   def link_authors(wanted)
     @authors_picked = true
     wanted = wanted.uniq
-    book_authors.where.not(author_id: wanted.map(&:id)).destroy_all
-    wanted.each_with_index do |person, position|
-      link = book_authors.find_or_initialize_by(author: person)
-      link.update!(position: position)
+    transaction do
+      book_authors.where.not(author_id: wanted.map(&:id)).destroy_all
+      wanted.each_with_index do |person, position|
+        link = book_authors.find_or_initialize_by(author: person)
+        link.update!(position: position)
+      end
     end
     book_authors.reset
     authors.reset
