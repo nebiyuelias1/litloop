@@ -27,5 +27,15 @@
       <%= t("past_reads_deck", default: "Past Reads Deck") %>
       <span class="rounded-full bg-accent/15 px-2 py-0.5 text-xs font-bold tabular-nums text-accent"><%= past_count %></span>
     </button>
+    <button
+      type="button"
+      role="tab"
+      data-club-tabs-target="tab"
+      data-tab="insights"
+      data-action="click->club-tabs#select keydown->club-tabs#keydown"
+      aria-selected="false"
+      class="shrink-0 whitespace-nowrap border-b-2 border-transparent pb-3.5 pt-2.5 text-sm font-medium text-content-subtle transition-colors hover:text-content focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-selected:border-content aria-selected:font-semibold aria-selected:text-content">
+      <%= t("club_insights.tab") %>
+    </button>
   </div>
 </div>

@@ -2,7 +2,8 @@
 <% can_see_private = @club.private_info_visible_to?(current_user) %>
 <% can_schedule = can_schedule_reads?(@club, current_user) %>
 
-<div class="mx-auto max-w-2xl" data-controller="club-tabs">
+<% open_tab = params[:tab].presence_in(%w[overview past insights]) %>
+<div class="mx-auto max-w-2xl" data-controller="club-tabs" data-club-tabs-url-param-value="tab" <%= tag.attributes(data: { club_tabs_active_value: open_tab }) if open_tab %>>
   <%= render "book_clubs/hero_banner", club: @club %>
   <%= render "book_clubs/identity", club: @club, can_see_private: can_see_private %>
   <%= render "book_clubs/tabs", club: @club, past_count: @past_reads.size %>
@@ -49,6 +50,7 @@
   </section>
 
   <%= render "book_clubs/past_reads_panel", club: @club, past_reads: @past_reads %>
+  <%= render "book_clubs/insights_panel", club: @club, club_countries: @club_countries %>
 </div>
 
 <%# Swapped by the join/leave/request turbo streams. The container exists only on this page, so stream updates are no-ops on carousels where the replaced card already carries its own dialog - no duplicate IDs. %>

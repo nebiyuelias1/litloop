@@ -53,6 +53,12 @@ class Books::MergeTest < ActiveSupport::TestCase
     assert_equal "Author One", @survivor.author
   end
 
+  test "keeps the author's country when only the duplicate has one" do
+    @duplicate.update!(country_of_origin: "NG")
+    merge
+    assert_equal "NG", @survivor.reload.country_of_origin
+  end
+
   test "records the merge so old links can redirect" do
     merge
 

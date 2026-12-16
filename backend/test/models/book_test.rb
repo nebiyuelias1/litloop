@@ -139,4 +139,22 @@ class BookTest < ActiveSupport::TestCase
     assert Book.new(author: Book::UNKNOWN_AUTHOR).author_unknown?
     assert_not Book.new(author: "Chinua Achebe").author_unknown?
   end
+
+  test "country_of_origin is normalized to an upper-case ISO code" do
+    book = Book.new(title: "Things Fall Apart", author: "Chinua Achebe", country_of_origin: " ng ")
+    assert_equal "NG", book.country_of_origin
+    assert book.valid?
+    assert_equal "Nigeria", book.country_name
+    assert_equal "🇳🇬", book.country_flag
+  end
+
+  test "a blank country_of_origin is stored as nil" do
+    assert_nil Book.new(country_of_origin: "").country_of_origin
+  end
+
+  test "country_of_origin must be a known ISO code" do
+    book = Book.new(title: "T", author: "A", country_of_origin: "Nigeria")
+    assert_not book.valid?
+    assert book.errors.of_kind?(:country_of_origin, :inclusion)
+  end
 end

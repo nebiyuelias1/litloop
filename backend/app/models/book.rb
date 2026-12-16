@@ -5,6 +5,10 @@ class Book < ApplicationRecord
 
   validates :title, presence: true
   validates :author, presence: true
+  # ISO 3166-1 alpha-2 code of the author's country, e.g. "ET".
+  validates :country_of_origin, inclusion: { in: CountryCodes::CODES }, allow_nil: true
+
+  normalizes :country_of_origin, with: ->(code) { code.strip.upcase.presence }
 
   has_many :book_tags, dependent: :destroy
   has_many :tags, through: :book_tags
@@ -68,6 +72,14 @@ class Book < ApplicationRecord
     return @preloaded_average_rating if defined?(@preloaded_average_rating)
 
     ratings.average(:score)&.round(1) || 0
+  end
+
+  def country_name
+    CountryCodes.name_for(country_of_origin)
+  end
+
+  def country_flag
+    CountryCodes.flag_for(country_of_origin)
   end
 
   def author_unknown?

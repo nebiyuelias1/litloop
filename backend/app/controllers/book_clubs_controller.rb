@@ -33,6 +33,7 @@ class BookClubsController < ApplicationController
       .includes(:book, :book_swap, :host, :discussion_questions, book_read_rsvps: { user: { photo_attachment: :blob } })
       .where("meetup_time < ?", now)
       .order(meetup_time: :desc)
+    @club_countries = ClubCountries.new(@past_reads)
   end
 
   def new
