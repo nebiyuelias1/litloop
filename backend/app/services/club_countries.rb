@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 # The countries a club has "explored": the authors' countries of the books it
-# has read in past sessions. A re-read counts once; sessions without a book
-# (an undecided poll, a swap) don't count.
+# has read in past sessions. A re-read counts once; a book by co-authors from
+# two countries counts for both; sessions without a book (an undecided poll,
+# a swap) don't count.
 class ClubCountries
   Country = Struct.new(:code, :books, keyword_init: true) do
     def count = books.size
@@ -11,7 +12,7 @@ class ClubCountries
     def region = CountryCodes.region_for(code)
   end
 
-  # past_reads: the club's past BookReads with :book loaded.
+  # past_reads: the club's past BookReads, ideally with book: :authors loaded.
   def initialize(past_reads)
     @books = past_reads.filter_map(&:book).uniq
   end
@@ -19,9 +20,9 @@ class ClubCountries
   # Most-read first, then by name.
   def countries
     @countries ||= @books
-      .select { |book| book.country_of_origin.present? }
-      .group_by(&:country_of_origin)
-      .map { |code, books| Country.new(code: code, books: books.sort_by(&:title)) }
+      .flat_map { |book| book.country_codes.map { |code| [ code, book ] } }
+      .group_by(&:first)
+      .map { |code, pairs| Country.new(code: code, books: pairs.map(&:last).sort_by(&:title)) }
       .sort_by { |country| [ -country.count, country.name.to_s ] }
   end
 
@@ -31,7 +32,7 @@ class ClubCountries
 
   # Books read whose author's country isn't set yet.
   def unmapped_count
-    @books.count { |book| book.country_of_origin.blank? }
+    @books.count { |book| book.country_codes.empty? }
   end
 
   def books_read?

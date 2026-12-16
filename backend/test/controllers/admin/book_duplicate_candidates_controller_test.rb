@@ -32,6 +32,7 @@ class Admin::BookDuplicateCandidatesControllerTest < ActionDispatch::Integration
     assert_response :success
     assert_select "input[type=radio][name=keep]", 2
     assert_select "input[type=radio][name='picks[title]']", 2
+    assert_select "#linked-authors td", 2
   end
 
   test "merges using the chosen values and moves on" do

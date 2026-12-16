@@ -68,12 +68,12 @@ module Books
         BookMerge.create!(
           survivor_id: survivor.id,
           merged_book_id: duplicate.id,
-          merged_book_snapshot: duplicate.attributes,
-          survivor_before: survivor.attributes,
+          merged_book_snapshot: snapshot(duplicate),
+          survivor_before: snapshot(survivor),
           merged_by: @user
         )
 
-        survivor.assign_attributes(chosen_attributes)
+        combine_authors
         survivor.save!
 
         move_associations
@@ -88,16 +88,50 @@ module Books
 
     private
 
+    def snapshot(book)
+      book.attributes.merge("author_ids" => book.author_ids)
+    end
+
     def chosen_attributes
-      defaults = self.class.default_picks(survivor, duplicate)
-      FIELDS.to_h do |field|
-        source = case @picks[field].to_s
-        when duplicate.id.to_s then duplicate
-        when survivor.id.to_s then survivor
-        else defaults[field]
-        end
-        [ field, source.public_send(field) ]
+      FIELDS.to_h { |field| [ field, source_for(field).public_send(field) ] }
+    end
+
+    def source_for(field)
+      case @picks[field].to_s
+      when duplicate.id.to_s then duplicate
+      when survivor.id.to_s then survivor
+      else self.class.default_pick(field, survivor, duplicate)
       end
+    end
+
+    # Applies the chosen fields and links the authors of the book whose author
+    # was chosen. When those authors have no country, the other book's is kept
+    # on the survivor, so the merge doesn't take it off the club maps.
+    def combine_authors
+      authors_from = author_links_source
+      authors = authors_from.authors.to_a
+      other_countries = (authors_from == survivor ? duplicate : survivor).country_codes
+
+      survivor.assign_attributes(chosen_attributes)
+      survivor.country_of_origin ||= other_countries.first if other_countries.one? && authors.none?(&:country_code)
+      # Chosen here, so a new author string mustn't clear it.
+      survivor.country_of_origin_will_change!
+      survivor.link_authors(authors) if authors.any?
+    end
+
+    # With the same author text on both, links an admin corrected by hand beat
+    # the ones derived from the text.
+    def author_links_source
+      chosen = source_for("author")
+      other = chosen == survivor ? duplicate : survivor
+      return chosen unless Author.normalize(chosen.author) == Author.normalize(other.author)
+
+      hand_linked?(other) && !hand_linked?(chosen) ? other : chosen
+    end
+
+    def hand_linked?(book)
+      book.authors.any? &&
+        book.authors.map(&:normalized_name).sort != AuthorNames.parse(book.author).map { |name| Author.normalize(name) }.sort
     end
 
     # update_all skips callbacks on purpose: re-pointing a club read must not

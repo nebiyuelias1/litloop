@@ -118,4 +118,39 @@ class Books::MergeTest < ActiveSupport::TestCase
     merge
     assert_equal "Author Two", @survivor.reload.author
   end
+
+  test "keeps the duplicate's country when the kept author has none" do
+    @survivor.update!(author: "ሐዲስ አለማየሁ")
+    @duplicate.update!(author: "Haddis Alemayehu")
+    @duplicate.authors.sole.update!(country_code: "ET")
+
+    merge
+
+    assert_equal [ "ሐዲስ አለማየሁ" ], @survivor.reload.authors.map(&:name)
+    assert_equal [ "ET" ], @survivor.country_codes
+  end
+
+  test "picking the duplicate's author keeps its links, hand-made ones too" do
+    @survivor.update!(author: "Someone")
+    @duplicate.update!(author: "al-Ṭayyib Ṣāliḥ, Tayeb Salih", country_of_origin: "SD")
+    tayeb = Author.create!(name: "Tayeb Salih")
+    @duplicate.update!(author_ids: [ tayeb.id ])
+
+    merge(picks: { "author" => @duplicate.id.to_s })
+
+    assert_equal "al-Ṭayyib Ṣāliḥ, Tayeb Salih", @survivor.reload.author
+    assert_equal [ tayeb ], @survivor.authors.to_a
+    assert_equal [ "SD" ], @survivor.country_codes
+    assert_equal [ tayeb.id ], BookMerge.find_by!(merged_book_id: @duplicate.id).merged_book_snapshot["author_ids"]
+  end
+
+  test "hand-made links beat links derived from the same author text" do
+    [ @survivor, @duplicate ].each { |book| book.update!(author: "al-Ṭayyib Ṣāliḥ, Tayeb Salih") }
+    tayeb = Author.create!(name: "Tayeb Salih")
+    @duplicate.update!(author_ids: [ tayeb.id ])
+
+    merge
+
+    assert_equal [ tayeb ], @survivor.reload.authors.to_a
+  end
 end
