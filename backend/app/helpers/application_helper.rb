@@ -23,34 +23,60 @@ module ApplicationHelper
     end
   end
 
+  # key: the apps' name for the tab (see Tabs.swift / Tabs.kt), so they can label
+  #   their own tab bars with the same translated names this menu shows.
   # icon: references a shared icon partial (generated from root icons/ by `bundle exec rake theme:generate`)
   def main_navigation_items
     [
       {
+        key: "home",
         name: t("home_menu"),
         path: root_path,
         match_controllers: [ "home" ], # Match if we're in the home controller
         icon: "home"
       },
       {
+        key: "library",
         name: t("library_menu"),
         path: library_path,
         match_controllers: [ "books" ],
         icon: "library"
       },
       {
+        key: "clubs",
         name: t("club_menu"),
         path: book_clubs_path,
         match_controllers: [ "book_clubs" ],
         icon: "clubs"
       },
       {
+        key: "profile",
         name: t("profile_menu"),
         path: user_signed_in? ? profile_path : new_user_session_path,
         match_controllers: [ "users", "devise/sessions", "devise/registrations", "devise/passwords" ],
         icon: "profile"
       }
     ]
+  end
+
+  # The tab names in the current language, keyed as the apps' tabs are. The apps
+  # have no translations of their own: the tab-bar bridge message carries these.
+  def native_tab_titles
+    main_navigation_items.to_h { |item| [ item[:key], item[:name] ] }
+  end
+
+  # Tells the apps whether to show their tab bar (see bridge/tab_bar_controller.js)
+  # and what to call its tabs. `event` is "show", "hide" or "hide-when-pushed".
+  # Leave it out for the controller's default, "hide".
+  def native_tab_bar_tag(event = nil)
+    tag.div(
+      hidden: true,
+      data: {
+        controller: "bridge--tab-bar",
+        "bridge--tab-bar-event-value": event,
+        "bridge--tab-bar-titles-value": native_tab_titles.to_json
+      }
+    )
   end
 
   def is_active_nav_item?(item)

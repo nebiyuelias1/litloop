@@ -17,6 +17,7 @@ import dev.hotwire.navigation.util.applyDefaultImeWindowInsets
 import et.netale.litloop.BuildConfig
 import et.netale.litloop.R
 import et.netale.litloop.components.TabBarComponent
+import et.netale.litloop.models.TabTitles
 import et.netale.litloop.models.mainTabs
 import android.os.CancellationSignal
 import android.util.Log
@@ -385,6 +386,8 @@ class MainActivity : HotwireActivity() {
         bottomNavigationController =
             HotwireBottomNavigationController(this, bottomNavigationView)
         bottomNavigationController.load(mainTabs, 0)
+        // The names the pages last sent, if this is a recreated activity.
+        TabTitles.apply(bottomNavigationView.menu)
 
         // Hidden until the first page asks for it (TabBarComponent).
         TabBarComponent.hideWhileLoading(findViewById(R.id.bottom_bar))

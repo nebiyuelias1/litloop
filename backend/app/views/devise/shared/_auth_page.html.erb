@@ -8,7 +8,7 @@
 <% content_for :bare_layout, true %>
 <%# Apps: no tab bar when pushed (sign in also starts a guest's Library/Profile tab) %>
 <% if hotwire_native_app? %>
-  <div data-controller="bridge--tab-bar" data-bridge--tab-bar-event-value="hide-when-pushed" hidden></div>
+  <%= native_tab_bar_tag("hide-when-pushed") %>
 <% end %>
 <style>
   .auth-link {

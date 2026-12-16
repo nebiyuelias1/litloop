@@ -2,11 +2,14 @@ package et.netale.litloop.components
 
 import android.view.View
 import androidx.core.view.isVisible
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import dev.hotwire.core.bridge.BridgeComponent
 import dev.hotwire.core.bridge.BridgeDelegate
 import dev.hotwire.core.bridge.Message
 import dev.hotwire.navigation.destinations.HotwireDestination
 import et.netale.litloop.R
+import et.netale.litloop.models.TabTitles
+import org.json.JSONObject
 
 // Tab bar visibility per page (bridge--tab-bar):
 //   "show"              normal pages
@@ -14,6 +17,9 @@ import et.netale.litloop.R
 //   "hide-when-pushed"  account pages, unless first in their tab (a guest's
 //                       Library/Profile tab starts on sign in)
 // Hidden at launch; restored when a hiding page stops.
+//
+// Each message also names the tabs in the page's language (`titles`, see
+// TabTitles), so the tab bar follows the language the pages are in.
 class TabBarComponent(
     name: String,
     private val bridgeDelegate: BridgeDelegate<HotwireDestination>
@@ -33,6 +39,9 @@ class TabBarComponent(
 
         // A root account page shows the bar (it may be hidden from launch).
         setTabBarVisible(!shouldHide())
+
+        val titles = titlesIn(message)
+        if (titles.isNotEmpty() && TabTitles.update(titles)) applyTitles()
     }
 
     // Back to this page, e.g. from sign up.
@@ -54,6 +63,19 @@ class TabBarComponent(
     }
 
     private fun isInSelectedTab(): Boolean = fragment.view?.isShown == true
+
+    private fun titlesIn(message: Message): Map<String, String> {
+        val titles = runCatching { JSONObject(message.jsonData).optJSONObject("titles") }.getOrNull()
+            ?: return emptyMap()
+        return titles.keys().asSequence()
+            .mapNotNull { key -> titles.optString(key).takeIf { it.isNotBlank() }?.let { key to it } }
+            .toMap()
+    }
+
+    private fun applyTitles() {
+        val bar = fragment.activity?.findViewById<BottomNavigationView>(R.id.bottom_nav) ?: return
+        TabTitles.apply(bar.menu)
+    }
 
     private fun setTabBarVisible(visible: Boolean) {
         // The wrapper: Hotwire re-shows bottom_nav on every insets change.

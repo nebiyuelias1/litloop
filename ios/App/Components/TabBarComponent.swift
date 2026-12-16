@@ -12,6 +12,9 @@ import UIKit
 //   "hide-when-pushed"  account pages, unless first in their tab (a guest's
 //                       Library/Profile tab starts on sign in)
 // Hidden at launch; restored when a hiding page disappears.
+//
+// Each message also names the tabs in the page's language (`titles`, see
+// TabTitles), so the tab bar follows the language the pages are in.
 final class TabBarComponent: BridgeComponent {
     override class var name: String { "tab-bar" }
 
@@ -41,6 +44,11 @@ final class TabBarComponent: BridgeComponent {
 
         // A root account page shows the bar (it may be hidden from launch).
         setTabBarHidden(shouldHide)
+
+        let data: MessageData? = message.data()
+        if let titles = data?.titles, TabTitles.update(titles), let tabBarController = viewController?.tabBarController {
+            TabTitles.apply(to: tabBarController)
+        }
     }
 
     // Back to this page, e.g. from sign up.
@@ -79,5 +87,9 @@ final class TabBarComponent: BridgeComponent {
 
     private var viewController: UIViewController? {
         delegate?.destination as? UIViewController
+    }
+
+    private struct MessageData: Decodable {
+        let titles: [String: String]?
     }
 }
