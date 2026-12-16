@@ -39,4 +39,14 @@ class AuthorsRakeTest < ActiveSupport::TestCase
 
     assert_match(/Needs Facts/, out)
   end
+
+  test "backfill doesn't guess which co-author a book's country belongs to" do
+    book = Book.create!(title: "Co-written", author: "Writer A and Writer B", country_of_origin: "NG")
+
+    _, err = capture_io { Rake::Task["authors:backfill"].invoke }
+
+    assert_equal [ nil, nil ], book.reload.authors.map(&:country_code)
+    assert_equal [ "NG" ], book.country_codes
+    assert_match(/Co-written.*Writer A.*Writer B/, err)
+  end
 end

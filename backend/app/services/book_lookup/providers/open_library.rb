@@ -75,7 +75,7 @@ module BookLookup
       def build_result(doc)
         BookLookup::Result.new(
           title: doc["title"],
-          author: Array(doc["author_name"]).join(", "),
+          author: AuthorNames.join(doc["author_name"]),
           description: extract_description(doc),
           cover_image: cover_url(doc["cover_i"]),
           isbn: pick_isbn(doc["isbn"]),

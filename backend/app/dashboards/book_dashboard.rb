@@ -17,6 +17,11 @@ class BookDashboard < Administrate::BaseDashboard
     book_reads: Field::HasMany,
     book_tags: Field::HasMany,
     authors: Field::HasMany,
+    country_of_origin: Field::Select.with_options(
+      collection: -> { CountryCodes.select_options },
+      include_blank: true,
+      searchable: false
+    ),
     cover_image: Field::String,
     description: Field::Text,
     isbn: Field::String,
@@ -65,6 +70,7 @@ class BookDashboard < Administrate::BaseDashboard
     isbn
     language
     authors
+    country_of_origin
     page_count
     published_at
     publisher
@@ -86,6 +92,7 @@ class BookDashboard < Administrate::BaseDashboard
     isbn
     language
     authors
+    country_of_origin
     page_count
     published_at
     publisher

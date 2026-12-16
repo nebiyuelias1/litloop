@@ -55,4 +55,57 @@ class AuthorTest < ActiveSupport::TestCase
     assert_equal 1, both.reload.authors.where(id: keep.id).count
     assert_not BookAuthor.exists?(author_id: drop.id)
   end
+
+  test "a merged or renamed author is still found by the old spelling" do
+    keep = Author.create!(name: "Tayeb Salih", country_code: "SD")
+    drop = Author.create!(name: "الطيب صالح")
+    keep.absorb!(drop)
+    assert_equal keep, Book.create!(title: "Season", author: "الطيب صالح").authors.sole
+
+    keep.update!(name: "al-Tayyib Salih")
+    assert_equal keep, Author.for_name("tayeb salih")
+    assert_equal keep, Author.for_name("الطيب صالح")
+
+    other = Author.create!(name: "Tayeb Salih")
+    assert_equal other, Author.for_name("Tayeb Salih"), "a real author's name beats an alias"
+  end
+
+  test "authors merged twice are still found by every spelling" do
+    a, b, c = %w[Aaaaa Bbbbb Ccccc].map { |name| Author.create!(name: name) }
+    b.absorb!(a)
+    c.absorb!(b)
+    assert_equal [ c, c ], [ Author.for_name("Aaaaa"), Author.for_name("Bbbbb") ]
+  end
+
+  test "fixing a typo keeps the author's facts" do
+    book = Book.create!(title: "Things Fall Apart", author: "Chinua Acheb")
+    author = book.authors.sole
+    author.update!(gender: :man, country_code: "NG")
+
+    book.update!(author: "Chinua Achebe")
+
+    assert_equal author, book.reload.authors.sole
+    assert_equal "Chinua Achebe", author.reload.name
+    assert_equal [ "NG" ], book.country_codes
+  end
+
+  test "a typo fix leaves an author other books still use" do
+    book = Book.create!(title: "One", author: "Chinua Acheb")
+    Book.create!(title: "Two", author: "Chinua Acheb")
+    book.update!(author: "Chinua Achebe")
+    assert_equal [ "Chinua Acheb", "Chinua Achebe" ], Author.where("name LIKE 'Chinua%'").order(:name).pluck(:name)
+  end
+
+  test "a different author doesn't inherit the old one's facts or country" do
+    book = Book.create!(title: "Aké", author: "Haddis Alemayehu", country_of_origin: "ET")
+    book.update!(author: "Wole Soyinka")
+    assert_nil book.reload.country_of_origin
+    assert_empty book.country_codes
+
+    book.update!(author: "Haddis Alemayehu", country_of_origin: "ET")
+    assert_equal [ "ET" ], book.reload.country_codes
+
+    book.update!(author: "Haddis Alemayehu & Someone Else")
+    assert_equal [ "ET" ], book.reload.country_codes, "adding a co-author keeps the country"
+  end
 end
