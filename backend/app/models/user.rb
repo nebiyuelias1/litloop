@@ -12,6 +12,11 @@ class User < ApplicationRecord
   has_many :ratings, dependent: :destroy
   has_many :reviews, dependent: :destroy
   has_many :review_likes, dependent: :destroy
+  # Devices linked through /link (KOReader reading sync).
+  has_many :api_tokens, dependent: :destroy
+  has_many :device_pairings, dependent: :delete_all
+  has_many :reading_books, dependent: :destroy
+  has_many :reading_events, dependent: :delete_all
   has_many :owned_book_clubs, class_name: "BookClub", foreign_key: "owner_id", inverse_of: :owner
   has_many :hosted_book_reads, class_name: "BookRead", foreign_key: "host_id", inverse_of: :host
   has_many :book_read_rsvps, dependent: :destroy

@@ -581,3 +581,69 @@ en:
             photo:
               invalid_type: "must be a JPEG, PNG, WEBP or GIF image"
               too_large: "is too large (5 MB at most)"
+  linked_devices:
+    title: "Linked devices"
+    lede: "E-readers running KOReader that sync your reading progress and highlights."
+    linked_on: "Linked %{date}"
+    last_synced: "last synced %{time} ago"
+    never_synced: "not synced yet"
+    revoke: "Unlink"
+    revoke_confirm: "Unlink %{name}? It stops syncing until you link it again."
+    none: "No devices linked yet."
+    link_new: "Link a device"
+    stats: "Reading stats"
+  api_tokens:
+    destroy:
+      revoked: "%{name} is unlinked."
+  device_links:
+    expired: "That code has expired or was already used. Start linking again on your device."
+    new:
+      title: "Link an e-reader"
+      lede: "Your e-reader shows a code when you choose Link device in its LitLoop menu. Enter it here to connect it to your account."
+      code_label: "Code from your device"
+      code_hint: "8 letters and numbers, like ABCD-EFGH. Not case sensitive."
+      continue: "Continue"
+      help: "Codes expire after 10 minutes. If yours has, choose Link device again on the e-reader for a new one."
+    create:
+      invalid_code: "That code doesn't match a device waiting to link. Check it and try again."
+    confirm:
+      title: "Link this device?"
+      device: "Device"
+      can: "It will add reading progress and highlights to %{name}'s LitLoop account."
+      cannot: "It can't see or change anything else in your account."
+      unlink_later: "You can unlink it any time in Settings."
+      only_if_yours: "Only approve if you started linking on your own device just now."
+      approve: "Approve"
+      deny: "Deny"
+    deny:
+      denied: "%{name} was not linked."
+    done:
+      title: "Linked!"
+      lede: "%{name} will finish linking in a few seconds and start syncing your reading."
+      settings: "See linked devices"
+  reading_stats:
+    show:
+      title: "Reading stats"
+      lede: "From the e-readers you've linked. Days count in your time zone."
+      not_linked: "Link a Kobo or other e-reader running KOReader to see your reading here."
+      link_device: "Link a device"
+      current_streak: "Current streak"
+      longest_streak: "Longest streak"
+      finished_this_year: "Finished this year"
+      days:
+        one: "%{count} day"
+        other: "%{count} days"
+      activity:
+        one: "%{count} reading day in the past year"
+        other: "%{count} reading days in the past year"
+      activity_label:
+        one: "Reading activity: %{count} day with progress in the past year"
+        other: "Reading activity: %{count} days with progress in the past year"
+      progress: "%{percent} of a book"
+      no_reading: "no reading"
+      currently_reading: "Currently reading"
+      estimated_finish: "on pace to finish %{date}"
+      nothing_current: "Nothing in progress in the past 30 days."
+      finished: "Finished"
+      nothing_finished: "No finished books yet."
+      untitled: "Untitled"

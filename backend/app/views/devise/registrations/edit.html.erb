@@ -184,6 +184,8 @@
     <% end %>
   </section>
 
+  <%= render "api_tokens/linked_devices", user: resource %>
+
   <%# About & session: quiet links, then sign out. %>
   <section aria-labelledby="settings-about" class="mt-6 <%= panel %>">
     <h2 id="settings-about" class="title px-5 pt-5 pb-2 text-lg font-bold text-content sm:px-6"><%= t("users.settings.about") %></h2>

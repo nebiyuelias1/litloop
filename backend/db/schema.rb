@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_06_100100) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_11_150200) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -37,6 +37,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_06_100100) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "api_tokens", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "name", null: false
+    t.string "token_digest", null: false
+    t.string "scope", default: "reading_sync", null: false
+    t.datetime "last_used_at"
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token_digest"], name: "index_api_tokens_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_api_tokens_on_user_id"
   end
 
   create_table "book_club_members", force: :cascade do |t|
@@ -162,6 +175,22 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_06_100100) do
     t.integer "page_count"
   end
 
+  create_table "device_pairings", force: :cascade do |t|
+    t.string "device_code_digest", null: false
+    t.string "user_code", null: false
+    t.string "device_name", null: false
+    t.integer "user_id"
+    t.integer "status", default: 0, null: false
+    t.datetime "expires_at", null: false
+    t.datetime "last_polled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["device_code_digest"], name: "index_device_pairings_on_device_code_digest", unique: true
+    t.index ["expires_at"], name: "index_device_pairings_on_expires_at"
+    t.index ["user_code"], name: "index_device_pairings_on_pending_user_code", unique: true, where: "status = 0"
+    t.index ["user_id"], name: "index_device_pairings_on_user_id"
+  end
+
   create_table "discussion_questions", force: :cascade do |t|
     t.integer "book_read_id", null: false
     t.integer "status", default: 0, null: false
@@ -242,6 +271,58 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_06_100100) do
     t.index ["user_id"], name: "index_ratings_on_user_id"
   end
 
+  create_table "reading_books", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "book_key", null: false
+    t.string "title"
+    t.string "authors"
+    t.string "series"
+    t.float "series_index"
+    t.string "language"
+    t.integer "page"
+    t.integer "total_pages"
+    t.float "percent"
+    t.datetime "first_read_at"
+    t.datetime "last_read_at"
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "book_key"], name: "index_reading_books_on_user_id_and_book_key", unique: true
+    t.index ["user_id", "last_read_at"], name: "index_reading_books_on_user_id_and_last_read_at"
+    t.index ["user_id"], name: "index_reading_books_on_user_id"
+  end
+
+  create_table "reading_events", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "reading_book_id", null: false
+    t.integer "api_token_id"
+    t.string "client_id", null: false
+    t.string "event", null: false
+    t.integer "page"
+    t.integer "total_pages"
+    t.float "percent"
+    t.datetime "occurred_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["api_token_id"], name: "index_reading_events_on_api_token_id"
+    t.index ["reading_book_id"], name: "index_reading_events_on_reading_book_id"
+    t.index ["user_id", "client_id"], name: "index_reading_events_on_user_id_and_client_id", unique: true
+    t.index ["user_id", "occurred_at"], name: "index_reading_events_on_user_id_and_occurred_at"
+  end
+
+  create_table "reading_highlights", force: :cascade do |t|
+    t.integer "reading_book_id", null: false
+    t.string "koreader_created", null: false
+    t.text "text"
+    t.text "note"
+    t.string "chapter"
+    t.integer "page"
+    t.string "color"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reading_book_id", "koreader_created"], name: "idx_on_reading_book_id_koreader_created_3f8b5b8902", unique: true
+  end
+
   create_table "review_likes", force: :cascade do |t|
     t.integer "review_id", null: false
     t.integer "user_id", null: false
@@ -310,6 +391,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_06_100100) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "api_tokens", "users"
   add_foreign_key "book_club_members", "book_clubs"
   add_foreign_key "book_club_members", "users"
   add_foreign_key "book_clubs", "users", column: "owner_id"
@@ -325,6 +407,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_06_100100) do
   add_foreign_key "book_swaps", "book_reads"
   add_foreign_key "book_tags", "books"
   add_foreign_key "book_tags", "tags"
+  add_foreign_key "device_pairings", "users"
   add_foreign_key "discussion_questions", "book_reads"
   add_foreign_key "discussion_questions", "users"
   add_foreign_key "membership_requests", "book_clubs"
@@ -339,6 +422,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_06_100100) do
   add_foreign_key "question_translations", "discussion_questions"
   add_foreign_key "ratings", "books"
   add_foreign_key "ratings", "users"
+  add_foreign_key "reading_books", "users"
+  add_foreign_key "reading_events", "api_tokens"
+  add_foreign_key "reading_events", "reading_books"
+  add_foreign_key "reading_events", "users"
+  add_foreign_key "reading_highlights", "reading_books"
   add_foreign_key "review_likes", "reviews"
   add_foreign_key "review_likes", "users"
   add_foreign_key "reviews", "books"

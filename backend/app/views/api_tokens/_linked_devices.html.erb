@@ -1,0 +1,43 @@
+<%# Settings → Linked devices: e-readers that sync reading progress (KOReader). %>
+<%
+  panel = "rounded-2xl border border-border bg-surface"
+  focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  tokens = user.api_tokens.active.order(created_at: :desc)
+%>
+<section id="settings-devices" aria-labelledby="settings-devices-heading" class="mt-6 <%= panel %>">
+  <div class="p-5 sm:p-6">
+    <h2 id="settings-devices-heading" class="title text-lg font-bold text-content"><%= t("linked_devices.title") %></h2>
+    <p class="mt-1 text-sm text-content-subtle"><%= t("linked_devices.lede") %></p>
+  </div>
+
+  <% if tokens.any? %>
+    <ul class="divide-y divide-border border-t border-border">
+      <% tokens.each do |token| %>
+        <li class="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
+          <div class="min-w-0">
+            <p class="truncate text-sm font-medium text-content"><%= token.name %></p>
+            <p class="mt-1 text-xs text-content-muted">
+              <%= t("linked_devices.linked_on", date: l(token.created_at.to_date, format: :long)) %>
+              ·
+              <%= token.last_used_at ? t("linked_devices.last_synced", time: time_ago_in_words(token.last_used_at)) : t("linked_devices.never_synced") %>
+            </p>
+          </div>
+          <%= button_to t("linked_devices.revoke"), api_token_path(token), method: :delete,
+                form: { class: "shrink-0", data: { turbo_confirm: t("linked_devices.revoke_confirm", name: token.name) } },
+                class: "inline-flex min-h-11 items-center rounded-lg border border-error/40 px-3 py-2 text-sm font-medium text-error transition-colors hover:border-error hover:bg-error/5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error" %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="border-t border-border px-5 py-4 text-sm text-content-subtle sm:px-6"><%= t("linked_devices.none") %></p>
+  <% end %>
+
+  <div class="flex flex-col-reverse gap-2 border-t border-border px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+    <% if tokens.any? %>
+      <%= link_to t("linked_devices.stats"), reading_stats_path,
+            class: "btn-secondary w-full justify-center sm:w-auto #{focus}" %>
+    <% end %>
+    <%= link_to t("linked_devices.link_new"), link_device_path,
+          class: "btn-secondary w-full justify-center sm:w-auto #{focus}" %>
+  </div>
+</section>

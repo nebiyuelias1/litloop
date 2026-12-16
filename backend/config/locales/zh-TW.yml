@@ -581,3 +581,69 @@ zh-TW:
             photo:
               invalid_type: "必須是 JPEG、PNG、WEBP 或 GIF 圖片"
               too_large: "太大了（最大 5 MB）"
+  linked_devices:
+    title: "已連結的裝置"
+    lede: "執行 KOReader、同步你的閱讀進度和畫線的電子閱讀器。"
+    linked_on: "%{date} 連結"
+    last_synced: "%{time}前同步"
+    never_synced: "尚未同步"
+    revoke: "取消連結"
+    revoke_confirm: "取消連結 %{name}？重新連結前它將停止同步。"
+    none: "還沒有連結任何裝置。"
+    link_new: "連結裝置"
+    stats: "閱讀統計"
+  api_tokens:
+    destroy:
+      revoked: "已取消連結 %{name}。"
+  device_links:
+    expired: "此代碼已過期或已被使用。請在裝置上重新開始連結。"
+    new:
+      title: "連結電子閱讀器"
+      lede: "在電子閱讀器的 LitLoop 選單中選擇「連結裝置」後，它會顯示一組代碼。在這裡輸入該代碼，即可將其連結到你的帳號。"
+      code_label: "裝置上顯示的代碼"
+      code_hint: "8 個字母和數字，例如 ABCD-EFGH。不區分大小寫。"
+      continue: "繼續"
+      help: "代碼 10 分鐘後過期。如果已過期，請在電子閱讀器上再次選擇「連結裝置」取得新代碼。"
+    create:
+      invalid_code: "此代碼與任何等待連結的裝置都不相符。請檢查後再試一次。"
+    confirm:
+      title: "連結此裝置？"
+      device: "裝置"
+      can: "它會將閱讀進度和畫線加入 %{name} 的 LitLoop 帳號。"
+      cannot: "它無法查看或更改你帳號中的其他任何內容。"
+      unlink_later: "你可以隨時在設定中取消連結。"
+      only_if_yours: "僅在你剛剛於自己的裝置上開始連結時才核准。"
+      approve: "核准"
+      deny: "拒絕"
+    deny:
+      denied: "未連結 %{name}。"
+    done:
+      title: "已連結！"
+      lede: "%{name} 將在幾秒內完成連結，並開始同步你的閱讀。"
+      settings: "查看已連結的裝置"
+  reading_stats:
+    show:
+      title: "閱讀統計"
+      lede: "來自你連結的電子閱讀器。日期依你的時區計算。"
+      not_linked: "連結執行 KOReader 的 Kobo 或其他電子閱讀器，即可在這裡查看你的閱讀。"
+      link_device: "連結裝置"
+      current_streak: "目前連續天數"
+      longest_streak: "最長連續天數"
+      finished_this_year: "今年讀完"
+      days:
+        one: "%{count} 天"
+        other: "%{count} 天"
+      activity:
+        one: "過去一年有 %{count} 天在閱讀"
+        other: "過去一年有 %{count} 天在閱讀"
+      activity_label:
+        one: "閱讀活動：過去一年有 %{count} 天有進度"
+        other: "閱讀活動：過去一年有 %{count} 天有進度"
+      progress: "一本書的 %{percent}"
+      no_reading: "沒有閱讀"
+      currently_reading: "正在閱讀"
+      estimated_finish: "依目前進度將於 %{date} 讀完"
+      nothing_current: "過去 30 天沒有在讀的書。"
+      finished: "已讀完"
+      nothing_finished: "還沒有讀完的書。"
+      untitled: "無標題"

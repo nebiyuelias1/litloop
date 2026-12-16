@@ -37,6 +37,8 @@ Rails.application.routes.draw do
     delete "users/profile/photo", to: "users/registrations#remove_photo", as: :user_profile_photo
     post "users/password/setup", to: "users/registrations#send_password_setup", as: :user_password_setup
   end
+  # Settings → Linked devices (KOReader reading sync)
+  resources :api_tokens, path: "users/devices", only: [ :destroy ]
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
@@ -114,6 +116,20 @@ Rails.application.routes.draw do
     namespace :v1 do
       # GET /api/v1/auth/check - returns JSON about current authentication state
       get "auth/check", to: "auth#check"
+
+      # KOReader reading sync. Linking an e-reader (RFC 8628 device flow):
+      namespace :device do
+        resources :pairings, only: [ :create ]
+        post "token", to: "tokens#create"
+      end
+
+      # ...then syncing it, with the token as a Bearer header.
+      namespace :reading do
+        resources :events, only: [ :create ]
+        put "books/:book_id/highlights", to: "highlights#update", as: :book_highlights,
+          constraints: { book_id: /[^\/]+/ }, format: false
+        get "stats", to: "stats#show"
+      end
     end
   end
 
@@ -132,6 +148,17 @@ Rails.application.routes.draw do
     end
     get "profile", to: "users#show", as: :profile
   end
+
+  # Reading stats from a linked e-reader (KOReader).
+  get "reading", to: "reading_stats#show", as: :reading_stats
+
+  # Approving an e-reader's link code (see DevicePairing), on any phone.
+  get "link", to: "device_links#new", as: :link_device
+  post "link", to: "device_links#create"
+  get "link/confirm", to: "device_links#confirm", as: :confirm_link_device
+  post "link/approve", to: "device_links#approve", as: :approve_link_device
+  post "link/deny", to: "device_links#deny", as: :deny_link_device
+  get "link/done", to: "device_links#done", as: :linked_device
 
   resources :configurations, only: [] do
     get :ios_v1, on: :collection
