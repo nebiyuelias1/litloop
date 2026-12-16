@@ -452,4 +452,98 @@ class BookClubsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "a#schedule_another_session", count: 0
   end
+
+  test "creates a club with a city and the online flag" do
+    sign_in @user
+    @club_params[:book_club].merge!(city: "taipei", online: "1")
+
+    post book_clubs_url, params: @club_params
+
+    club = BookClub.last
+    assert_equal "taipei", club.city
+    assert club.online?
+  end
+
+  test "rejects a city outside the curated list" do
+    sign_in @user
+    @club_params[:book_club][:city] = "atlantis"
+
+    assert_no_difference("BookClub.count") do
+      post book_clubs_url, params: @club_params
+    end
+
+    assert_response :unprocessable_entity
+  end
+
+  test "owner can clear a club's city by choosing the blank option" do
+    club = book_clubs(:one)
+    club.update!(city: "addis_ababa")
+    sign_in users(:one)
+
+    patch book_club_url(club), params: { book_club: { city: "" } }
+
+    assert_nil club.reload.city
+  end
+
+  test "edit form preselects the saved city and groups cities by country" do
+    club = book_clubs(:one)
+    club.update!(city: "tainan")
+    sign_in users(:one)
+
+    get edit_book_club_url(club)
+
+    assert_select "select[name='book_club[city]'] optgroup[label='Taiwan'] option[value='tainan'][selected]"
+    assert_select "select[name='book_club[city]'] optgroup[label='Ethiopia'] option[value='addis_ababa']"
+  end
+
+  test "index filters clubs by city across pages of the turbo stream" do
+    addis = BookClub.create!(name: "Addis Readers", owner: users(:one), city: "addis_ababa")
+    taipei = BookClub.create!(name: "Taipei Readers", owner: users(:one), city: "taipei")
+
+    get book_clubs_url(city: "addis_ababa", format: :turbo_stream), headers: { "Turbo-Frame" => "book_clubs_page1" }
+
+    assert_response :success
+    assert_includes response.body, "id=\"book_club_#{addis.id}\""
+    assert_not_includes response.body, "id=\"book_club_#{taipei.id}\""
+  end
+
+  test "index can filter to online clubs" do
+    online = BookClub.create!(name: "Remote Readers", owner: users(:one), online: true)
+    local = BookClub.create!(name: "Local Readers", owner: users(:one), city: "addis_ababa")
+
+    get book_clubs_url(city: "online", format: :turbo_stream), headers: { "Turbo-Frame" => "book_clubs_page1" }
+
+    assert_includes response.body, "id=\"book_club_#{online.id}\""
+    assert_not_includes response.body, "id=\"book_club_#{local.id}\""
+  end
+
+  test "city filter applies on top of the signed-in user's My Clubs filter" do
+    mine_here = BookClub.create!(name: "Mine Here", owner: @user, city: "addis_ababa")
+    mine_there = BookClub.create!(name: "Mine There", owner: @user, city: "taipei")
+    theirs_here = BookClub.create!(name: "Theirs Here", owner: users(:two), city: "addis_ababa")
+    sign_in @user
+
+    get book_clubs_url(filter: "my", city: "addis_ababa", format: :turbo_stream), headers: { "Turbo-Frame" => "book_clubs_page1" }
+
+    assert_includes response.body, "id=\"book_club_#{mine_here.id}\""
+    assert_not_includes response.body, "id=\"book_club_#{mine_there.id}\""
+    assert_not_includes response.body, "id=\"book_club_#{theirs_here.id}\""
+  end
+
+  test "index page keeps the chosen city selected and passes it to the lazy-loaded pages" do
+    get book_clubs_url(city: "taipei")
+
+    assert_response :success
+    assert_select "select[name='city'] optgroup[label='Taiwan'] option[value='taipei'][selected]"
+    assert_select "turbo-frame[src*='city=taipei']"
+  end
+
+  test "club card and page show the city and online marker" do
+    club = BookClub.create!(name: "Hybrid Readers", owner: users(:one), city: "taipei", online: true)
+
+    get book_club_url(club)
+
+    assert_response :success
+    assert_select "span", text: "Taipei · Online"
+  end
 end

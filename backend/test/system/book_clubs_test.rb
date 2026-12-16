@@ -177,4 +177,19 @@ class BookClubsTest < ApplicationSystemTestCase
     assert_selector "#book_club_show_join_button.btn"
     assert_selector "button[onclick*='members_dialog'] .-space-x-2 .w-6.h-6", visible: :all
   end
+
+  test "choosing a city in the filter reloads the list with only that city's clubs" do
+    BookClub.create!(name: "Addis Page Turners", owner: users(:two), city: "addis_ababa")
+    BookClub.create!(name: "Taipei Page Turners", owner: users(:two), city: "taipei")
+
+    visit book_clubs_path(filter: "all")
+    assert_text "Addis Page Turners"
+    assert_text "Taipei Page Turners"
+
+    select "Taipei", from: "city"
+
+    assert_text "Taipei Page Turners"
+    assert_no_text "Addis Page Turners"
+    assert_equal "taipei", Rack::Utils.parse_query(URI.parse(current_url).query)["city"]
+  end
 end

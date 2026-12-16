@@ -19,6 +19,23 @@
   rows: 4,
   error: @club.errors[:description] %>
 
+  <div class="space-y-3">
+    <%= render "components/select",
+    form: form,
+    name: :city,
+    label: t("club_city_label"),
+    options: City.grouped_options,
+    selected: @club.city,
+    prompt: t("club_city_prompt"),
+    hint: t("club_city_hint"),
+    error: @club.errors[:city] %>
+
+    <%= render "components/toggle",
+    form: form,
+    name: :online,
+    label: t("club_online_label") %>
+  </div>
+
   <%= render "components/file_input",
   form: form,
   name: :photo,

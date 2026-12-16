@@ -10,6 +10,7 @@ class BookClubsController < ApplicationController
       if is_my_clubs_filter_active
         @clubs = @clubs.where(id: @joined_club_ids).or(BookClub.where(owner_id: current_user.id))
       end
+      @clubs = @clubs.located_in(params[:city])
       set_page_and_extract_portion_from @clubs
 
       @next_page = @page.next_param
@@ -69,13 +70,13 @@ class BookClubsController < ApplicationController
   private
 
   def set_book_clubs
-    # TODO: Filter by city or have search by city, by name, topic mechanism
+    # TODO: Search by name or topic (the index filters by city via located_in)
     @joined_club_ids = current_user ? BookClubMember.where(user_id: current_user.id).pluck(:book_club_id) : []
     @clubs = BookClub.by_relevance.includes(members: { photo_attachment: :blob })
   end
 
   def club_params
-    params.require(:book_club).permit(:name, :description, :is_private, :application_form_url, :cover_photo, :photo)
+    params.require(:book_club).permit(:name, :description, :city, :online, :is_private, :application_form_url, :cover_photo, :photo)
   end
 
   def set_book_club

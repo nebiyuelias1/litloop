@@ -1,4 +1,32 @@
 zh-TW:
+  club_city_label: "城市"
+  club_city_prompt: "選擇城市"
+  club_city_hint: "俱樂部聚會的城市。成員可以依城市篩選俱樂部。"
+  club_online_label: "此俱樂部也在線上聚會"
+  club_online_badge: "線上"
+  club_city_filter_label: "依城市篩選俱樂部"
+  club_city_filter_all: "所有城市"
+  club_city_filter_online: "線上俱樂部"
+  countries:
+    ET: "衣索比亞"
+    TW: "台灣"
+  cities:
+    addis_ababa: "阿迪斯阿貝巴"
+    dire_dawa: "迪雷達瓦"
+    bahir_dar: "巴赫達爾"
+    hawassa: "阿瓦薩"
+    mekelle: "默克萊"
+    adama: "阿達馬"
+    gondar: "貢德爾"
+    jimma: "吉馬"
+    dessie: "德西"
+    taipei: "台北"
+    new_taipei: "新北"
+    taoyuan: "桃園"
+    taichung: "台中"
+    tainan: "台南"
+    kaohsiung: "高雄"
+    hsinchu: "新竹"
   reads_view:
     grain_label: "方塊顯示單位"
     grains:

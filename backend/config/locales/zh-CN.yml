@@ -1,4 +1,32 @@
 zh-CN:
+  club_city_label: "城市"
+  club_city_prompt: "选择城市"
+  club_city_hint: "俱乐部聚会的城市。成员可以按城市筛选俱乐部。"
+  club_online_label: "该俱乐部也在线上聚会"
+  club_online_badge: "线上"
+  club_city_filter_label: "按城市筛选俱乐部"
+  club_city_filter_all: "所有城市"
+  club_city_filter_online: "线上俱乐部"
+  countries:
+    ET: "埃塞俄比亚"
+    TW: "台湾"
+  cities:
+    addis_ababa: "亚的斯亚贝巴"
+    dire_dawa: "迪雷达瓦"
+    bahir_dar: "巴赫达尔"
+    hawassa: "阿瓦萨"
+    mekelle: "默克莱"
+    adama: "阿达马"
+    gondar: "贡德尔"
+    jimma: "吉马"
+    dessie: "德西"
+    taipei: "台北"
+    new_taipei: "新北"
+    taoyuan: "桃园"
+    taichung: "台中"
+    tainan: "台南"
+    kaohsiung: "高雄"
+    hsinchu: "新竹"
   reads_view:
     grain_label: "方块显示单位"
     grains:

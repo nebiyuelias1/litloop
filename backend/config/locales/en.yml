@@ -28,6 +28,34 @@
 #       enabled: "ON"
 
 en:
+  club_city_label: "City"
+  club_city_prompt: "Select a city"
+  club_city_hint: "Where the club meets. Members can filter clubs by city."
+  club_online_label: "This club also meets online"
+  club_online_badge: "Online"
+  club_city_filter_label: "Filter clubs by city"
+  club_city_filter_all: "All cities"
+  club_city_filter_online: "Online clubs"
+  countries:
+    ET: "Ethiopia"
+    TW: "Taiwan"
+  cities:
+    addis_ababa: "Addis Ababa"
+    dire_dawa: "Dire Dawa"
+    bahir_dar: "Bahir Dar"
+    hawassa: "Hawassa"
+    mekelle: "Mekelle"
+    adama: "Adama"
+    gondar: "Gondar"
+    jimma: "Jimma"
+    dessie: "Dessie"
+    taipei: "Taipei"
+    new_taipei: "New Taipei"
+    taoyuan: "Taoyuan"
+    taichung: "Taichung"
+    tainan: "Tainan"
+    kaohsiung: "Kaohsiung"
+    hsinchu: "Hsinchu"
   reads_view:
     grain_label: "Show squares as"
     grains:

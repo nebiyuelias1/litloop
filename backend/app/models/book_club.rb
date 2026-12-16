@@ -27,6 +27,19 @@ class BookClub < ApplicationRecord
     clubs.or(where(owner: user)).or(where(id: BookClubMember.where(user: user).select(:book_club_id)))
   }
 
+  # The clubs index filter: a City key, or ONLINE_FILTER for online clubs.
+  # Anything else (including blank) leaves the list unfiltered.
+  ONLINE_FILTER = "online".freeze
+  scope :located_in, ->(location) {
+    if location == ONLINE_FILTER
+      where(online: true)
+    elsif City.valid?(location)
+      where(city: location)
+    else
+      all
+    end
+  }
+
   scope :by_relevance, -> {
     now = connection.quote(Time.current)
     recent_window_start = connection.quote(90.days.ago)
@@ -53,7 +66,10 @@ class BookClub < ApplicationRecord
   MAX_PHOTO_SIZE = 5.megabytes
   ALLOWED_PHOTO_TYPES = %w[image/jpeg image/jpg image/png image/webp image/gif].freeze
 
+  normalizes :city, with: ->(city) { city.strip.presence }
+
   validates :name, presence: true
+  validates :city, inclusion: { in: City::KEYS }, allow_nil: true
   validates :application_form_url, presence: true, if: :is_private?
   validate :application_form_url_is_valid
   validate :acceptable_photo
