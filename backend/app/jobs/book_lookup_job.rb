@@ -42,7 +42,8 @@ class BookLookupJob < ApplicationJob
       published_at: result.published_at,
       page_count: result.page_count,
       source: result.source,
-      source_url: result.source_url
+      source_url: result.source_url,
+      source_categories: Array(result.categories)
     }
   end
 end
