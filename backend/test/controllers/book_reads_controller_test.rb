@@ -359,6 +359,17 @@ class BookReadsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#poll_voting span", text: /1 vote\s+50%/, count: 2
   end
 
+  test "a draw whose losing option was deleted shows no unfinished result line" do
+    end_voting
+    drawn = polls(:one).draw!
+    polls(:one).poll_options.where.not(id: drawn.id).destroy_all
+    sign_in @user
+
+    get book_club_book_read_url(@book_club, book_reads(:one))
+    assert_select "#poll_section"
+    assert_select "#poll_outcome", false
+  end
+
   test "only the club owner can draw" do
     end_voting
     sign_in users(:two)
