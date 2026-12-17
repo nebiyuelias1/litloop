@@ -11,6 +11,7 @@ Rails.application.routes.draw do
     end
     resources :book_clubs
     resources :book_club_members
+    resources :club_genres, only: :index
     resources :book_reads
     resources :polls
     resources :book_swaps
