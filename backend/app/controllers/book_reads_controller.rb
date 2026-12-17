@@ -3,7 +3,7 @@ class BookReadsController < ApplicationController
   before_action :set_book_club
   before_action :set_book_read, only: [ :show, :edit, :update, :finalize, :select_book, :draw ]
   before_action -> { authorize_club_owner!(@book_club) }, only: [ :new, :create, :edit, :update, :finalize, :select_book, :draw ]
-  before_action :set_unfinalized_poll, only: [ :finalize, :select_book, :draw ]
+  before_action :set_poll_to_finalize, only: [ :finalize, :select_book, :draw ]
 
   def index
     @tab = params[:tab] || "upcoming"
@@ -116,8 +116,7 @@ class BookReadsController < ApplicationController
     if @poll.finalize!(poll_option)
       redirect_to book_club_book_read_path(@book_club, @book_read), notice: t("book_read_finalized")
     else
-      @winning_options = @poll.winning_options
-      render :finalize, status: :unprocessable_content
+      redirect_to book_club_book_read_path(@book_club, @book_read), alert: t("poll_already_finalized")
     end
   rescue ActiveRecord::RecordInvalid
     @winning_options = @poll.winning_options
@@ -126,10 +125,11 @@ class BookReadsController < ApplicationController
 
   # Settles a tie at random, once.
   def draw
-    drawn = @poll.draw!
-    if drawn
+    if (drawn = @poll.draw!)
       redirect_to book_club_book_read_path(@book_club, @book_read),
         notice: t("poll_drawn", option: drawn.book&.title.presence || drawn.content)
+    elsif @poll.finalized?
+      redirect_to book_club_book_read_path(@book_club, @book_read), alert: t("poll_already_finalized")
     else
       redirect_to finalize_book_club_book_read_path(@book_club, @book_read), alert: t("poll_no_tie")
     end
@@ -137,11 +137,16 @@ class BookReadsController < ApplicationController
 
   private
 
-  def set_unfinalized_poll
+  # Only a poll whose voting has ended, and that isn't settled yet, can be finalized.
+  def set_poll_to_finalize
     @poll = @book_read.poll
-    return redirect_to(book_club_book_read_path(@book_club, @book_read), alert: t("poll_not_found")) unless @poll
+    problem =
+      if @poll.nil? then "poll_not_found"
+      elsif @poll.finalized? then "poll_already_finalized"
+      elsif @poll.active? then "poll_still_open"
+      end
 
-    redirect_to book_club_book_read_path(@book_club, @book_read), alert: t("poll_already_finalized") if @poll.finalized?
+    redirect_to book_club_book_read_path(@book_club, @book_read), alert: t(problem) if problem
   end
 
   def set_book_club

@@ -413,6 +413,7 @@ en:
 
   poll_finalize:
     intro: "Pick the book this session will read. The leading option is highlighted."
+    no_votes: "Nobody voted, so there's no leading book. Pick the one this session will read."
     tie:
       one: "%{options} are tied with 1 vote each."
       other: "%{options} are tied with %{count} votes each."
@@ -426,6 +427,7 @@ en:
   poll_drawn: "The draw picked %{option}."
   poll_no_tie: "There's no tie to draw from."
   poll_already_finalized: "This poll is already finalized."
+  poll_still_open: "Voting is still open. You can finalize the poll once it ends."
   poll_outcome:
     draw: "Won a random draw over %{others}"
     tie: "Tied with %{others}"

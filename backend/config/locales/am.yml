@@ -393,6 +393,7 @@ am:
       last_word_connector: "፣ እና "
   poll_finalize:
     intro: "ይህ ክፍለ ጊዜ የሚያነበውን መጽሐፍ ይምረጡ። የሚመራው አማራጭ ጎልቶ ይታያል።"
+    no_votes: "ማንም ድምፅ ስላልሰጠ የሚመራ መጽሐፍ የለም። ይህ ክፍለ ጊዜ የሚያነበውን ይምረጡ።"
     tie:
       one: "%{options} እያንዳንዳቸው 1 ድምፅ በማግኘት እኩል ናቸው።"
       other: "%{options} እያንዳንዳቸው %{count} ድምፅ በማግኘት እኩል ናቸው።"
@@ -406,6 +407,7 @@ am:
   poll_drawn: "ዕጣው %{option}ን መረጠ።"
   poll_no_tie: "ዕጣ የሚወጣበት እኩልነት የለም።"
   poll_already_finalized: "ይህ የድምፅ አሰጣጥ ቀድሞውኑ ተጠናቋል።"
+  poll_still_open: "ድምፅ መስጠቱ ገና አልተጠናቀቀም። ሲያበቃ ማጠናቀቅ ይችላሉ።"
   poll_outcome:
     draw: "%{others}ን በዕጣ አሸንፏል"
     tie: "ከ%{others} ጋር እኩል ወጥቷል"

@@ -379,6 +379,7 @@ zh-TW:
 
   poll_finalize:
     intro: "選出本次聚會要讀的書。領先的選項已醒目標示。"
+    no_votes: "沒有人投票，因此沒有領先的書。請選出本次聚會要讀的書。"
     tie:
       one: "%{options} 各得 1 票，打成平手。"
       other: "%{options} 各得 %{count} 票，打成平手。"
@@ -392,6 +393,7 @@ zh-TW:
   poll_drawn: "抽中了 %{option}。"
   poll_no_tie: "沒有平票，無需抽出。"
   poll_already_finalized: "此投票已確定。"
+  poll_still_open: "投票仍在進行中，結束後才能確定結果。"
   poll_outcome:
     draw: "隨機抽出中勝過 %{others}"
     tie: "與 %{others} 平票"
