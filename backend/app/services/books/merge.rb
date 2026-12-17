@@ -74,6 +74,7 @@ module Books
         )
 
         combine_authors
+        survivor.source_categories |= duplicate.source_categories
         survivor.save!
 
         move_associations
@@ -152,6 +153,11 @@ module Books
           rating.delete
         end
       end
+
+      # The survivor's genres now come from both books' categories, so the
+      # duplicate's own automatic ones go; a genre picked by hand stays so.
+      BookTag.auto.where(book_id: duplicate.id).delete_all
+      BookTag.where(book_id: survivor.id, tag_id: BookTag.where(book_id: duplicate.id).select(:tag_id)).update_all(source: "manual")
 
       # book_tags is unique per (book, tag), so only move tags the survivor lacks.
       survivor_tag_ids = BookTag.where(book_id: survivor.id).select(:tag_id)

@@ -37,6 +37,29 @@ class Books::MergeTest < ActiveSupport::TestCase
     assert_equal 5, old.reload.score
   end
 
+  test "derives genres from both books' categories, keeping the ones picked by hand" do
+    @survivor.book_tags.destroy_all
+    @duplicate.book_tags.destroy_all
+    @survivor.update!(source_categories: [ "History" ])
+    @duplicate.update!(source_categories: [ "Law" ])
+
+    merge
+
+    assert_equal %w[History Law], @survivor.reload.source_categories
+    assert_equal %w[History Law], @survivor.tags.pluck(:name).sort
+  end
+
+  test "a genre picked by hand on either book stays picked by hand" do
+    @survivor.book_tags.destroy_all
+    @duplicate.book_tags.destroy_all
+    @survivor.update!(source_categories: [ "History" ])
+    BookTag.create!(book: @duplicate, tag: Tag.find_by!(name: "History"))
+
+    merge
+
+    assert_equal [ [ "History", "manual" ] ], @survivor.book_tags.joins(:tag).pluck("tags.name", "book_tags.source")
+  end
+
   test "keeps the same tag only once" do
     BookTag.create!(book: @duplicate, tag: tags(:one))
     assert_nothing_raised { merge }

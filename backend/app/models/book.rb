@@ -27,6 +27,13 @@ class Book < ApplicationRecord
   after_save :sync_authors, if: -> { saved_change_to_author? && !@authors_picked }
   after_save { @authors_picked = false }
 
+  # Raw categories from the book's sources, kept as they came; its genre tags
+  # are derived from them. They can arrive from a search result's form, so cap them.
+  normalizes :source_categories, apply_to_nil: true, with: ->(categories) do
+    Array(categories).map { |category| category.to_s.squish.truncate(200) }.compact_blank.uniq.first(150)
+  end
+  after_save -> { Books::AssignGenres.call(self) }, if: :saved_change_to_source_categories?
+
   after_create_commit :create_in_book_fts
   # after_create_commit  :create_telegram_discussion
   after_update_commit :update_in_book_fts
