@@ -268,3 +268,20 @@
 .countries-map .countries-map-hit {
   fill: transparent;
 }
+
+/* Author gender split on the club Insights tab. Categorical slots validated
+   with the dataviz palette checker on the light surface (#fdfbf6): CVD and
+   normal-vision separation pass all pairs; gold is below 3:1, so the legend
+   always shows each value as text. "Not set yet" is no-data, not a category:
+   a neutral striped fill. */
+.viz-gender-woman { background-color: #b8473f; }
+.viz-gender-man { background-color: #2b7bba; }
+.viz-gender-nonbinary { background-color: #d9a01e; }
+.viz-gender-unknown {
+  background-color: color-mix(in srgb, var(--color-content-muted) 22%, transparent);
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-content-muted) 35%, transparent) 0 2px,
+    transparent 2px 6px
+  );
+}

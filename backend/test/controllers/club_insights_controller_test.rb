@@ -29,6 +29,7 @@ class ClubInsightsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "svg.countries-map path[data-code]", 0
     assert_select "#club_insights_no_books", /No books read so far/
+    assert_select "nav a[data-turbo-frame=club_insights_body]", 0, "no past meetups, no years to pick"
   end
 
   test "read books without a country don't say nothing was read" do
@@ -66,6 +67,60 @@ class ClubInsightsControllerTest < ActionDispatch::IntegrationTest
     book.update!(country_of_origin: nil)
     get book_url(book)
     assert_select "dl dt", text: "Author's country", count: 0
+  end
+
+  test "insights show reading stats and switch period inside the frame" do
+    past_read(Book.create!(title: "Things Fall Apart", author: "Chinua Achebe", page_count: 209))
+
+    get book_club_url(@club, tab: "insights")
+    assert_select "turbo-frame#club_insights_body #club_stats", /209/
+    assert_select "nav a[data-turbo-frame=club_insights_body]", 2, "All time and the club's only year"
+
+    get book_club_url(@club, tab: "insights", period: Time.current.year)
+    assert_select "nav a[data-turbo-frame=club_insights_body]", minimum: 2
+    assert_select "#club_stats", /Meetups by month/
+
+    get book_club_url(@club, tab: "insights", period: 1999)
+    assert_select "#club_stats", text: /Meetups by month/, count: 0
+  end
+
+  test "a year's new countries show as names, not markup" do
+    past_read(Book.create!(title: "Kokoro", author: "Natsume Soseki", country_of_origin: "JP"))
+
+    get book_club_url(@club, tab: "insights", period: 1.week.ago.year)
+
+    assert_select "#club_insights_new_countries [data-region-name-code-value=JP]", "Japan"
+    assert_select "#club_insights_new_countries", text: /<span/, count: 0
+  end
+
+  test "a year of sessions without books names the year" do
+    past_read(nil)
+
+    get book_club_url(@club, tab: "insights", period: 1.week.ago.year)
+
+    assert_select "#club_insights_no_books", /No books read in #{1.week.ago.year}/
+    assert_select "#club_insights_no_books", text: /so far|first meetup/, count: 0
+  end
+
+  test "a malformed period shows all time" do
+    past_read(Book.create!(title: "Kokoro", author: "Natsume Soseki"))
+
+    [ "period[]=2026", "period[a]=2026", "period=abc" ].each do |query|
+      get "#{book_club_path(@club)}?tab=insights&#{query}"
+      assert_response :success
+      assert_select "#stats_months", 0
+    end
+  end
+
+  test "in the apps, switching the period doesn't propose a new screen" do
+    past_read(Book.create!(title: "Kokoro", author: "Natsume Soseki"))
+    url = book_club_url(@club, tab: "insights", period: 1.week.ago.year)
+
+    get url
+    assert_select "nav a[data-turbo-frame=club_insights_body][data-turbo-action=advance]", minimum: 2
+    get url, headers: { "User-Agent" => "Hotwire Native Android; bridge-components: [session tab-bar]" }
+    assert_select "nav a[data-turbo-frame=club_insights_body]", minimum: 2
+    assert_select "nav a[data-turbo-action]", 0
   end
 
   private

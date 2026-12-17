@@ -61,6 +61,36 @@ class ClubInsightsSystemTest < ApplicationSystemTestCase
     assert_equal full, view_box_after_animation
   end
 
+  test "switching the period stays on the page, and a book still opens its own" do
+    past_read(Book.create!(title: "Kintu", author: "Jennifer Makumbi", country_of_origin: "UG"), at: 2.years.ago)
+    visit book_club_path(@club, tab: "insights")
+    page.execute_script("window.samePage = true")
+
+    year = 2.years.ago.year
+    click_link year.to_s
+    assert_text "Explored 1 country"
+    assert_selector "a[aria-current=page]", text: year.to_s
+    assert_includes current_url, "period=#{year}"
+    assert evaluate_script("window.samePage"), "only the frame reloads"
+
+    find("button[data-code=UG]").click
+    click_link "Kintu"
+    assert_current_path(/\/books\//)
+    assert_text "Jennifer Makumbi"
+  end
+
+  test "month bars keep their proportions next to the peak's number" do
+    book = Book.create!(title: "Kintu", author: "Jennifer Makumbi")
+    year = 1.year.ago.year
+    6.times { |i| past_read(book, at: Time.zone.local(year, 3, 1 + i, 12)) }
+    5.times { |i| past_read(book, at: Time.zone.local(year, 4, 1 + i, 12)) }
+    visit book_club_path(@club, tab: "insights", period: year)
+    assert_selector "#stats_months"
+
+    march, april = evaluate_script("[...document.querySelectorAll('#stats_months .bg-accent')].slice(2, 4).map((bar) => bar.getBoundingClientRect().height)")
+    assert_in_delta 5 / 6.0, april / march, 0.03
+  end
+
   test "a tiny country's tap area doesn't cover its shaded neighbours" do
     past_read(Book.create!(title: "Our Lady of the Nile", author: "Scholastique Mukasonga", country_of_origin: "RW"))
     past_read(Book.create!(title: "Kintu", author: "Jennifer Makumbi", country_of_origin: "UG"))
@@ -121,8 +151,8 @@ class ClubInsightsSystemTest < ApplicationSystemTestCase
     page.execute_script("document.querySelector('svg.countries-map').dispatchEvent(new PointerEvent('#{type}', #{options}))")
   end
 
-  def past_read(book)
-    BookRead.new(book: book, book_club: @club, host: users(:one), meetup_time: 1.week.ago, meetup_location: "Cafe")
+  def past_read(book, at: 1.week.ago)
+    BookRead.new(book: book, book_club: @club, host: users(:one), meetup_time: at, meetup_location: "Cafe")
       .save!(validate: false)
   end
 

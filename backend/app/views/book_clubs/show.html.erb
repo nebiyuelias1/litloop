@@ -50,7 +50,7 @@
   </section>
 
   <%= render "book_clubs/past_reads_panel", club: @club, past_reads: @past_reads %>
-  <%= render "book_clubs/insights_panel", club: @club, club_countries: @club_countries %>
+  <%= render "book_clubs/insights_panel", club: @club, stats: @club_stats, years: @insights_years %>
 </div>
 
 <%# Swapped by the join/leave/request turbo streams. The container exists only on this page, so stream updates are no-ops on carousels where the replaced card already carries its own dialog - no duplicate IDs. %>
