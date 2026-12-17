@@ -457,7 +457,7 @@ zh-TW:
       tile_ties: { one: "次平票", other: "次平票" }
       tile_draws: { one: "次隨機抽出", other: "次隨機抽出" }
       near_misses_heading: "差一點入選"
-      near_miss: "%{runner_up} 差點勝過 %{picked}"
+      near_miss_html: "%{runner_up} 差點勝過 %{picked}"
       near_miss_draw: "在隨機抽出中落選"
       near_miss_tie: "平票"
       near_miss_vote: "只差 1 票"

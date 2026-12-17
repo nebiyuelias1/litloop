@@ -491,7 +491,7 @@ en:
       tile_ties: { one: "tie", other: "ties" }
       tile_draws: { one: "random draw", other: "random draws" }
       near_misses_heading: "Near misses"
-      near_miss: "%{runner_up} almost beat %{picked}"
+      near_miss_html: "%{runner_up} almost beat %{picked}"
       near_miss_draw: "lost a random draw"
       near_miss_tie: "tied"
       near_miss_vote: "1 vote short"

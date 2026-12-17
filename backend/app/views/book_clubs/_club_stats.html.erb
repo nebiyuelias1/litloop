@@ -12,6 +12,14 @@
     end
   end
   book_title = ->(read) { read&.book&.title.presence || read&.display_title }
+  # A poll option's book, opened in a new tab; the apps open a new screen anyway.
+  option_link = lambda do |entry|
+    next entry.label unless entry.book
+
+    link_to entry.label, book_path(entry.book),
+      target: ("_blank" unless hotwire_native_app?), rel: "noopener",
+      class: "font-medium underline decoration-accent/40 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  end
   person = ->(user) { user.name.presence || user.username.presence || t("club_insights.stats_member") }
 %>
 <div id="club_stats" class="mt-10 space-y-10">
@@ -134,7 +142,7 @@
               end %>
             <li class="px-4 py-3 text-sm">
               <p class="text-content">
-                <%= s.call(:near_miss, runner_up: outcome.runner_ups.map(&:label).to_sentence, picked: outcome.picked.label) %>
+                <%= s.call(:near_miss_html, runner_up: to_sentence(outcome.runner_ups.map(&option_link)), picked: option_link.call(outcome.picked)) %>
               </p>
               <p class="text-xs text-content-muted"><%= how %> · <%= l(outcome.poll.book_read.meetup_time.to_date, format: :long) %></p>
             </li>

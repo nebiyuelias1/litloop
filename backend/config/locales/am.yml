@@ -471,7 +471,7 @@ am:
       tile_ties: { one: "እኩልነት", other: "እኩልነቶች" }
       tile_draws: { one: "ዕጣ", other: "ዕጣዎች" }
       near_misses_heading: "ለጥቂት ያመለጡ"
-      near_miss: "%{runner_up} %{picked}ን ለጥቂት ሊያሸንፍ ነበር"
+      near_miss_html: "%{runner_up} %{picked}ን ለጥቂት ሊያሸንፍ ነበር"
       near_miss_draw: "በዕጣ ተሸንፏል"
       near_miss_tie: "እኩል ወጥቷል"
       near_miss_vote: "በ1 ድምፅ ቀርቷል"
