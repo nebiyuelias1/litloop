@@ -377,6 +377,30 @@ zh-CN:
   swap_no_discussion: "换书会没有讨论问题。"
   schedule_another_session: "安排新的活动"
 
+  poll_finalize:
+    intro: "选出本次聚会要读的书。领先的选项已高亮显示。"
+    no_votes: "没有人投票，因此没有领先的书。请选出本次聚会要读的书。"
+    tie:
+      one: "%{options} 各得 1 票，打成平手。"
+      other: "%{options} 各得 %{count} 票，打成平手。"
+    draw_title: "交给运气"
+    draw_body: "从平票的书中随机抽取一本。只抽一次，结果会被记录，并直接选定这本书。"
+    draw_button: "随机抽取"
+    draw_confirm: "只能抽一次，无法重抽。现在抽取吗？"
+    or_choose: "或者自己选择"
+    leading: "领先"
+    finalize_button: "确定"
+  poll_drawn: "抽中了 %{option}。"
+  poll_no_tie: "没有平票，无需抽取。"
+  poll_already_finalized: "该投票已确定。"
+  poll_still_open: "投票仍在进行中，结束后才能确定结果。"
+  poll_outcome:
+    draw: "随机抽取中胜过 %{others}"
+    tie: "与 %{others} 平票"
+    organizer_choice: "由组织者选定"
+    runner_up:
+      one: "第二名：%{option}，少 1 票"
+      other: "第二名：%{option}，少 %{count} 票"
   club_insights:
     tab: "洞察"
     countries_heading: "已探索的国家"

@@ -104,6 +104,7 @@ Rails.application.routes.draw do
       member do
         get :finalize
         patch :select_book
+        post :draw
       end
     end
   end

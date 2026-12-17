@@ -274,6 +274,7 @@ class BookReadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should get finalize for owner" do
+    end_voting
     @book_read = book_reads(:one)
     sign_in @user
     get finalize_book_club_book_read_url(@book_club, @book_read)
@@ -282,6 +283,7 @@ class BookReadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should select book and finalize poll" do
+    end_voting
     @book_read = book_reads(:one)
     @poll = polls(:one)
     @option = poll_options(:one)
@@ -301,6 +303,78 @@ class BookReadsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal @option.book_id, @book_read.book_id
     assert_not_nil @poll.finalized_at
+  end
+
+  test "a tied poll can be drawn once from the finalize page" do
+    end_voting
+    @book_read = book_reads(:one)
+    sign_in @user
+
+    get finalize_book_club_book_read_url(@book_club, @book_read)
+    assert_select "#poll_draw form[action='#{draw_book_club_book_read_path(@book_club, @book_read)}']"
+
+    post draw_book_club_book_read_url(@book_club, @book_read)
+    assert_redirected_to book_club_book_read_url(@book_club, @book_read)
+    assert_match(/The draw picked/, flash[:notice])
+    assert polls(:one).reload.picked_by_draw?
+
+    post draw_book_club_book_read_url(@book_club, @book_read)
+    assert_equal "This poll is already finalized.", flash[:alert]
+
+    get book_club_book_read_url(@book_club, @book_read)
+    assert_select "#poll_outcome", /Won a random draw over/
+  end
+
+  test "a poll can't be finalized or drawn while voting is open" do
+    book_read = book_reads(:one)
+    sign_in @user
+
+    get finalize_book_club_book_read_url(@book_club, book_read)
+    assert_redirected_to book_club_book_read_url(@book_club, book_read)
+    post draw_book_club_book_read_url(@book_club, book_read)
+    assert_equal "Voting is still open. You can finalize the poll once it ends.", flash[:alert]
+    patch select_book_book_club_book_read_url(@book_club, book_read), params: { poll_option_id: poll_options(:one).id }
+
+    assert_not polls(:one).reload.finalized?
+  end
+
+  test "a poll nobody voted in offers no draw" do
+    end_voting
+    PollVote.where(poll_option: polls(:one).poll_options).delete_all
+    sign_in @user
+
+    get finalize_book_club_book_read_url(@book_club, book_reads(:one))
+    assert_select "#poll_draw", false
+    assert_select "input[type=radio][checked]", false
+    assert_select "p", /Nobody voted/
+  end
+
+  test "the vote breakdown of a finalized poll keeps the recorded votes" do
+    end_voting
+    polls(:one).draw!
+    poll_votes(:two).destroy!
+    sign_in @user
+
+    get book_club_book_read_url(@book_club, book_reads(:one))
+    assert_select "#poll_voting span", text: /1 vote\s+50%/, count: 2
+  end
+
+  test "a draw whose losing option was deleted shows no unfinished result line" do
+    end_voting
+    drawn = polls(:one).draw!
+    polls(:one).poll_options.where.not(id: drawn.id).destroy_all
+    sign_in @user
+
+    get book_club_book_read_url(@book_club, book_reads(:one))
+    assert_select "#poll_section"
+    assert_select "#poll_outcome", false
+  end
+
+  test "only the club owner can draw" do
+    end_voting
+    sign_in users(:two)
+    post draw_book_club_book_read_url(@book_club, book_reads(:one))
+    assert_not polls(:one).reload.finalized?
   end
 
   test "non-member cannot see meetup details of private club book read" do
@@ -532,5 +606,11 @@ class BookReadsControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
     get new_book_club_book_read_url(@book_club)
     assert_select "input[type=radio][name=selection_type]", count: 3
+  end
+
+  private
+
+  def end_voting
+    polls(:one).update_columns(end_date: 1.hour.ago)
   end
 end

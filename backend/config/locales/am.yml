@@ -386,6 +386,35 @@ am:
   swap_no_discussion: "የመፅሐፍ ልውውጥ የውይይት ጥያቄዎች የሉትም።"
   schedule_another_session: "ሌላ ክፍለ ጊዜ ያቅዱ"
 
+  support:
+    array:
+      words_connector: "፣ "
+      two_words_connector: " እና "
+      last_word_connector: "፣ እና "
+  poll_finalize:
+    intro: "ይህ ክፍለ ጊዜ የሚያነበውን መጽሐፍ ይምረጡ። የሚመራው አማራጭ ጎልቶ ይታያል።"
+    no_votes: "ማንም ድምፅ ስላልሰጠ የሚመራ መጽሐፍ የለም። ይህ ክፍለ ጊዜ የሚያነበውን ይምረጡ።"
+    tie:
+      one: "%{options} እያንዳንዳቸው 1 ድምፅ በማግኘት እኩል ናቸው።"
+      other: "%{options} እያንዳንዳቸው %{count} ድምፅ በማግኘት እኩል ናቸው።"
+    draw_title: "ዕድል ይወስን"
+    draw_body: "ከእኩል ከወጡት መጻሕፍት አንዱን በዕጣ ይምረጡ። ዕጣው አንድ ጊዜ ብቻ ይወጣል፣ ይመዘገባል፣ መጽሐፉንም ወዲያው ይመርጣል።"
+    draw_button: "በዕጣ ምረጥ"
+    draw_confirm: "ዕጣው አንድ ጊዜ ብቻ ነው የሚወጣው፣ መድገም አይቻልም። አሁን ይውጣ?"
+    or_choose: "ወይም ራስዎ ይምረጡ"
+    leading: "እየመራ ነው"
+    finalize_button: "አጠናቅቅ"
+  poll_drawn: "ዕጣው %{option}ን መረጠ።"
+  poll_no_tie: "ዕጣ የሚወጣበት እኩልነት የለም።"
+  poll_already_finalized: "ይህ የድምፅ አሰጣጥ ቀድሞውኑ ተጠናቋል።"
+  poll_still_open: "ድምፅ መስጠቱ ገና አልተጠናቀቀም። ሲያበቃ ማጠናቀቅ ይችላሉ።"
+  poll_outcome:
+    draw: "%{others}ን በዕጣ አሸንፏል"
+    tie: "ከ%{others} ጋር እኩል ወጥቷል"
+    organizer_choice: "በአዘጋጁ የተመረጠ"
+    runner_up:
+      one: "ሁለተኛ፦ %{option}፣ በ1 ድምፅ ዝቅ ብሎ"
+      other: "ሁለተኛ፦ %{option}፣ በ%{count} ድምፅ ዝቅ ብሎ"
   club_insights:
     tab: "ግንዛቤዎች"
     countries_heading: "የተዳሰሱ አገሮች"
