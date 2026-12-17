@@ -35,6 +35,10 @@ class ClubCountries
     @books.count { |book| book.country_codes.empty? }
   end
 
+  def books_read?
+    @books.any?
+  end
+
   def any?
     countries.any?
   end

@@ -47,10 +47,100 @@ class ClubInsightsSystemTest < ApplicationSystemTestCase
     assert_includes current_url, "tab=insights"
   end
 
+  test "the whole map can be shown again after going back to a zoomed map" do
+    visit book_club_path(@club, tab: "insights")
+    full = view_box
+    find("button[data-code=NG]").click
+    assert_operator view_box_after_animation[2], :<, full[2]
+    click_link "Things Fall Apart"
+    assert_current_path(/\/books\//)
+
+    page.go_back
+    assert_selector "svg.countries-map"
+    find("button[aria-label='Show the whole map']").click
+    assert_equal full, view_box_after_animation
+  end
+
+  test "switching the period stays on the page, and a book still opens its own" do
+    past_read(Book.create!(title: "Kintu", author: "Jennifer Makumbi", country_of_origin: "UG"), at: 2.years.ago)
+    visit book_club_path(@club, tab: "insights")
+    page.execute_script("window.samePage = true")
+
+    year = 2.years.ago.year
+    click_link year.to_s
+    assert_text "Explored 1 country"
+    assert_selector "a[aria-current=page]", text: year.to_s
+    assert_includes current_url, "period=#{year}"
+    assert evaluate_script("window.samePage"), "only the frame reloads"
+
+    find("button[data-code=UG]").click
+    click_link "Kintu"
+    assert_current_path(/\/books\//)
+    assert_text "Jennifer Makumbi"
+  end
+
+  test "a tiny country's tap area doesn't cover its shaded neighbours" do
+    past_read(Book.create!(title: "Our Lady of the Nile", author: "Scholastique Mukasonga", country_of_origin: "RW"))
+    past_read(Book.create!(title: "Kintu", author: "Jennifer Makumbi", country_of_origin: "UG"))
+    visit book_club_path(@club, tab: "insights")
+    assert_selector "svg path[data-code=UG]"
+
+    # A phone-width map, where Rwanda's tap area reaches across Uganda.
+    page.execute_script("document.querySelector('[data-controller=countries-map]').style.width = '330px'")
+    sleep 0.2
+    assert_equal "UG", code_at("path[data-code=UG]")
+    assert_equal "RW", code_at("g[data-code=RW] .countries-map-dot")
+  end
+
+  test "the map leaves page keys alone and only drags while the button is held" do
+    visit book_club_path(@club, tab: "insights")
+    full = view_box
+
+    assert_not key_handled?("ArrowDown"), "arrows scroll the page at world view"
+    assert_not key_handled?("+", ctrlKey: true), "Ctrl and + is the browser's zoom"
+    assert_not key_handled?("ArrowLeft", altKey: true), "Alt and Left is Back"
+
+    # Pressed on the map, released outside it.
+    pointer "pointerdown", x: 50, buttons: 1
+    assert key_handled?("+")
+    zoomed = view_box_after_animation
+    assert_operator zoomed[2], :<, full[2]
+    assert_selector "[data-native-prevent-pull-to-refresh] svg.countries-map"
+    pointer "pointermove", x: 150, buttons: 0
+    assert_equal zoomed, view_box
+    assert key_handled?("ArrowDown")
+
+    page.execute_script("document.querySelector('svg.countries-map').dispatchEvent(new WheelEvent('wheel', { deltaY: 50, bubbles: true, cancelable: true }))")
+    assert_match(/scroll/i, evaluate_script("document.querySelector('[data-countries-map-target=hint]').textContent"))
+  end
+
   private
 
-  def past_read(book)
-    BookRead.new(book: book, book_club: @club, host: users(:one), meetup_time: 1.week.ago, meetup_location: "Cafe")
+  # The country a click at the element's centre would select.
+  def code_at(selector)
+    evaluate_script(<<~JS)
+      (() => {
+        const el = document.querySelector("svg.countries-map #{selector}");
+        el.scrollIntoView({ block: "center" });
+        const box = el.getBoundingClientRect();
+        return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2).closest("[data-code]")?.dataset.code;
+      })()
+    JS
+  end
+
+  # Presses a key on the focused map; true when the map took it.
+  def key_handled?(key, **modifiers)
+    options = { key: key, bubbles: true, cancelable: true, **modifiers }.to_json
+    evaluate_script("!document.querySelector('[data-countries-map-target=viewport]').dispatchEvent(new KeyboardEvent('keydown', #{options}))")
+  end
+
+  def pointer(type, x:, buttons:)
+    options = { pointerId: 1, pointerType: "mouse", button: 0, buttons: buttons, clientX: x, clientY: 50, bubbles: true }.to_json
+    page.execute_script("document.querySelector('svg.countries-map').dispatchEvent(new PointerEvent('#{type}', #{options}))")
+  end
+
+  def past_read(book, at: 1.week.ago)
+    BookRead.new(book: book, book_club: @club, host: users(:one), meetup_time: at, meetup_location: "Cafe")
       .save!(validate: false)
   end
 

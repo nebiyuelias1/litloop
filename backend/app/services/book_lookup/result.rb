@@ -14,6 +14,9 @@ module BookLookup
     :source_url,
     :confidence,
     :candidates,
+    # Every provider result folded into this one by BookLookup::Merger,
+    # as [{ source:, source_url: }], best-ranked first.
+    :sources,
     keyword_init: true
   )
 end

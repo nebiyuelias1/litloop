@@ -379,6 +379,7 @@ zh-TW:
 
   poll_finalize:
     intro: "選出本次聚會要讀的書。領先的選項已醒目標示。"
+    no_votes: "沒有人投票，因此沒有領先的書。請選出本次聚會要讀的書。"
     tie:
       one: "%{options} 各得 1 票，打成平手。"
       other: "%{options} 各得 %{count} 票，打成平手。"
@@ -392,6 +393,7 @@ zh-TW:
   poll_drawn: "抽中了 %{option}。"
   poll_no_tie: "沒有平票，無需抽出。"
   poll_already_finalized: "此投票已確定。"
+  poll_still_open: "投票仍在進行中，結束後才能確定結果。"
   poll_outcome:
     draw: "隨機抽出中勝過 %{others}"
     tie: "與 %{others} 平票"
@@ -417,6 +419,8 @@ zh-TW:
     unmapped:
       one: "讀書會讀過的書中有 1 本尚未設定作者國籍。"
       other: "讀書會讀過的書中有 %{count} 本尚未設定作者國籍。"
+    no_books_title: "還沒有讀過的書"
+    no_books_body: "讀書會第一次聚會後，這裡會顯示洞察。"
     empty_title: "還沒有國家"
     empty_body: "讀書會讀過作者國籍已知的書後，這些國家會在這裡亮起。"
     zoom_in: "放大"

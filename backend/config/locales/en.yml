@@ -413,6 +413,7 @@ en:
 
   poll_finalize:
     intro: "Pick the book this session will read. The leading option is highlighted."
+    no_votes: "Nobody voted, so there's no leading book. Pick the one this session will read."
     tie:
       one: "%{options} are tied with 1 vote each."
       other: "%{options} are tied with %{count} votes each."
@@ -426,6 +427,7 @@ en:
   poll_drawn: "The draw picked %{option}."
   poll_no_tie: "There's no tie to draw from."
   poll_already_finalized: "This poll is already finalized."
+  poll_still_open: "Voting is still open. You can finalize the poll once it ends."
   poll_outcome:
     draw: "Won a random draw over %{others}"
     tie: "Tied with %{others}"
@@ -451,6 +453,8 @@ en:
     unmapped:
       one: "1 book the club read doesn't have its author's country yet."
       other: "%{count} books the club read don't have their author's country yet."
+    no_books_title: "No books read so far"
+    no_books_body: "Insights show up here after the club's first meetup."
     empty_title: "No countries yet"
     empty_body: "Once the club reads books with a known author's country, those countries light up here."
     zoom_in: "Zoom in"
@@ -667,6 +671,11 @@ en:
       show_password: "Show password"
       hide_password: "Hide password"
   activerecord:
+    models:
+      # Admin navigation label for the duplicate review queue.
+      book_duplicate_candidate:
+        one: "Duplicate book"
+        other: "Duplicate books"
     errors:
       models:
         user:

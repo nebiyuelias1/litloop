@@ -5,7 +5,7 @@
 <div class="max-w-2xl mx-auto mt-8">
   <div class="bg-surface p-8 rounded-lg shadow-sm border border-border mb-8">
     <h1 class="title title-lg text-content font-bold mb-4"><%= t("finalize_poll") %></h1>
-    <p class="text-content-subtle mb-6"><%= t("poll_finalize.intro") %></p>
+    <p class="text-content-subtle mb-6"><%= t(leader_ids.any? ? "poll_finalize.intro" : "poll_finalize.no_votes") %></p>
 
     <% if tied %>
       <section id="poll_draw" class="mb-8 rounded-lg border border-accent/30 bg-accent/5 p-5">

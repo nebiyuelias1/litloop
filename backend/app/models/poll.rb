@@ -24,9 +24,12 @@ class Poll < ApplicationRecord
     end_date.nil? || end_date.future?
   end
 
+  # The options with the most votes; none when nobody voted.
   def winning_options
     options_with_counts = poll_options.left_joins(:poll_votes).group("poll_options.id").select("poll_options.*, COUNT(poll_votes.id) AS votes_count")
     max_votes = options_with_counts.map { |o| o.votes_count }.max
+    return [] unless max_votes.to_i.positive?
+
     options_with_counts.select { |o| o.votes_count == max_votes }
   end
 
@@ -43,32 +46,38 @@ class Poll < ApplicationRecord
     poll_options.left_joins(:poll_votes).group("poll_options.id").count("poll_votes.id")
   end
 
+  # Option id => votes as they stood when the poll was finalized. Nil before
+  # that, and for polls finalized before this was recorded.
+  def recorded_vote_counts
+    results&.transform_keys(&:to_i) if finalized?
+  end
+
   # Picks option as the session's book. Records how (a sole leader is a
   # majority; anything else is the organizer's choice unless it came from
-  # #draw!) and snapshots the votes. Returns false if already finalized.
+  # #draw!) and snapshots the votes. Returns false if already finalized. The
+  # lock keeps a second request from replacing the first one's result.
   def finalize!(option, method: nil)
-    return false if finalized?
+    with_lock do
+      next false if finalized?
 
-    leaders = winning_options
-    method ||= leaders.size == 1 && leaders.first.id == option.id ? :majority : :organizer_choice
-    transaction do
+      leaders = winning_options
+      method ||= leaders.size == 1 && leaders.first.id == option.id ? :majority : :organizer_choice
       book_read.update!(book: option.book)
       update!(finalized_at: Time.current, selected_poll_option: option, selection_method: method, results: vote_counts)
+      true
     end
-    true
   end
 
   # Settles a tie by drawing one of the leading options at random, once: the
   # draw finalizes the poll, so reloading can't re-roll it. Returns the drawn
   # option, or nil when there's no tie or the poll is already finalized.
   def draw!
-    return if finalized?
+    with_lock do
+      next if finalized? || !tied?
 
-    leaders = winning_options
-    return if leaders.size < 2
-
-    drawn = leaders.sort_by(&:id)[SecureRandom.random_number(leaders.size)]
-    finalize!(drawn, method: :draw) && drawn
+      drawn = winning_options.sample(random: SecureRandom)
+      drawn if finalize!(drawn, method: :draw)
+    end
   end
 
   private

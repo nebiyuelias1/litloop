@@ -21,7 +21,7 @@ class PollOutcome
   # All options, most votes first.
   def ranking
     @ranking ||= begin
-      counts = recorded_counts || live_counts
+      counts = poll.recorded_vote_counts || poll.vote_counts
       poll.poll_options.map { |option| Entry.new(option: option, votes: counts[option.id].to_i) }
         .sort_by { |entry| [ -entry.votes, entry.option.id ] }
     end
@@ -35,8 +35,11 @@ class PollOutcome
     end
   end
 
+  # The options with the most votes; none when nobody voted.
   def leaders
-    top = ranking.first&.votes
+    top = ranking.first&.votes.to_i
+    return [] unless top.positive?
+
     ranking.select { |entry| entry.votes == top }
   end
 
@@ -81,15 +84,5 @@ class PollOutcome
 
   def total_votes
     ranking.sum(&:votes)
-  end
-
-  private
-
-  def recorded_counts
-    poll.results&.transform_keys(&:to_i)
-  end
-
-  def live_counts
-    poll.vote_counts
   end
 end

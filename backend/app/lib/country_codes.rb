@@ -44,6 +44,8 @@ module CountryCodes
     "Palestine" => "PS", "Panama" => "PA", "Papua New Guinea" => "PG", "Paraguay" => "PY",
     "Peru" => "PE", "Philippines" => "PH", "Poland" => "PL", "Portugal" => "PT",
     "Qatar" => "QA", "Romania" => "RO", "Russia" => "RU", "Rwanda" => "RW",
+    "Saint Kitts and Nevis" => "KN", "Saint Lucia" => "LC",
+    "Saint Vincent and the Grenadines" => "VC",
     "Samoa" => "WS", "San Marino" => "SM", "Sao Tome and Principe" => "ST",
     "Saudi Arabia" => "SA", "Senegal" => "SN", "Serbia" => "RS", "Seychelles" => "SC",
     "Sierra Leone" => "SL", "Singapore" => "SG", "Slovakia" => "SK", "Slovenia" => "SI",
@@ -56,6 +58,7 @@ module CountryCodes
     "Turkey" => "TR", "Turkmenistan" => "TM", "Tuvalu" => "TV", "Uganda" => "UG",
     "Ukraine" => "UA", "United Arab Emirates" => "AE", "United Kingdom" => "GB", "UK" => "GB",
     "United States" => "US", "United States of America" => "US", "USA" => "US", "US" => "US", "Uruguay" => "UY", "Uzbekistan" => "UZ", "Vanuatu" => "VU",
+    "Vatican City" => "VA",
     "Venezuela" => "VE", "Vietnam" => "VN", "Yemen" => "YE", "Zambia" => "ZM",
     "Zimbabwe" => "ZW", "Hong Kong" => "HK", "Macao" => "MO"
   }.freeze

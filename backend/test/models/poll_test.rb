@@ -57,9 +57,8 @@ class PollTest < ActiveSupport::TestCase
     user1 = users(:one)
     user2 = users(:two)
 
-    # Initially all are winners if no votes
-    assert_includes poll.winning_options, option1
-    assert_includes poll.winning_options, option2
+    # Nobody leads until someone votes
+    assert_empty poll.winning_options
 
     # Vote for option1
     PollVote.create!(poll_option: option1, user: user1)

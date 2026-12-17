@@ -1,0 +1,32 @@
+<style>
+  .dedupe-tabs { display: flex; gap: 0.25rem; padding: 0 2rem; border-bottom: 1px solid #dfe0e1; }
+  .dedupe-tabs a { padding: 0.75rem 1rem; color: #293f54; text-decoration: none; border-bottom: 3px solid transparent; }
+  .dedupe-tabs a[aria-current="page"] { border-bottom-color: #1976d2; font-weight: 600; }
+  .dedupe-table { width: 100%; border-collapse: collapse; }
+  .dedupe-table th, .dedupe-table td { padding: 0.75rem 1rem; border-bottom: 1px solid #edeeef; text-align: left; vertical-align: top; }
+  .dedupe-table th { font-size: 0.85rem; color: #555; font-weight: 600; }
+  .dedupe-score { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+  .dedupe-badge { display: inline-block; margin-left: 0.4rem; padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: #e7f3e8; color: #1e6b2a; }
+  .dedupe-badge--review { background: #fff4de; color: #7a4b00; }
+  .dedupe-reasons { margin: 0.25rem 0 0; padding: 0; list-style: none; font-size: 0.8rem; color: #666; }
+  .dedupe-reasons li { display: inline; }
+  .dedupe-reasons li + li::before { content: " · "; }
+  .dedupe-muted { color: #777; font-size: 0.85rem; }
+  .dedupe-pager { display: flex; justify-content: space-between; padding: 1rem 2rem; }
+  .dedupe-empty { padding: 2rem; color: #555; }
+
+  .dedupe-compare { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .dedupe-compare th, .dedupe-compare td { padding: 0.6rem 0.75rem; border-bottom: 1px solid #edeeef; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+  .dedupe-compare th[scope="row"] { width: 11rem; color: #555; font-weight: 600; font-size: 0.85rem; }
+  .dedupe-compare thead th { font-size: 0.95rem; }
+  .dedupe-compare label { display: flex; gap: 0.5rem; align-items: flex-start; cursor: pointer; }
+  .dedupe-compare input[type="radio"] { margin-top: 0.25rem; flex: none; }
+  .dedupe-compare td.is-same { color: #666; }
+  .dedupe-compare tr.is-differs th[scope="row"]::after { content: " ●"; color: #c77700; }
+  .dedupe-cover { width: 96px; height: 144px; object-fit: cover; border-radius: 4px; background: #f2f2f2; }
+  .dedupe-description { max-height: 12rem; overflow: auto; white-space: pre-line; }
+  .dedupe-blank { color: #aaa; font-style: italic; }
+  .dedupe-actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-top: 1.5rem; }
+  .dedupe-keep { background: #f4f8fd; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>

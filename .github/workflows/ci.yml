@@ -3,12 +3,42 @@ name: CI
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    paths:
-      - 'backend/**'
-      - '.github/workflows/ci.yml'
 
 jobs:
+  # "test" checks are required on main, so they must report on every pull
+  # request. A path filter on the trigger would leave them pending forever on
+  # PRs that don't touch the backend; skipped jobs count as passing instead.
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+    steps:
+      - id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files=$(gh api "repos/$REPO/compare/$BASE...$HEAD" --jq '.files[].filename')
+          # The compare API lists at most 300 files; past that, run to be safe.
+          if [ "$(printf '%s\n' "$files" | wc -l)" -ge 300 ] ||
+             printf '%s\n' "$files" | grep -qE '^(backend/|\.github/workflows/ci\.yml$)'; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "backend=false" >> "$GITHUB_OUTPUT"
+          fi
+
   test:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: self-hosted
     environment: staging
     env:
