@@ -1,0 +1,95 @@
+<% content_for(:title) { "Duplicate books" } %>
+<%= render "styles" %>
+
+<header class="main-content__header">
+  <h1 class="main-content__page-title">Duplicate books</h1>
+  <%= button_to "Scan for duplicates", scan_admin_book_duplicate_candidates_path, class: "button", form: { style: "display: inline" } %>
+</header>
+
+<nav class="dedupe-tabs" aria-label="Review status">
+  <% { "pending" => "To review", "dismissed" => "Not duplicates", "merged" => "Merged" }.each do |tab, label| %>
+    <%= link_to "#{label} (#{@counts.fetch(tab, 0)})",
+      admin_book_duplicate_candidates_path(status: tab),
+      "aria-current": (tab == @tab ? "page" : nil) %>
+  <% end %>
+</nav>
+
+<section class="main-content__body main-content__body--flush">
+  <% if @records.empty? %>
+    <p class="dedupe-empty">
+      <% if @tab == "pending" %>
+        Nothing to review. Run <strong>Scan for duplicates</strong> to look for new pairs.
+      <% else %>
+        Nothing here yet.
+      <% end %>
+    </p>
+  <% elsif @tab == "merged" %>
+    <table class="dedupe-table">
+      <thead>
+        <tr><th>Merged book</th><th>Into</th><th>By</th><th>When</th></tr>
+      </thead>
+      <tbody>
+        <% @records.each do |merge| %>
+          <% snapshot = merge.merged_book_snapshot %>
+          <% survivor = @survivors[merge.survivor_id] %>
+          <tr>
+            <td>
+              <%= snapshot["title"] %> <span class="dedupe-muted">#<%= merge.merged_book_id %></span>
+              <div class="dedupe-muted"><%= snapshot["author"] %> · <%= snapshot["source"].presence || "no source" %></div>
+            </td>
+            <td>
+              <% if survivor %>
+                <%= link_to survivor.title, admin_book_path(survivor) %>
+              <% else %>
+                <span class="dedupe-blank">deleted</span>
+              <% end %>
+              <span class="dedupe-muted">#<%= merge.survivor_id %></span>
+            </td>
+            <td><%= merge.merged_by&.to_s || "—" %></td>
+            <td class="dedupe-muted"><%= l merge.created_at, format: :short %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <table class="dedupe-table">
+      <thead>
+        <tr><th>Score</th><th>Book</th><th>Possible duplicate</th><th><span class="visually-hidden">Actions</span></th></tr>
+      </thead>
+      <tbody>
+        <% @records.each do |candidate| %>
+          <tr>
+            <td>
+              <span class="dedupe-score"><%= number_to_percentage(candidate.score * 100, precision: 0) %></span>
+              <% if @tab == "pending" %>
+                <span class="dedupe-badge <%= "dedupe-badge--review" unless likely?(candidate) %>"><%= likely?(candidate) ? "Likely" : "Check" %></span>
+              <% end %>
+            </td>
+            <% candidate.books.each do |book| %>
+              <td>
+                <strong><%= book.title %></strong> <span class="dedupe-muted">#<%= book.id %></span>
+                <div class="dedupe-muted"><%= book.author %><%= " · #{book.source}" if book.source.present? %></div>
+              </td>
+            <% end %>
+            <td>
+              <%= link_to (@tab == "pending" ? "Review" : "View"), admin_book_duplicate_candidate_path(candidate), class: "button" %>
+              <ul class="dedupe-reasons">
+                <% Array(candidate.reasons).each do |reason| %><li><%= reason %></li><% end %>
+              </ul>
+              <% if candidate.reviewed_by %>
+                <div class="dedupe-muted">by <%= candidate.reviewed_by.to_s %>, <%= l candidate.reviewed_at, format: :short %></div>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+
+  <% if @page_number > 1 || @next_page %>
+    <nav class="dedupe-pager" aria-label="Pages">
+      <span><%= link_to "← Previous", admin_book_duplicate_candidates_path(status: @tab, page: @page_number - 1) if @page_number > 1 %></span>
+      <span><%= link_to "Next →", admin_book_duplicate_candidates_path(status: @tab, page: @page_number + 1) if @next_page %></span>
+    </nav>
+  <% end %>
+</section>

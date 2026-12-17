@@ -451,6 +451,8 @@ en:
     unmapped:
       one: "1 book the club read doesn't have its author's country yet."
       other: "%{count} books the club read don't have their author's country yet."
+    no_books_title: "No books read so far"
+    no_books_body: "Insights show up here after the club's first meetup."
     empty_title: "No countries yet"
     empty_body: "Once the club reads books with a known author's country, those countries light up here."
     zoom_in: "Zoom in"
@@ -625,6 +627,11 @@ en:
       show_password: "Show password"
       hide_password: "Hide password"
   activerecord:
+    models:
+      # Admin navigation label for the duplicate review queue.
+      book_duplicate_candidate:
+        one: "Duplicate book"
+        other: "Duplicate books"
     errors:
       models:
         user:

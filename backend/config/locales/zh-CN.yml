@@ -417,6 +417,8 @@ zh-CN:
     unmapped:
       one: "读书会读过的书中有 1 本尚未设置作者国籍。"
       other: "读书会读过的书中有 %{count} 本尚未设置作者国籍。"
+    no_books_title: "还没有读过的书"
+    no_books_body: "读书会第一次聚会后，这里会显示洞察。"
     empty_title: "还没有国家"
     empty_body: "读书会读过作者国籍已知的书后，这些国家会在这里亮起。"
     zoom_in: "放大"

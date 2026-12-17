@@ -24,7 +24,8 @@ class BookLookupJob < ApplicationJob
     return Book.find_by(isbn: result.isbn) if result.isbn.present?
 
     if result.author.present?
-      Book.find_by(title: result.title, author: result.author)
+      # Books saved earlier joined co-authors with commas.
+      Book.find_by(title: result.title, author: [ result.author, result.author.gsub(" & ", ", ") ])
     else
       Book.find_by(title: result.title)
     end

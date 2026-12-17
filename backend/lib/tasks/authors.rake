@@ -1,7 +1,7 @@
 require "csv"
 
 namespace :authors do
-  desc "Link every book to Author records from its author string, and copy legacy book countries onto authors. Safe to re-run."
+  desc "Link every book to Author records from its author string, and copy book countries onto authors (single-author books only). Safe to re-run."
   task backfill: :environment do
     linked = 0
     Book.where.missing(:book_authors).find_each do |book|
@@ -10,16 +10,22 @@ namespace :authors do
     end
 
     copied = 0
+    unclear = []
     Book.where.not(country_of_origin: nil).includes(:authors).find_each do |book|
-      book.authors.each do |author|
-        next if author.country_code.present?
-
+      if book.authors.many?
+        # The book's one country may belong to only one of them.
+        unclear << book if book.authors.any? { |author| author.country_code.blank? }
+      elsif (author = book.authors.first) && author.country_code.blank?
         author.update!(country_code: book.country_of_origin)
         copied += 1
       end
     end
 
     puts "Linked #{linked} books; #{Author.count} authors. Copied #{copied} countries from books to authors."
+    unclear.each do |book|
+      warn "Set by hand, book #{book.id} (#{book.title}, #{book.country_of_origin}) has co-authors: " \
+        "#{book.authors.map { |author| "#{author.name} [#{author.id}]" }.join(", ")}"
+    end
   end
 
   desc "List authors of books clubs have read that lack a gender or country (the backfill worklist), as CSV"
@@ -38,6 +44,9 @@ namespace :authors do
     end
     warn "#{authors.length} authors to fill in. gender: #{Author.genders.keys.join("/")}; " \
       "country: ISO code (ET) or English name (Ethiopia). Then run: bin/rails \"authors:import[path/to/file.csv]\""
+
+    unlinked = Book.where.missing(:book_authors).where(id: BookRead.select(:book_id), country_of_origin: nil).pluck(:id)
+    warn "Club-read books with no known author or country (set their country in the book admin): #{unlinked.join(", ")}" if unlinked.any?
   end
 
   desc "Set authors' gender and country from a CSV with author_id, gender and country columns"

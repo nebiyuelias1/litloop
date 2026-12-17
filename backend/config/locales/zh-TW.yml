@@ -417,6 +417,8 @@ zh-TW:
     unmapped:
       one: "讀書會讀過的書中有 1 本尚未設定作者國籍。"
       other: "讀書會讀過的書中有 %{count} 本尚未設定作者國籍。"
+    no_books_title: "還沒有讀過的書"
+    no_books_body: "讀書會第一次聚會後，這裡會顯示洞察。"
     empty_title: "還沒有國家"
     empty_body: "讀書會讀過作者國籍已知的書後，這些國家會在這裡亮起。"
     zoom_in: "放大"
