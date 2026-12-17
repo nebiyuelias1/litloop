@@ -35,14 +35,17 @@
     <% if (months = stats.sessions_by_month) %>
       <% peak = months.values.max.to_i %>
       <h3 class="mt-6 text-sm font-semibold text-content"><%= s.call(:months_heading) %></h3>
-      <div class="mt-3" aria-hidden="true">
+      <%# The top margin leaves room for the peak's number, which sits above its
+          bar without taking any of the bar's height. %>
+      <div class="mt-7" id="stats_months" aria-hidden="true">
         <div class="flex h-24 items-end gap-1 border-b border-border">
           <% months.each do |month, count| %>
             <div class="flex h-full flex-1 flex-col justify-end" title="<%= "#{t("date.abbr_month_names")[month]}: #{count}" %>">
-              <% if count == peak && peak.positive? %>
-                <span class="mb-1 text-center text-[10px] font-semibold tabular-nums text-content"><%= count %></span>
-              <% end %>
-              <div class="rounded-t-[4px] bg-accent" style="height: <%= peak.positive? ? (count * 100.0 / peak).round : 0 %>%"></div>
+              <div class="relative rounded-t-[4px] bg-accent" style="height: <%= peak.positive? ? (count * 100.0 / peak).round : 0 %>%">
+                <% if count == peak && peak.positive? %>
+                  <span class="absolute inset-x-0 bottom-full mb-1 text-center text-[10px] font-semibold tabular-nums text-content"><%= count %></span>
+                <% end %>
+              </div>
             </div>
           <% end %>
         </div>

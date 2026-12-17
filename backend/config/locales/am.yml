@@ -435,6 +435,7 @@ am:
       other: "ክለቡ ካነበባቸው መጻሕፍት %{count} ገና የደራሲው አገር አልተመዘገበላቸውም።"
     no_books_title: "እስካሁን የተነበበ መጽሐፍ የለም"
     no_books_body: "ከክለቡ የመጀመሪያ ስብሰባ በኋላ ግንዛቤዎች እዚህ ይታያሉ።"
+    no_books_in_year: "በ%{year} የተነበበ መጽሐፍ የለም"
     empty_title: "ገና ምንም አገር የለም"
     empty_body: "ክለቡ የደራሲው አገር የታወቀ መጻሕፍትን ሲያነብ አገሮቹ እዚህ ይደምቃሉ።"
     zoom_in: "አጉላ"
@@ -452,7 +453,7 @@ am:
       tile_pages: { one: "ገጽ", other: "ገጾች" }
       tile_rereads: { one: "ድጋሚ ንባብ", other: "ድጋሚ ንባቦች" }
       pages_unknown: { one: "1 መጽሐፍ ገና የገጽ ብዛት የለውም።", other: "%{count} መጻሕፍት ገና የገጽ ብዛት የላቸውም።" }
-      new_countries: "በዚህ ዓመት አዲስ፦ %{countries}"
+      new_countries_html: "በዚህ ዓመት አዲስ፦ %{countries}"
       months_heading: "ስብሰባዎች በወር"
       languages_heading: "ቋንቋዎች"
       authors_heading: "ደራሲያን"

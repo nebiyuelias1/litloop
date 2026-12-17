@@ -79,6 +79,18 @@ class ClubInsightsSystemTest < ApplicationSystemTestCase
     assert_text "Jennifer Makumbi"
   end
 
+  test "month bars keep their proportions next to the peak's number" do
+    book = Book.create!(title: "Kintu", author: "Jennifer Makumbi")
+    year = 1.year.ago.year
+    6.times { |i| past_read(book, at: Time.zone.local(year, 3, 1 + i, 12)) }
+    5.times { |i| past_read(book, at: Time.zone.local(year, 4, 1 + i, 12)) }
+    visit book_club_path(@club, tab: "insights", period: year)
+    assert_selector "#stats_months"
+
+    march, april = evaluate_script("[...document.querySelectorAll('#stats_months .bg-accent')].slice(2, 4).map((bar) => bar.getBoundingClientRect().height)")
+    assert_in_delta 5 / 6.0, april / march, 0.03
+  end
+
   test "a tiny country's tap area doesn't cover its shaded neighbours" do
     past_read(Book.create!(title: "Our Lady of the Nile", author: "Scholastique Mukasonga", country_of_origin: "RW"))
     past_read(Book.create!(title: "Kintu", author: "Jennifer Makumbi", country_of_origin: "UG"))

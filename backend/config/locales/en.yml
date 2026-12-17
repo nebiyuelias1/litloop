@@ -455,6 +455,7 @@ en:
       other: "%{count} books the club read don't have their author's country yet."
     no_books_title: "No books read so far"
     no_books_body: "Insights show up here after the club's first meetup."
+    no_books_in_year: "No books read in %{year}"
     empty_title: "No countries yet"
     empty_body: "Once the club reads books with a known author's country, those countries light up here."
     zoom_in: "Zoom in"
@@ -472,7 +473,7 @@ en:
       tile_pages: { one: "page", other: "pages" }
       tile_rereads: { one: "re-read", other: "re-reads" }
       pages_unknown: { one: "1 book has no page count yet.", other: "%{count} books have no page count yet." }
-      new_countries: "New this year: %{countries}"
+      new_countries_html: "New this year: %{countries}"
       months_heading: "Meetups by month"
       languages_heading: "Languages"
       authors_heading: "Authors"

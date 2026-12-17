@@ -421,6 +421,7 @@ zh-CN:
       other: "读书会读过的书中有 %{count} 本尚未设置作者国籍。"
     no_books_title: "还没有读过的书"
     no_books_body: "读书会第一次聚会后，这里会显示洞察。"
+    no_books_in_year: "%{year} 年没有读过书"
     empty_title: "还没有国家"
     empty_body: "读书会读过作者国籍已知的书后，这些国家会在这里亮起。"
     zoom_in: "放大"
@@ -438,7 +439,7 @@ zh-CN:
       tile_pages: { one: "页", other: "页" }
       tile_rereads: { one: "次重读", other: "次重读" }
       pages_unknown: { one: "有 1 本书还没有页数。", other: "有 %{count} 本书还没有页数。" }
-      new_countries: "今年新增：%{countries}"
+      new_countries_html: "今年新增：%{countries}"
       months_heading: "每月聚会次数"
       languages_heading: "语言"
       authors_heading: "作者"

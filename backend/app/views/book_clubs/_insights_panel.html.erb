@@ -1,7 +1,8 @@
 <%#
   Insights tab panel: what the club reads and how. The period switch reloads
   only the turbo frame (and keeps ?period= in the URL); other links, such as
-  books, open as full pages.
+  books, open as full pages. The apps leave the URL alone: there, advancing it
+  would open another screen for every period.
   Locals:
     - club: BookClub
     - stats: ClubStats
@@ -16,7 +17,7 @@
           <% current = stats.year == year %>
           <%= link_to year || t("club_insights.stats.period_all"),
           book_club_path(club, tab: "insights", period: year),
-          data: { turbo_frame: "club_insights_body", turbo_action: "advance" },
+          data: { turbo_frame: "club_insights_body", turbo_action: ("advance" unless hotwire_native_app?) },
           aria: { current: (current ? "page" : nil) },
           class: "shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary #{current ? "border-content bg-content text-background" : "border-border bg-surface text-content-subtle hover:text-content"}" %>
         <% end %>
@@ -32,7 +33,7 @@
       </p>
       <% if (fresh = stats.new_countries).present? %>
         <p class="mt-1 text-sm text-content-subtle" id="club_insights_new_countries">
-          <%= t("club_insights.stats.new_countries",
+          <%= t("club_insights.stats.new_countries_html",
           countries: safe_join(fresh.map { |country| country_label(country.code) }, ", ")) %>
         </p>
       <% end %>
@@ -43,8 +44,10 @@
         <span class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent/10 text-accent">
           <%= render "shared/icons/library", classes: "h-7 w-7" %>
         </span>
-        <h3 class="mb-1 text-lg font-medium text-content"><%= t("club_insights.no_books_title") %></h3>
-        <p class="text-sm text-content-subtle"><%= t("club_insights.no_books_body") %></p>
+        <h3 class="mb-1 text-lg font-medium text-content"><%= stats.year ? t("club_insights.no_books_in_year", year: stats.year) : t("club_insights.no_books_title") %></h3>
+        <% unless stats.year %>
+          <p class="text-sm text-content-subtle"><%= t("club_insights.no_books_body") %></p>
+        <% end %>
       </div>
     <% else %>
       <div class="rounded-3xl border border-dashed border-border bg-surface p-8 text-center">
