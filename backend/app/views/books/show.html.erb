@@ -95,7 +95,7 @@
       <% if @book.tags.any? %>
         <ul class="mt-4 sm:mt-5 hidden sm:flex flex-wrap gap-2" aria-label="<%= t(".tags") %>">
           <% @book.tags.each do |tag| %>
-            <li class="rounded-lg border border-border bg-surface px-2 py-1 text-xs font-medium text-content-subtle"><%= tag.name %></li>
+            <li class="rounded-lg border border-border bg-surface px-2 py-1 text-xs font-medium text-content-subtle"><%= tag_label(tag.name) %></li>
           <% end %>
         </ul>
       <% end %>
@@ -107,7 +107,7 @@
       <% if @book.tags.any? %>
         <ul class="flex sm:hidden flex-wrap gap-2 -mt-2" aria-label="<%= t(".tags") %>">
           <% @book.tags.each do |tag| %>
-            <li class="rounded-lg border border-border bg-surface px-2 py-1 text-xs font-medium text-content-subtle"><%= tag.name %></li>
+            <li class="rounded-lg border border-border bg-surface px-2 py-1 text-xs font-medium text-content-subtle"><%= tag_label(tag.name) %></li>
           <% end %>
         </ul>
       <% end %>

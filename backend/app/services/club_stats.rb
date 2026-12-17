@@ -29,7 +29,7 @@ class ClubStats
       scope = club.book_reads.where(meetup_time: ...@now)
       scope = scope.where(meetup_time: period_range) if year
       scope.includes(
-        { book: :authors },
+        { book: [ :authors, :tags ] },
         { poll: [ :selected_poll_option, { poll_options: [ :book, :suggested_by ] } ] },
         { book_read_rsvps: :user },
         { discussion_questions: :user }
@@ -70,6 +70,16 @@ class ClubStats
   def languages
     codes = I18n.t("languages", locale: :en).to_h { |code, name| [ name.downcase, code.to_s ] }
     rank(books.filter_map { |book| book.language.presence }.map { |value| codes.fetch(value.downcase, value) })
+  end
+
+  # Genre => books, most first. A book can have several genres, so these add
+  # up to more than the books read.
+  def genres
+    @genres ||= rank(books.flat_map { |book| genres_of(book) })
+  end
+
+  def books_without_genre_count
+    books.count { |book| genres_of(book).empty? }
   end
 
   def countries
@@ -208,6 +218,10 @@ class ClubStats
   end
 
   private
+
+  def genres_of(book)
+    book.tags.filter_map { |tag| Genres[tag.name] }
+  end
 
   def period_range
     start = Time.zone.local(year)

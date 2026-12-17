@@ -142,4 +142,11 @@ class GenresTest < ActiveSupport::TestCase
     assert_equal Genres::ALL.size, Genres::NAMES.uniq.size
     Genres::NAMES.each { |name| assert_includes Genres.for([ name ]), name }
   end
+
+  test "every genre is named in every language" do
+    I18n.available_locales.each do |locale|
+      assert_empty Genres::ALL.reject { |genre| I18n.exists?("genres.#{genre.key}", locale) }, locale
+    end
+    Genres::ALL.each { |genre| assert_equal genre.name, I18n.t("genres.#{genre.key}", locale: :en) }
+  end
 end

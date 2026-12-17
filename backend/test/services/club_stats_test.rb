@@ -32,6 +32,20 @@ class ClubStatsTest < ActiveSupport::TestCase
     assert_equal [ 2026, 2025 ], ClubStats.years_for(@club, now: @now)
   end
 
+  test "genres count each book once, whatever else it's tagged" do
+    a = book("A")
+    b = book("B")
+    c = book("C")
+    a.update!(source_categories: [ "History", "Law" ])
+    b.update!(source_categories: [ "History" ])
+    b.tags << Tag.create!(name: "አማርኛ")
+    [ a, a, b, c ].each_with_index { |bk, i| read(bk, Time.zone.local(2026, 1, 1 + i)) }
+
+    s = stats
+    assert_equal [ [ "History", 2 ], [ "Law", 1 ] ], s.genres.map { [ _1.item.name, _1.count ] }
+    assert_equal 1, s.books_without_genre_count
+  end
+
   test "new countries are the ones not read before the year" do
     read(book("Old", author: "Writer NG", country: "NG"), Time.zone.local(2025, 5, 3))
     read(book("New", author: "Writer NG", country: "NG"), Time.zone.local(2026, 5, 3))
