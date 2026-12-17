@@ -123,6 +123,33 @@ class ClubInsightsControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav a[data-turbo-action]", 0
   end
 
+  test "near misses link to their books in a new tab" do
+    book_reads(:one).update_columns(meetup_time: 1.week.ago)
+    polls(:one).draw!
+    titles = [ books(:one), books(:two) ].map(&:title)
+
+    get book_club_url(@club, tab: "insights")
+    assert_select "#stats_polls_section li a[target=_blank]", 2 do |links|
+      assert_equal titles.sort, links.map(&:text).sort
+      assert_equal [ book_path(books(:one)), book_path(books(:two)) ].sort, links.map { |link| link["href"] }.sort
+    end
+
+    get book_club_url(@club, tab: "insights"), headers: { "User-Agent" => "Hotwire Native Android; bridge-components: [session tab-bar]" }
+    assert_select "#stats_polls_section li a", 2
+    assert_select "#stats_polls_section li a[target]", 0
+  end
+
+  test "a near miss without a book shows its name as plain text" do
+    book_reads(:one).update_columns(meetup_time: 1.week.ago)
+    poll_options(:one).update!(book: nil, content: "<b>Any</b> novella")
+    polls(:one).draw!
+
+    get book_club_url(@club, tab: "insights")
+    assert_select "#stats_polls_section li a", 1
+    assert_select "#stats_polls_section li b", 0
+    assert_select "#stats_polls_section li", /<b>Any<\/b> novella/
+  end
+
   private
 
   def past_read(book)
