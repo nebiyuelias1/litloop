@@ -29,6 +29,7 @@ class ClubInsightsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "svg.countries-map path[data-code]", 0
     assert_select "#club_insights_no_books", /No books read so far/
+    assert_select "nav a[data-turbo-frame=club_insights_body]", 0, "no past meetups, no years to pick"
   end
 
   test "read books without a country don't say nothing was read" do
@@ -73,7 +74,7 @@ class ClubInsightsControllerTest < ActionDispatch::IntegrationTest
 
     get book_club_url(@club, tab: "insights")
     assert_select "turbo-frame#club_insights_body #club_stats", /209/
-    assert_select "nav a[data-turbo-frame=club_insights_body]", 0, "a single year needs no switch"
+    assert_select "nav a[data-turbo-frame=club_insights_body]", 2, "All time and the club's only year"
 
     get book_club_url(@club, tab: "insights", period: Time.current.year)
     assert_select "nav a[data-turbo-frame=club_insights_body]", minimum: 2

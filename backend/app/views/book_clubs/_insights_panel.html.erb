@@ -11,7 +11,7 @@
 <% club_countries = stats.countries %>
 <section data-club-tabs-target="panel" data-tab="insights" hidden class="pt-5" id="club_insights">
   <%= turbo_frame_tag "club_insights_body", target: "_top" do %>
-    <% if years.size > 1 || stats.year %>
+    <% if years.any? %>
       <nav class="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1" aria-label="<%= t("club_insights.stats.period_label") %>">
         <% ([ nil ] + years).each do |year| %>
           <% current = stats.year == year %>
