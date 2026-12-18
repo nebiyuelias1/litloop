@@ -74,7 +74,9 @@ module Books
         )
 
         combine_authors
-        survivor.source_categories |= duplicate.source_categories
+        # Before saving the categories, which derives the survivor's genres.
+        combine_tags
+        survivor.source_categories = combined_categories
         survivor.save!
 
         move_associations
@@ -153,16 +155,30 @@ module Books
           rating.delete
         end
       end
+    end
 
-      # The survivor's genres now come from both books' categories, so the
-      # duplicate's own automatic ones go; a genre picked by hand stays so.
-      BookTag.auto.where(book_id: duplicate.id).delete_all
-      BookTag.where(book_id: survivor.id, tag_id: BookTag.where(book_id: duplicate.id).select(:tag_id)).update_all(source: "manual")
+    # Genres picked by hand on either book win over automatic ones. When nobody
+    # picked any, they are derived again from both books' categories.
+    def combine_tags
+      picked, automatic = [ survivor, duplicate ].partition(&:genres_picked?)
+      survivor.genres_curated = true if picked.any?
+      automatic.delete(survivor) if picked.empty?
+      BookTag.auto.where(book_id: automatic.map(&:id)).delete_all
+
+      duplicate_tags = BookTag.where(book_id: duplicate.id)
+      BookTag.where(book_id: survivor.id, tag_id: duplicate_tags.manual.select(:tag_id)).update_all(source: "manual")
 
       # book_tags is unique per (book, tag), so only move tags the survivor lacks.
       survivor_tag_ids = BookTag.where(book_id: survivor.id).select(:tag_id)
-      BookTag.where(book_id: duplicate.id).where.not(tag_id: survivor_tag_ids).update_all(book_id: survivor.id)
-      BookTag.where(book_id: duplicate.id).delete_all
+      duplicate_tags.where.not(tag_id: survivor_tag_ids).update_all(book_id: survivor.id)
+      duplicate_tags.delete_all
+    end
+
+    # Alternates between the books, so the cap on categories cuts both alike.
+    def combined_categories
+      mine, theirs = survivor.source_categories, duplicate.source_categories
+      longest = [ mine.size, theirs.size ].max
+      Array.new(longest) { |index| [ mine[index], theirs[index] ] }.flatten.compact.uniq
     end
 
     # Pairs that involved the duplicate now involve the survivor, so a three-way

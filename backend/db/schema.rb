@@ -193,6 +193,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_18_100000) do
     t.integer "page_count"
     t.string "country_of_origin"
     t.json "source_categories", default: [], null: false
+    t.boolean "genres_curated", default: false, null: false
   end
 
   create_table "discussion_questions", force: :cascade do |t|

@@ -29,6 +29,45 @@ class Books::AssignGenresTest < ActiveSupport::TestCase
     assert_equal [ [ "Self-Help", "manual" ] ], genres
   end
 
+  test "a genre an admin changes or removes is not put back" do
+    @book.update!(source_categories: [ "Law", "Business" ])
+    @book.update!(tag_ids: [ Tag.find_by!(name: "Law").id ]) # as the book form does
+    @book.update!(source_categories: [ "Law", "Business", "Laws" ])
+    assert_equal [ [ "Law", "auto" ] ], genres
+
+    @book.book_tags.reload.sole.destroy!
+    Books::AssignGenres.call(@book)
+    assert_empty genres
+  end
+
+  test "an automatic genre an admin edits becomes picked by hand" do
+    [ "Poetry", "አማርኛ" ].each do |name|
+      book = Book.create!(title: "Edited to #{name}", author: "A", source_categories: [ "Law" ])
+      book.book_tags.reload.sole.update!(tag: Tag.find_or_create_by!(name: name))
+      book.update!(source_categories: [ "Law", "Laws" ])
+      assert_equal [ [ name, "manual" ] ], book.book_tags.reload.joins(:tag).pluck("tags.name", "book_tags.source")
+    end
+  end
+
+  test "removing a tag that isn't a genre doesn't stop automatic genres" do
+    @book.tags << Tag.create!(name: "አማርኛ")
+    @book.update!(tag_ids: [])
+    @book.update!(source_categories: [ "Law" ])
+    assert_equal [ [ "Law", "auto" ] ], genres
+  end
+
+  test "an automatic genre that left the list goes away" do
+    BookTag.create!(book: @book, tag: Tag.create!(name: "Travel & Food"), source: :auto)
+    @book.update!(source_categories: [ "Travel" ])
+    assert_equal [ [ "Food & Travel", "auto" ] ], genres
+  end
+
+  test "a long joined catalogue category is kept whole" do
+    category = ([ "Place name" ] * 30 + [ "Law" ]).join("|")
+    @book.update!(source_categories: [ category ])
+    assert_equal [ category ], @book.reload.source_categories
+  end
+
   test "tags that aren't genres stay, and don't stop the genres" do
     @book.tags << Tag.create!(name: "አማርኛ")
     @book.update!(source_categories: [ "Business" ])
