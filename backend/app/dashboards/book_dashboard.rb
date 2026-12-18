@@ -27,6 +27,7 @@ class BookDashboard < Administrate::BaseDashboard
     isbn: Field::String,
     language: Field::String,
     page_count: Field::Number,
+    first_published_year: Field::Number,
     published_at: Field::Date,
     publisher: Field::String,
     ratings: Field::HasMany,
@@ -72,6 +73,7 @@ class BookDashboard < Administrate::BaseDashboard
     authors
     country_of_origin
     page_count
+    first_published_year
     published_at
     publisher
     tags
@@ -94,6 +96,7 @@ class BookDashboard < Administrate::BaseDashboard
     authors
     country_of_origin
     page_count
+    first_published_year
     published_at
     publisher
     tags

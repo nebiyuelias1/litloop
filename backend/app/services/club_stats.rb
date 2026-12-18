@@ -65,6 +65,14 @@ class ClubStats
     { total: known.sum, unknown_books: books.size - known.size }
   end
 
+  # The books by the decade they first came out; nil unless their years differ.
+  def timeline
+    return @timeline if defined?(@timeline)
+
+    timeline = BookTimeline.new(books)
+    @timeline = (timeline if timeline.any?)
+  end
+
   # Language code => books, most first. Some imports stored the English name
   # ("English") instead of the code.
   def languages

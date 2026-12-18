@@ -40,6 +40,18 @@ class ClubWrappedTest < ActiveSupport::TestCase
     assert_equal users(:two), slides[:people].data[:rsvpers].first.item
   end
 
+  test "the timeline slide needs two books with different first-published years" do
+    a, b = book("A"), book("B")
+    a.update!(first_published_year: 1915)
+    read(a, Time.zone.local(2026, 3, 7, 18))
+    read(b, Time.zone.local(2026, 4, 4, 18))
+    assert_not_includes wrapped(2026).slides.map(&:kind), :timeline
+
+    b.update!(first_published_year: 2022)
+    slide = wrapped(2026).slides.find { |s| s.kind == :timeline }
+    assert_equal 107, slide.data.span
+  end
+
   test "member slides are left out for people outside a private club" do
     session = read(book("A"), Time.zone.local(2026, 3, 7, 18))
     read(book("B"), Time.zone.local(2026, 4, 4, 18))

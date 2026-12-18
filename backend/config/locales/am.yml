@@ -438,6 +438,8 @@ am:
     countries_count: { one: "1 አገር", other: "%{count} አገሮች" }
     countries_regions: { one: "በ1 አህጉር", other: "በ%{count} አህጉራት" }
     countries_new_html: "በዚህ ዓመት አዲስ፦ %{countries}"
+    timeline_heading: "ወደ ኋላ በዘመን"
+    timeline_span: { one: "መጻሕፍታችሁ የ1 ዓመት ጊዜን ይሸፍናሉ", other: "መጻሕፍታችሁ የ%{count} ዓመታት ጊዜን ይሸፍናሉ" }
     authors_heading: "ያነበባችኋቸው ደራሲያን"
     authors_top: "%{author}ንም ማስቀመጥ አቃታችሁ።"
     loved_heading: "የአባላት ተወዳጅ"
@@ -472,6 +474,18 @@ am:
     image_failed: "ምስሉን መስራት አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
     link_copied: "ሊንኩ ተቀድቷል"
     replay: "እንደገና ተመልከት"
+  book_timeline:
+    heading: "በዘመናት ውስጥ"
+    span: { one: "የክለቡ መጻሕፍት የ1 ዓመት ጊዜን ይሸፍናሉ", other: "የክለቡ መጻሕፍት የ%{count} ዓመታት ጊዜን ይሸፍናሉ" }
+    select_hint: "የትኛው መጽሐፍ እንደሆነ ለማየት ይንኩት።"
+    oldest: "ቀዳሚው፦"
+    newest: "የቅርቡ፦"
+    book: "%{title} (%{year})"
+    decade: "%{decade}ዎቹ"
+    decade_bc: "%{decade}ዎቹ ዓ.ዓ."
+    year_bc: "%{year} ዓ.ዓ."
+    gap: { one: "1 ዓመት", other: "%{count} ዓመታት" }
+    undated: { one: "1 መጽሐፍ ገና መጀመሪያ የታተመበት ዓመት የለውም።", other: "%{count} መጻሕፍት ገና መጀመሪያ የታተሙበት ዓመት የላቸውም።" }
   club_insights:
     tab: "ግንዛቤዎች"
     countries_heading: "የተዳሰሱ አገሮች"

@@ -424,6 +424,8 @@ zh-TW:
     countries_count: { one: "1 個國家", other: "%{count} 個國家" }
     countries_regions: { one: "遍及 1 個大洲", other: "遍及 %{count} 個大洲" }
     countries_new_html: "今年新增：%{countries}"
+    timeline_heading: "還穿越了時間"
+    timeline_span: { one: "你們的書跨越了 1 年", other: "你們的書跨越了 %{count} 年" }
     authors_heading: "你們讀的是誰的文字"
     authors_top: "還有你們愛不釋手的 %{author}。"
     loved_heading: "成員最愛"
@@ -458,6 +460,18 @@ zh-TW:
     image_failed: "無法產生圖片，請再試一次。"
     link_copied: "連結已複製"
     replay: "再看一次"
+  book_timeline:
+    heading: "穿越時間"
+    span: { one: "讀書會的書跨越了 1 年", other: "讀書會的書跨越了 %{count} 年" }
+    select_hint: "點一本書，查看它是哪一本。"
+    oldest: "最早："
+    newest: "最新："
+    book: "%{title}（%{year}）"
+    decade: "%{decade}年代"
+    decade_bc: "西元前%{decade}年代"
+    year_bc: "西元前%{year}年"
+    gap: { one: "1 年", other: "%{count} 年" }
+    undated: { one: "有 1 本書還沒有首次出版年份。", other: "有 %{count} 本書還沒有首次出版年份。" }
   club_insights:
     tab: "洞察"
     countries_heading: "已探索的國家"

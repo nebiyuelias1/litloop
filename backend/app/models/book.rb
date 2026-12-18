@@ -9,6 +9,14 @@ class Book < ApplicationRecord
   # authors has one (see #country_codes).
   validates :country_of_origin, inclusion: { in: CountryCodes::CODES }, allow_nil: true
 
+  # The year the work first came out, checked by a person (books:missing_years).
+  # published_at is the edition's date, which can be decades later. Negative
+  # years are BC.
+  validates :first_published_year, allow_nil: true, numericality: {
+    only_integer: true, other_than: 0,
+    greater_than_or_equal_to: -3000, less_than_or_equal_to: ->(_) { Date.current.year + 1 }
+  }
+
   normalizes :country_of_origin, with: ->(code) { code.strip.upcase.presence }
 
   has_many :book_tags, dependent: :destroy

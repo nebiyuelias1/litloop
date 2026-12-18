@@ -445,6 +445,16 @@
   70%, 100% { transform: scale(3); opacity: 0; }
 }
 
+/* Timeline: a book falls onto its decade's pile as the year counter passes it. */
+.wrapped-drop {
+  animation: wrapped-drop 0.5s cubic-bezier(0.3, 1.3, 0.6, 1) both;
+  animation-delay: var(--drop-delay, 0ms);
+}
+
+@keyframes wrapped-drop {
+  from { opacity: 0; transform: translateY(-9rem) rotate(-6deg); }
+}
+
 /* The dice on the poll slide tumbles in. */
 .wrapped-dice {
   display: inline-block;

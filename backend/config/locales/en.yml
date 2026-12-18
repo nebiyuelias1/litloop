@@ -458,6 +458,8 @@ en:
     countries_count: { one: "1 country", other: "%{count} countries" }
     countries_regions: { one: "on 1 continent", other: "across %{count} continents" }
     countries_new_html: "New this year: %{countries}"
+    timeline_heading: "And back in time"
+    timeline_span: { one: "Your books span 1 year", other: "Your books span %{count} years" }
     authors_heading: "Whose words you read"
     authors_top: "And you couldn't put down %{author}."
     loved_heading: "The members' favorite"
@@ -492,6 +494,18 @@ en:
     image_failed: "Couldn't make the image. Please try again."
     link_copied: "Link copied"
     replay: "Watch again"
+  book_timeline:
+    heading: "Through time"
+    span: { one: "The club's books span 1 year", other: "The club's books span %{count} years" }
+    select_hint: "Tap a book to see what it is."
+    oldest: "Oldest:"
+    newest: "Newest:"
+    book: "%{title} (%{year})"
+    decade: "%{decade}s"
+    decade_bc: "%{decade}s BC"
+    year_bc: "%{year} BC"
+    gap: { one: "1 year", other: "%{count} years" }
+    undated: { one: "1 book has no first-published year yet.", other: "%{count} books have no first-published year yet." }
   club_insights:
     tab: "Insights"
     countries_heading: "Countries explored"

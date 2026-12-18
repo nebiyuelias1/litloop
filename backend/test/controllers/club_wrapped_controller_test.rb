@@ -23,6 +23,25 @@ class ClubWrappedControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "shows how far back the books go" do
+    { 3 => 1915, 4 => 2022 }.each do |month, year|
+      past_read(Time.zone.local(2026, month, 7, 18))
+      BookRead.last.update_columns(book_id: Book.create!(title: "Book #{year}", author: "Someone", page_count: 0, first_published_year: year).id)
+    end
+
+    get book_club_wrapped_url(@club, 2026)
+    assert_select "section[data-kind=timeline]", /span 107 years/ do
+      assert_select "[data-count-to='1915'][data-count-from='2026']", "1915"
+      assert_select ".wrapped-drop", 2
+    end
+
+    get book_club_url(@club, tab: "insights")
+    assert_select "#stats_timeline_section" do
+      assert_select "button[aria-label='Book 1915 (1915)']"
+      assert_select "li", /100 years/
+    end
+  end
+
   test "a year with fewer than two meetups has no Wrapped" do
     past_read(Time.zone.local(2026, 3, 7, 18))
 

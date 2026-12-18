@@ -88,6 +88,11 @@
     <% end %>
   </section>
 
+  <%# ---- When the books came out ---- %>
+  <% if (timeline = stats.timeline) %>
+    <%= render "book_clubs/book_timeline", timeline: timeline %>
+  <% end %>
+
   <%# ---- Authors ---- %>
   <% genders = stats.author_genders %>
   <% if genders.any? %>

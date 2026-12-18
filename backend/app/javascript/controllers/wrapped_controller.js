@@ -9,7 +9,8 @@ import WrappedAudio from "controllers/wrapped_audio";
 // - Music (WrappedAudio) starts with the first tap or key, grows slide by
 //   slide and can be muted; the choice is remembered. Visuals pulse with it
 //   through the --pulse custom property.
-// - Numbers marked data-count-to count up when their slide appears.
+// - Numbers marked data-count-to count up when their slide appears, from
+//   data-count-from (default 0); data-count-plain is for years (no separators).
 // - With prefers-reduced-motion there's no auto-advance, count-up or pulse.
 // - The story pauses (and the music stops) while the tab is in the background.
 const HOLD_MS = 220;
@@ -189,7 +190,7 @@ export default class extends Controller {
     this.frame = requestAnimationFrame((t) => this.tick(t));
   }
 
-  // Numbers count up from zero; the server renders the final value.
+  // Numbers roll to the final value, which the server renders.
   countUp(slide) {
     if (this.reducedMotion) return;
 
@@ -199,13 +200,16 @@ export default class extends Controller {
       if (!Number.isFinite(target) || target <= 0) return;
 
       const delay = Number(el.dataset.countDelay || 300);
+      const from = Number(el.dataset.countFrom || 0);
+      const duration = Number(el.dataset.countDuration || COUNT_MS);
+      const text = (n) => ("countPlain" in el.dataset ? String(n) : format.format(n));
       const start = performance.now() + delay;
-      el.textContent = format.format(0);
+      el.textContent = text(from);
       const step = (now) => {
-        if (slide.hidden) return (el.textContent = format.format(target));
-        const progress = Math.min(1, Math.max(0, (now - start) / COUNT_MS));
+        if (slide.hidden) return (el.textContent = text(target));
+        const progress = Math.min(1, Math.max(0, (now - start) / duration));
         const eased = 1 - (1 - progress) ** 3;
-        el.textContent = format.format(Math.round(target * eased));
+        el.textContent = text(Math.round(from + (target - from) * eased));
         if (progress < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);

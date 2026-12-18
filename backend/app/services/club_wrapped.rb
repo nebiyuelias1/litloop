@@ -40,6 +40,7 @@ class ClubWrapped
       slide(:intro, {}),
       slide(:totals, totals),
       slide(:countries, countries),
+      slide(:timeline, stats.timeline),
       slide(:authors, authors),
       slide(:loved, stats.most_loved_book),
       slide(:polls, polls),
