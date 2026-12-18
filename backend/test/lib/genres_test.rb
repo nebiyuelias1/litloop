@@ -71,7 +71,8 @@ class GenresTest < ActiveSupport::TestCase
   end
 
   test "extra whitespace doesn't change the genre" do
-    [ "Fiction and Fantasy", "Fiction and Fantasy ", "Fiction  and Fantasy\n", " Books|Fiction and Fantasy " ].each do |category|
+    [ "Fiction and Fantasy", "Fiction and Fantasy ", "Fiction  and Fantasy\n", " Books|Fiction and Fantasy ",
+      "Books|Fiction and Fantasy |Contemporary", "Books | Fiction and Fantasy | Contemporary" ].each do |category|
       assert_equal [ "Fiction" ], Genres.for([ category ]), category.inspect
     end
     assert_equal [ "History" ], Genres.for([ "Hugo Award Winner\nHistory" ])
@@ -100,6 +101,9 @@ class GenresTest < ActiveSupport::TestCase
     assert_equal [ "Fiction" ], Genres.for([ "Award-winning fiction" ])
     assert_equal [ "History" ], Genres.for([ "Award winning|History" ])
     assert_equal [ "History" ], Genres.for([ "Books|Hugo Award|History" ])
+    [ "Hugo Award Winner / History", "New York Times bestseller / History", "nyt:trade-fiction-paperback=2021-11-07 / History" ].each do |category|
+      assert_equal [ "History" ], Genres.for([ category ]), category
+    end
   end
 
   test "names and longer words that contain a genre word don't count" do

@@ -58,7 +58,7 @@ module Genres
 
   # Not about the book's genre, though some contain genre words.
   NOISE = /
-    collectibles | large\ type\ books | new\ york\ times[^|\n]* | nyt:[^|\n]* | award(?![-\ ]winning)[^|\n]*
+    collectibles | large\ type\ books | new\ york\ times[^|\/\n]* | nyt:[^|\/\n]* | award(?![-\ ]winning)[^|\/\n]*
   /ix
 
   # Says which side a book is on, not which genre.
@@ -95,7 +95,7 @@ module Genres
   # but as a path to one shelf: "Books|History|Military".
   def self.split(categories)
     Array(categories).flat_map do |category|
-      category = category.to_s.strip
+      category = category.to_s.strip.gsub(/\s*\|\s*/, "|")
       category.start_with?("Books|") ? [ category ] : category.split("|")
     end
   end
