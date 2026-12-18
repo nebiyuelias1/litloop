@@ -9,7 +9,7 @@ class FindBookGenresJob < ApplicationJob
 
   def perform(book_id)
     book = Book.find_by(id: book_id)
-    return if book.nil? || Genres.for(book.source_categories).any?
+    return if book.nil? || Books::FindCategories.settled?(book)
 
     Books::FindCategories.call(book)
   end
