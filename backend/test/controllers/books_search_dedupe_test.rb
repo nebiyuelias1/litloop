@@ -2,6 +2,7 @@ require "test_helper"
 
 class BooksSearchDedupeTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
+  include ActiveJob::TestHelper
 
   setup do
     Book.rebuild_search_index
@@ -39,8 +40,10 @@ class BooksSearchDedupeTest < ActionDispatch::IntegrationTest
   end
 
   test "saving a book we already have returns the existing one" do
-    assert_no_difference -> { Book.count } do
-      post books_path(format: :json), params: { book: { title: "ኦሮማይ።", author: "በአሉ ግርማ" } }
+    assert_no_enqueued_jobs only: FindBookGenresJob do
+      assert_no_difference -> { Book.count } do
+        post books_path(format: :json), params: { book: { title: "ኦሮማይ።", author: "በአሉ ግርማ" } }
+      end
     end
     assert_response :ok
     assert_equal @oromay.id, response.parsed_body["id"]
@@ -51,10 +54,11 @@ class BooksSearchDedupeTest < ActionDispatch::IntegrationTest
     assert_redirected_to book_path(@oromay)
   end
 
-  test "a new book is still created" do
+  test "a new book is still created, and its genres are looked up" do
     assert_difference -> { Book.count }, 1 do
       post books_path(format: :json), params: { book: { title: "Dune", author: "Frank Herbert" } }
     end
+    assert_enqueued_with job: FindBookGenresJob, args: [ Book.last.id ]
     assert_response :created
   end
 end

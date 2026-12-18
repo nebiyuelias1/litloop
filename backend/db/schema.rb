@@ -165,6 +165,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_18_120000) do
     t.integer "tag_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "source", default: "manual", null: false
     t.index ["book_id", "tag_id"], name: "index_book_tags_on_book_id_and_tag_id", unique: true
     t.index ["book_id"], name: "index_book_tags_on_book_id"
     t.index ["tag_id"], name: "index_book_tags_on_tag_id"
@@ -191,6 +192,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_18_120000) do
     t.string "author_romanized"
     t.integer "page_count"
     t.string "country_of_origin"
+    t.json "source_categories", default: [], null: false
+    t.boolean "genres_curated", default: false, null: false
     t.integer "first_published_year"
   end
 
