@@ -37,6 +37,66 @@ class Books::MergeTest < ActiveSupport::TestCase
     assert_equal 5, old.reload.score
   end
 
+  test "derives genres from both books' categories, keeping the ones picked by hand" do
+    BookTag.delete_all
+    @survivor.update!(source_categories: [ "History" ])
+    @duplicate.update!(source_categories: [ "Law" ])
+
+    merge
+
+    assert_equal %w[History Law], @survivor.reload.source_categories
+    assert_equal %w[History Law], @survivor.tags.pluck(:name).sort
+  end
+
+  test "a genre picked by hand on either book stays picked by hand" do
+    BookTag.delete_all
+    @survivor.update!(source_categories: [ "History" ])
+    BookTag.create!(book: @duplicate, tag: Tag.find_by!(name: "History"))
+
+    merge
+
+    assert_equal [ [ "History", "manual" ] ], @survivor.book_tags.joins(:tag).pluck("tags.name", "book_tags.source")
+  end
+
+  test "genres picked by hand on one book replace the other's automatic ones" do
+    { @survivor => @duplicate, @duplicate => @survivor }.each do |picked, automatic|
+      Book.transaction do
+        BookTag.delete_all
+        automatic.update!(source_categories: [ "Business" ])
+        picked.update!(source_categories: [ "Law" ])
+        picked.book_tags.reload.sole.update!(tag: Tag.find_or_create_by!(name: "Poetry"))
+
+        merge
+
+        @survivor.update!(source_categories: [ "History" ])
+        assert_equal [ [ "Poetry", "manual" ] ], @survivor.book_tags.reload.joins(:tag).pluck("tags.name", "book_tags.source")
+        raise ActiveRecord::Rollback
+      end
+      [ @survivor, @duplicate ].each(&:reload)
+    end
+  end
+
+  test "a genre removed by hand from the duplicate stays removed" do
+    BookTag.delete_all
+    @duplicate.update!(source_categories: [ "Law" ])
+    @duplicate.update!(tag_ids: [])
+
+    merge
+
+    assert_empty @survivor.reload.tags
+  end
+
+  test "the cap on categories leaves room for the duplicate's" do
+    BookTag.delete_all
+    @survivor.update!(source_categories: Array.new(150) { |i| "Place #{i}" })
+    @duplicate.update!(source_categories: [ "Law", "Criminal law" ])
+
+    merge
+
+    assert_equal 150, @survivor.reload.source_categories.size
+    assert_equal [ "Law" ], @survivor.tags.pluck(:name)
+  end
+
   test "keeps the same tag only once" do
     BookTag.create!(book: @duplicate, tag: tags(:one))
     assert_nothing_raised { merge }
