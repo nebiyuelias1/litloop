@@ -1,6 +1,8 @@
 <%#
   Insights tab panel: what the club reads and how. The period switch reloads
-  only the turbo frame (and keeps ?period= in the URL).
+  only the turbo frame (and keeps ?period= in the URL); other links, such as
+  books, open as full pages. The apps leave the URL alone: there, advancing it
+  would open another screen for every period.
   Locals:
     - club: BookClub
     - stats: ClubStats
@@ -8,14 +10,14 @@
 %>
 <% club_countries = stats.countries %>
 <section data-club-tabs-target="panel" data-tab="insights" hidden class="pt-5" id="club_insights">
-  <%= turbo_frame_tag "club_insights_body" do %>
-    <% if years.size > 1 || stats.year %>
+  <%= turbo_frame_tag "club_insights_body", target: "_top" do %>
+    <% if years.any? %>
       <nav class="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1" aria-label="<%= t("club_insights.stats.period_label") %>">
         <% ([ nil ] + years).each do |year| %>
           <% current = stats.year == year %>
           <%= link_to year || t("club_insights.stats.period_all"),
           book_club_path(club, tab: "insights", period: year),
-          data: { turbo_frame: "club_insights_body", turbo_action: "advance" },
+          data: { turbo_frame: "club_insights_body", turbo_action: ("advance" unless hotwire_native_app?) },
           aria: { current: (current ? "page" : nil) },
           class: "shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary #{current ? "border-content bg-content text-background" : "border-border bg-surface text-content-subtle hover:text-content"}" %>
         <% end %>
@@ -39,12 +41,22 @@
       </p>
       <% if (fresh = stats.new_countries).present? %>
         <p class="mt-1 text-sm text-content-subtle" id="club_insights_new_countries">
-          <%= t("club_insights.stats.new_countries",
+          <%= t("club_insights.stats.new_countries_html",
           countries: safe_join(fresh.map { |country| country_label(country.code) }, ", ")) %>
         </p>
       <% end %>
 
       <%= render "book_clubs/countries_map", countries: club_countries.countries %>
+    <% elsif !club_countries.books_read? %>
+      <div class="rounded-3xl border border-dashed border-border bg-surface p-8 text-center" id="club_insights_no_books">
+        <span class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent/10 text-accent">
+          <%= render "shared/icons/library", classes: "h-7 w-7" %>
+        </span>
+        <h3 class="mb-1 text-lg font-medium text-content"><%= stats.year ? t("club_insights.no_books_in_year", year: stats.year) : t("club_insights.no_books_title") %></h3>
+        <% unless stats.year %>
+          <p class="text-sm text-content-subtle"><%= t("club_insights.no_books_body") %></p>
+        <% end %>
+      </div>
     <% else %>
       <div class="rounded-3xl border border-dashed border-border bg-surface p-8 text-center">
         <svg class="mx-auto mb-4 h-12 w-12 text-content-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">

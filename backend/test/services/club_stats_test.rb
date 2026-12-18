@@ -67,7 +67,7 @@ class ClubStatsTest < ActiveSupport::TestCase
   test "people stats need permission to see the members" do
     session = read(book("A"), Time.zone.local(2026, 3, 1))
     BookReadRsvp.create!(book_read: session, user: users(:two), status: :going)
-    session.discussion_questions.create!(content: "Why?", user: users(:two))
+    session.discussion_questions.create!(content: "Why?", user: users(:two), status: :revealed)
 
     visible = stats(viewer: @host)
     assert_equal [ users(:two) ], visible.top_rsvpers.map(&:item)
@@ -79,6 +79,53 @@ class ClubStatsTest < ActiveSupport::TestCase
     assert_empty hidden.top_rsvpers
     assert_empty hidden.top_question_askers
     assert_equal 1.0, hidden.average_going, "aggregates stay"
+  end
+
+  test "a private club's polls and meetup places are only for its members" do
+    book_reads(:one).update_columns(meetup_time: Time.zone.local(2026, 3, 1))
+    polls(:one).draw!
+    2.times { |i| read(book("B#{i}"), Time.zone.local(2026, 4, 1 + i), "12 Secret Street") }
+    @club.update!(is_private: true, application_form_url: "https://example.com/form")
+
+    [ nil, users(:three) ].each do |outsider|
+      hidden = stats(viewer: outsider)
+      assert_nil hidden.polls
+      assert_empty hidden.near_misses
+      assert_nil hidden.favorite_location
+    end
+    assert_equal 1, stats.polls[:count]
+    assert_equal "12 Secret Street", stats.favorite_location.item
+  end
+
+  test "questions that aren't revealed yet don't count" do
+    session = read(book("A"), Time.zone.local(2026, 3, 1))
+    session.discussion_questions.create!(content: "Draft?", user: users(:two))
+    session.discussion_questions.create!(content: "Approved?", user: users(:two), status: :approved)
+
+    assert_empty stats.top_question_askers
+    assert_equal 0, stats.questions_count
+  end
+
+  test "a tie has no favorite day, place or author" do
+    read(book("A", author: "Writer A"), Time.zone.local(2026, 3, 7, 18), "Tomoca") # Saturday
+    read(book("B", author: "Writer B"), Time.zone.local(2026, 3, 10, 18), "Kaldi's") # Tuesday
+    assert_nil stats.favorite_weekday
+
+    read(book("C", author: "Writer A"), Time.zone.local(2026, 3, 14, 18), "Tomoca")
+    read(book("D", author: "Writer B"), Time.zone.local(2026, 3, 17, 18), "Kaldi's")
+    assert_nil stats.favorite_weekday
+    assert_nil stats.favorite_location
+    assert_nil stats.most_read_author
+  end
+
+  test "0 pages means unknown, and language names join their code" do
+    read(book("A", pages: 0, language: "English"), Time.zone.local(2026, 3, 1))
+    assert_nil stats.pages
+
+    read(book("B", pages: 120, language: "en"), Time.zone.local(2026, 3, 2))
+    read(book("C", language: "Multiple languages"), Time.zone.local(2026, 3, 3))
+    assert_equal({ total: 120, unknown_books: 2 }, stats.pages)
+    assert_equal [ [ "en", 2 ], [ "Multiple languages", 1 ] ], stats.languages.map { [ _1.item, _1.count ] }
   end
 
   test "rhythm and most loved book" do

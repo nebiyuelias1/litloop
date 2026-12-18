@@ -1,6 +1,5 @@
-// Saving and sharing images drawn on a canvas, and sharing links. Shared by
-// the meetup flyer (share_flyer_controller) and the club Wrapped card
-// (wrapped_share_controller). Not a Stimulus controller.
+// Saving and sharing images drawn on a canvas, and sharing links, for the club
+// Wrapped card (wrapped_share_controller). Not a Stimulus controller.
 
 export function downloadCanvas(canvas, filename) {
   const link = document.createElement("a");

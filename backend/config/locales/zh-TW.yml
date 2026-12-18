@@ -379,6 +379,7 @@ zh-TW:
 
   poll_finalize:
     intro: "選出本次聚會要讀的書。領先的選項已醒目標示。"
+    no_votes: "沒有人投票，因此沒有領先的書。請選出本次聚會要讀的書。"
     tie:
       one: "%{options} 各得 1 票，打成平手。"
       other: "%{options} 各得 %{count} 票，打成平手。"
@@ -392,6 +393,7 @@ zh-TW:
   poll_drawn: "抽中了 %{option}。"
   poll_no_tie: "沒有平票，無需抽出。"
   poll_already_finalized: "此投票已確定。"
+  poll_still_open: "投票仍在進行中，結束後才能確定結果。"
   poll_outcome:
     draw: "隨機抽出中勝過 %{others}"
     tie: "與 %{others} 平票"
@@ -474,6 +476,9 @@ zh-TW:
     unmapped:
       one: "讀書會讀過的書中有 1 本尚未設定作者國籍。"
       other: "讀書會讀過的書中有 %{count} 本尚未設定作者國籍。"
+    no_books_title: "還沒有讀過的書"
+    no_books_body: "讀書會第一次聚會後，這裡會顯示洞察。"
+    no_books_in_year: "%{year} 年沒有讀過書"
     empty_title: "還沒有國家"
     empty_body: "讀書會讀過作者國籍已知的書後，這些國家會在這裡亮起。"
     zoom_in: "放大"
@@ -491,7 +496,7 @@ zh-TW:
       tile_pages: { one: "頁", other: "頁" }
       tile_rereads: { one: "次重讀", other: "次重讀" }
       pages_unknown: { one: "有 1 本書還沒有頁數。", other: "有 %{count} 本書還沒有頁數。" }
-      new_countries: "今年新增：%{countries}"
+      new_countries_html: "今年新增：%{countries}"
       months_heading: "每月聚會次數"
       languages_heading: "語言"
       authors_heading: "作者"
@@ -509,7 +514,7 @@ zh-TW:
       tile_ties: { one: "次平票", other: "次平票" }
       tile_draws: { one: "次隨機抽出", other: "次隨機抽出" }
       near_misses_heading: "差一點入選"
-      near_miss: "%{runner_up} 差點勝過 %{picked}"
+      near_miss_html: "%{runner_up} 差點勝過 %{picked}"
       near_miss_draw: "在隨機抽出中落選"
       near_miss_tie: "平票"
       near_miss_vote: "只差 1 票"

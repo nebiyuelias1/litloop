@@ -379,6 +379,7 @@ zh-CN:
 
   poll_finalize:
     intro: "选出本次聚会要读的书。领先的选项已高亮显示。"
+    no_votes: "没有人投票，因此没有领先的书。请选出本次聚会要读的书。"
     tie:
       one: "%{options} 各得 1 票，打成平手。"
       other: "%{options} 各得 %{count} 票，打成平手。"
@@ -392,6 +393,7 @@ zh-CN:
   poll_drawn: "抽中了 %{option}。"
   poll_no_tie: "没有平票，无需抽取。"
   poll_already_finalized: "该投票已确定。"
+  poll_still_open: "投票仍在进行中，结束后才能确定结果。"
   poll_outcome:
     draw: "随机抽取中胜过 %{others}"
     tie: "与 %{others} 平票"
@@ -474,6 +476,9 @@ zh-CN:
     unmapped:
       one: "读书会读过的书中有 1 本尚未设置作者国籍。"
       other: "读书会读过的书中有 %{count} 本尚未设置作者国籍。"
+    no_books_title: "还没有读过的书"
+    no_books_body: "读书会第一次聚会后，这里会显示洞察。"
+    no_books_in_year: "%{year} 年没有读过书"
     empty_title: "还没有国家"
     empty_body: "读书会读过作者国籍已知的书后，这些国家会在这里亮起。"
     zoom_in: "放大"
@@ -491,7 +496,7 @@ zh-CN:
       tile_pages: { one: "页", other: "页" }
       tile_rereads: { one: "次重读", other: "次重读" }
       pages_unknown: { one: "有 1 本书还没有页数。", other: "有 %{count} 本书还没有页数。" }
-      new_countries: "今年新增：%{countries}"
+      new_countries_html: "今年新增：%{countries}"
       months_heading: "每月聚会次数"
       languages_heading: "语言"
       authors_heading: "作者"
@@ -509,7 +514,7 @@ zh-CN:
       tile_ties: { one: "次平票", other: "次平票" }
       tile_draws: { one: "次随机抽取", other: "次随机抽取" }
       near_misses_heading: "差一点入选"
-      near_miss: "%{runner_up} 差点胜过 %{picked}"
+      near_miss_html: "%{runner_up} 差点胜过 %{picked}"
       near_miss_draw: "在随机抽取中落选"
       near_miss_tie: "平票"
       near_miss_vote: "只差 1 票"

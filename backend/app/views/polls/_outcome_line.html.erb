@@ -7,7 +7,7 @@
 <% others = outcome.runner_ups.map(&:label).to_sentence %>
 <% line =
   case outcome.settled_by
-  when :draw then t("poll_outcome.draw", others: others)
+  when :draw then t("poll_outcome.draw", others: others) if others.present?
   when :tie then t("poll_outcome.tie", others: others)
   when :organizer_choice then t("poll_outcome.organizer_choice")
   when :majority

@@ -1,5 +1,10 @@
 import { Controller } from "@hotwired/stimulus";
-import { downloadCanvas, shareCanvas, shareOrCopyUrl } from "controllers/share_image";
+import {
+  isHotwireNativeApp,
+  requestNativeShare,
+  sendNativeShare,
+  supportsNativeShare,
+} from "controllers/bridge/share_controller";
 
 // Same 24x24 line paths as app/views/shared/_book_swap_icon.html.erb (two books trading places).
 const BOOK_SWAP_ICON_PATHS = [
@@ -47,8 +52,33 @@ export default class extends Controller {
   async download() {
     this.setLoading(true);
     try {
+      // Older native builds without the share bridge route <a download href="data:..."> clicks
+      // into Android's SystemNavigationRouteDecisionHandler, which overflows Binder IPC and
+      // crashes the app with TransactionTooLargeException.
+      if (isHotwireNativeApp() && !supportsNativeShare()) {
+        this.notify(this.downloadErrorMsgValue || "Failed to generate flyer.", "error");
+        return;
+      }
+
       const canvas = await this.drawFlyerCanvas();
-      downloadCanvas(canvas, this.filename);
+
+      // App WebViews cannot save <a download href="data:..."> links directly, so save natively
+      // to Pictures/LitLoop (Android MediaStore) or Photos (iOS PHPhotoLibrary).
+      if (supportsNativeShare()) {
+        const status = await this.saveNatively(canvas);
+        if (status === "saved") {
+          this.notify(this.downloadSuccessMsgValue || "Flyer downloaded successfully!");
+        }
+        return;
+      }
+
+      const dataUrl = canvas.toDataURL("image/png");
+
+      const link = document.createElement("a");
+      link.download = this.flyerFilename;
+      link.href = dataUrl;
+      link.click();
+
       this.notify(this.downloadSuccessMsgValue || "Flyer downloaded successfully!");
     } catch (error) {
       console.error("Failed to download flyer:", error);
@@ -61,21 +91,100 @@ export default class extends Controller {
   async share() {
     this.setLoading(true);
     try {
+      if (isHotwireNativeApp() && !supportsNativeShare()) {
+        this.notify(this.downloadErrorMsgValue || "Failed to generate flyer.", "error");
+        return;
+      }
+
       const canvas = await this.drawFlyerCanvas();
-      await shareCanvas(canvas, this.filename, {
-        title: this.shareTitleValue || "Book Club Meetup Flyer",
-        text: this.shareTextValue || `Join us at ${this.clubNameValue} for a discussion on "${this.titleValue}"!`,
-      });
+      const filename = this.flyerFilename;
+      const title = this.flyerShareTitle;
+      const text = this.flyerShareText;
+
+      if (supportsNativeShare()) {
+        await this.shareNatively(canvas);
+        return;
+      }
+
+      const blob = await new Promise((resolve) =>
+        canvas.toBlob(resolve, "image/png"),
+      );
+
+      if (!blob) {
+        await this.download();
+        return;
+      }
+
+      const file = new File([blob], filename, { type: "image/png" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title,
+          text,
+        });
+      } else {
+        await this.download();
+      }
     } catch (error) {
+      if (error?.name === "AbortError") return;
       console.error("Failed to share flyer:", error);
-      this.notify(this.downloadErrorMsgValue || "Failed to generate flyer.", "error");
+      if (supportsNativeShare() || isHotwireNativeApp()) {
+        // Downloading would either retry the native bridge or fail on older builds.
+        this.notify(this.downloadErrorMsgValue || "Failed to generate flyer.", "error");
+      } else {
+        await this.download();
+      }
     } finally {
       this.setLoading(false);
     }
   }
 
-  get filename() {
+  // Opens the app's share sheet with the flyer. Throws if the app could not show it,
+  // so callers can show an error rather than failing silently.
+  async shareNatively(canvas) {
+    const image = canvas.toDataURL("image/png").split(",")[1];
+    if (!image) throw new Error("Flyer image is empty");
+
+    const status = await requestNativeShare("image", {
+      image,
+      filename: this.flyerFilename,
+      title: this.flyerShareTitle,
+      text: this.flyerShareText,
+    });
+    if (status !== "shared") throw new Error(`Native flyer share ${status}`);
+  }
+
+  // Saves the flyer directly to the device gallery/Photos via the native bridge.
+  async saveNatively(canvas) {
+    const image = canvas.toDataURL("image/png").split(",")[1];
+    if (!image) throw new Error("Flyer image is empty");
+
+    const status = await requestNativeShare("save", {
+      image,
+      filename: this.flyerFilename,
+      title: this.flyerShareTitle,
+      text: this.flyerShareText,
+    });
+    if (status !== "saved" && status !== "shared") {
+      throw new Error(`Native flyer save ${status}`);
+    }
+    return status;
+  }
+
+  get flyerFilename() {
     return `meetup-story-flyer-${this.bookReadIdValue}.png`;
+  }
+
+  get flyerShareTitle() {
+    return this.shareTitleValue || "Book Club Meetup Flyer";
+  }
+
+  get flyerShareText() {
+    return (
+      this.shareTextValue ||
+      `Join us at ${this.clubNameValue} for a discussion on "${this.titleValue}"!`
+    );
   }
 
   async shareLink() {
@@ -87,10 +196,29 @@ export default class extends Controller {
   }
 
   async shareUrl(url) {
+    const resolvedUrl = new URL(url, window.location.origin).href;
+    const shareData = {
+      title: this.titleValue,
+      url: resolvedUrl,
+    };
+
+    if (sendNativeShare("link", shareData)) {
+      return;
+    }
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        this.notify(this.linkSharedMsgValue || "Link shared successfully!");
+        return;
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+      }
+    }
+
     try {
-      const result = await shareOrCopyUrl(url, this.titleValue);
-      if (result === "shared") this.notify(this.linkSharedMsgValue || "Link shared successfully!");
-      if (result === "copied") this.notify(this.linkCopiedMsgValue || "Link copied to clipboard!");
+      await navigator.clipboard.writeText(resolvedUrl);
+      this.notify(this.linkCopiedMsgValue || "Link copied to clipboard!");
     } catch (error) {
       console.error("Failed to share link:", error);
       this.notify(this.linkErrorMsgValue || "Failed to share link.", "error");

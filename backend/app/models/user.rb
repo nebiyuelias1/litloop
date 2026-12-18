@@ -231,7 +231,7 @@ class User < ApplicationRecord
         club.update_column(:owner_id, successor.user_id)
         successor.admin! unless successor.admin?
       else
-        self.class.connection.exec_update("UPDATE otari_usages SET book_club_id = NULL WHERE book_club_id = #{club.id.to_i}")
+        self.class.connection.exec_update("UPDATE otari_usages SET book_club_id = NULL WHERE book_club_id = #{club.id.to_i}") if otari_usages_table?
         club.destroy!
       end
     end
@@ -244,7 +244,13 @@ class User < ApplicationRecord
     end
 
     # Usage records are kept for accounting, without the member.
-    self.class.connection.exec_update("UPDATE otari_usages SET user_id = NULL WHERE user_id = #{id.to_i}")
+    self.class.connection.exec_update("UPDATE otari_usages SET user_id = NULL WHERE user_id = #{id.to_i}") if otari_usages_table?
+  end
+
+  # otari_usages arrives with the Otari feature's migration; until then there's
+  # nothing to detach.
+  def otari_usages_table?
+    self.class.connection.data_source_exists?("otari_usages")
   end
 
   def normalize_name

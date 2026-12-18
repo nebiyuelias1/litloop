@@ -413,6 +413,7 @@ en:
 
   poll_finalize:
     intro: "Pick the book this session will read. The leading option is highlighted."
+    no_votes: "Nobody voted, so there's no leading book. Pick the one this session will read."
     tie:
       one: "%{options} are tied with 1 vote each."
       other: "%{options} are tied with %{count} votes each."
@@ -426,6 +427,7 @@ en:
   poll_drawn: "The draw picked %{option}."
   poll_no_tie: "There's no tie to draw from."
   poll_already_finalized: "This poll is already finalized."
+  poll_still_open: "Voting is still open. You can finalize the poll once it ends."
   poll_outcome:
     draw: "Won a random draw over %{others}"
     tie: "Tied with %{others}"
@@ -508,6 +510,9 @@ en:
     unmapped:
       one: "1 book the club read doesn't have its author's country yet."
       other: "%{count} books the club read don't have their author's country yet."
+    no_books_title: "No books read so far"
+    no_books_body: "Insights show up here after the club's first meetup."
+    no_books_in_year: "No books read in %{year}"
     empty_title: "No countries yet"
     empty_body: "Once the club reads books with a known author's country, those countries light up here."
     zoom_in: "Zoom in"
@@ -525,7 +530,7 @@ en:
       tile_pages: { one: "page", other: "pages" }
       tile_rereads: { one: "re-read", other: "re-reads" }
       pages_unknown: { one: "1 book has no page count yet.", other: "%{count} books have no page count yet." }
-      new_countries: "New this year: %{countries}"
+      new_countries_html: "New this year: %{countries}"
       months_heading: "Meetups by month"
       languages_heading: "Languages"
       authors_heading: "Authors"
@@ -543,7 +548,7 @@ en:
       tile_ties: { one: "tie", other: "ties" }
       tile_draws: { one: "random draw", other: "random draws" }
       near_misses_heading: "Near misses"
-      near_miss: "%{runner_up} almost beat %{picked}"
+      near_miss_html: "%{runner_up} almost beat %{picked}"
       near_miss_draw: "lost a random draw"
       near_miss_tie: "tied"
       near_miss_vote: "1 vote short"
@@ -724,6 +729,11 @@ en:
       show_password: "Show password"
       hide_password: "Hide password"
   activerecord:
+    models:
+      # Admin navigation label for the duplicate review queue.
+      book_duplicate_candidate:
+        one: "Duplicate book"
+        other: "Duplicate books"
     errors:
       models:
         user:

@@ -253,6 +253,7 @@
 }
 
 .countries-map .countries-map-dot {
+  pointer-events: fill;
   fill: var(--color-accent);
   stroke: var(--color-surface);
   stroke-width: 1.5px;

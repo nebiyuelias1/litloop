@@ -59,15 +59,17 @@ class ClubStats
   end
 
   def pages
-    known = books.filter_map(&:page_count)
+    known = books.filter_map(&:page_count).select(&:positive?) # imports store 0 for unknown
     return if known.empty?
 
     { total: known.sum, unknown_books: books.size - known.size }
   end
 
-  # Language code => books, most first.
+  # Language code => books, most first. Some imports stored the English name
+  # ("English") instead of the code.
   def languages
-    rank(books.filter_map { |book| book.language.presence })
+    codes = I18n.t("languages", locale: :en).to_h { |code, name| [ name.downcase, code.to_s ] }
+    rank(books.filter_map { |book| book.language.presence }.map { |value| codes.fetch(value.downcase, value) })
   end
 
   def countries
@@ -105,15 +107,16 @@ class ClubStats
     %w[woman man nonbinary unknown].to_h { |gender| [ gender, tally.fetch(gender, 0) ] }.select { |_, count| count.positive? }
   end
 
-  # The author with the most books read, when someone was read more than once.
+  # The author with the most books read, when one clearly leads.
   def most_read_author
-    top = rank(books.flat_map(&:authors)).first
-    top if top && top.count > 1
+    leader(books.flat_map(&:authors))
   end
 
-  # ---- polls -----------------------------------------------------------------
+  # ---- polls (a private club's only for its members) -------------------------
 
   def poll_outcomes
+    return [] unless people_visible?
+
     @poll_outcomes ||= reads.filter_map(&:poll).select(&:finalized?).map { |poll| PollOutcome.new(poll) }
   end
 
@@ -161,7 +164,7 @@ class ClubStats
   def top_question_askers(limit = 3)
     return [] unless people_visible?
 
-    rank(reads.flat_map(&:discussion_questions).filter_map(&:user)).first(limit)
+    rank(revealed_questions.filter_map(&:user)).first(limit)
   end
 
   # Members whose poll suggestions got picked, most first.
@@ -173,20 +176,22 @@ class ClubStats
   end
 
   def questions_count
-    reads.sum { |read| read.discussion_questions.size }
+    revealed_questions.size
   end
 
   # ---- rhythm ----------------------------------------------------------------
 
   # 0 (Sunday) - 6, when one day clearly leads.
   def favorite_weekday
-    top = rank(reads.map { |read| read.meetup_time.in_time_zone.wday }).first
-    top&.item if top && reads.size > 1
+    leader(reads.map { |read| read.meetup_time.in_time_zone.wday })&.item
   end
 
+  # Where the club usually meets, when one place clearly leads. A private
+  # club's meetup places are only for its members.
   def favorite_location
-    top = rank(reads.filter_map { |read| read.meetup_location.to_s.squish.presence }).first
-    top if top && top.count > 1
+    return unless people_visible?
+
+    leader(reads.filter_map { |read| read.meetup_location.to_s.squish.presence })
   end
 
   # ---- taste -----------------------------------------------------------------
@@ -207,6 +212,18 @@ class ClubStats
   def period_range
     start = Time.zone.local(year)
     start...start.next_year
+  end
+
+  # Questions still waiting to be revealed are only for their author and the
+  # club's admins.
+  def revealed_questions
+    reads.flat_map(&:discussion_questions).select(&:revealed?)
+  end
+
+  # The most frequent item, when it comes up more than once and nothing ties it.
+  def leader(items)
+    top, second = rank(items).first(2)
+    top if top && top.count > 1 && top.count > second&.count.to_i
   end
 
   # Ranked items, most frequent first (ties keep first-seen order).
