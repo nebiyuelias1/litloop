@@ -57,6 +57,11 @@ class ClubWrappedControllerTest < ActionDispatch::IntegrationTest
     past_read(Time.zone.local(2026, 4, 4, 18))
 
     get book_club_wrapped_url(@club, 2026)
+    assert_redirected_to new_user_session_path
+    assert_equal book_club_wrapped_path(@club, 2026), session["user_return_to"], "signing in comes back here"
+
+    sign_in users(:three)
+    get book_club_wrapped_url(@club, 2026)
     assert_redirected_to book_club_path(@club)
 
     sign_in @club.owner

@@ -15,6 +15,7 @@ class BookClub < ApplicationRecord
   has_many :book_club_members, dependent: :destroy
   has_many :members, through: :book_club_members, source: :user
   has_many :membership_requests, dependent: :destroy
+  has_many :wrapped_deliveries, dependent: :delete_all
 
   # is_private is nullable; NULL counts as public, as in private_info_visible_to?.
   scope :public_clubs, -> { where(is_private: [ false, nil ]) }

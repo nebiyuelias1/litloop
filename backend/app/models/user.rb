@@ -17,6 +17,7 @@ class User < ApplicationRecord
   has_many :book_read_rsvps, dependent: :destroy
   has_many :rsvp_book_reads, through: :book_read_rsvps, source: :book_read
   has_many :book_club_members, dependent: :destroy
+  has_many :wrapped_deliveries, dependent: :delete_all
   has_many :membership_requests, dependent: :destroy
   has_many :poll_votes, dependent: :destroy
   # Shared club content outlives its author.

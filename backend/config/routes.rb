@@ -10,6 +10,9 @@ Rails.application.routes.draw do
       end
     end
     resources :book_clubs
+    resource :wrapped_emails, only: [ :show, :update ] do
+      post :test
+    end
     resources :book_club_members
     resources :book_reads
     resources :polls
@@ -144,6 +147,11 @@ Rails.application.routes.draw do
 
   # Apps: after a sign-in or sign-out, rebuild the tabs, then open `to`.
   get "session_changed", to: "session_changed#show", as: :session_changed
+
+  # Unsubscribe link in emails; POST is also mail apps' one-click unsubscribe.
+  get "email_preferences/:token", to: "email_preferences#show", as: :email_preferences
+  post "email_preferences/:token", to: "email_preferences#create"
+  delete "email_preferences/:token", to: "email_preferences#destroy"
 
   get "privacy", to: "pages#privacy", as: :privacy
   get "terms", to: "pages#terms", as: :terms

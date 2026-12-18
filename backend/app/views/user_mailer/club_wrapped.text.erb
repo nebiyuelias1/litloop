@@ -1,0 +1,14 @@
+<%= t("wrapped_email.subject", year: @year, club: @book_club.name) %>
+
+<%= t("wrapped_email.greeting", name: @user.name) %>
+
+<%= t("wrapped_email.intro", year: @year, club: @book_club.name) %>
+
+<% @rows.each do |value, key| %>- <%= number_with_delimiter(value) %> <%= t("club_wrapped.summary_labels.#{key}", count: value) %>
+<% end %><% if @loved %>
+<%= t("club_wrapped.loved_heading") %>: <%= @loved.title %>
+<% end %>
+<%= t("wrapped_email.cta") %>: <%= @wrapped_url %>
+
+<%= t("wrapped_email.why", club: @book_club.name) %>
+<%= t("wrapped_email.unsubscribe") %>: <%= @unsubscribe_url %>
