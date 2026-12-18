@@ -469,7 +469,7 @@ en:
     near_miss_tie: "%{book} tied with %{picked}."
     near_miss_draw: "%{book} lost a random draw to %{picked}."
     near_miss_cta: "Read it next year?"
-    busiest_heading: "Your busiest night"
+    busiest_heading: "Your busiest meetup"
     busiest_body: { one: "1 RSVP for %{title}", other: "%{count} RSVPs for %{title}" }
     people_heading: "The regulars"
     people_rsvps: "Always there"

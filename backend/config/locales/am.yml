@@ -449,7 +449,7 @@ am:
     near_miss_tie: "%{book} ከ%{picked} ጋር እኩል ወጣ።"
     near_miss_draw: "%{book} በዕጣ ለ%{picked} ተሸነፈ።"
     near_miss_cta: "በሚቀጥለው ዓመት ይነበብ?"
-    busiest_heading: "በጣም የተጨናነቀው ምሽት"
+    busiest_heading: "ብዙ ተሳታፊ የነበረው ስብሰባ"
     busiest_body: { one: "ለ%{title} 1 ተሳታፊ", other: "ለ%{title} %{count} ተሳታፊዎች" }
     people_heading: "ዘወትር የሚገኙ"
     people_rsvps: "ሁሌም ተገኝ"

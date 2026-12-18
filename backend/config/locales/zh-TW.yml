@@ -435,7 +435,7 @@ zh-TW:
     near_miss_tie: "%{book} 與 %{picked} 平票。"
     near_miss_draw: "%{book} 在隨機抽出中輸給了 %{picked}。"
     near_miss_cta: "明年讀它嗎？"
-    busiest_heading: "最熱鬧的一晚"
+    busiest_heading: "最熱鬧的聚會"
     busiest_body: { one: "%{title}：1 人報名", other: "%{title}：%{count} 人報名" }
     people_heading: "常客"
     people_rsvps: "每次都在"
