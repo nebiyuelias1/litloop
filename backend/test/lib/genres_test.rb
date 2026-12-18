@@ -58,6 +58,81 @@ class GenresTest < ActiveSupport::TestCase
     assert_equal 3, Genres.for([ "History", "Law", "Business", "Health" ]).size
   end
 
+  test "one stray fiction subject doesn't outvote several nonfiction genres" do
+    assert_equal [ "History", "Politics & Society", "Business" ],
+      Genres.for([ "History", "Politics", "Economics", "Comics & graphic novels" ])
+    assert_equal [ "Biography & Memoir", "History" ], Genres.for([ "Biography", "History", "Short stories" ])
+    assert_equal [ "History" ], Genres.for([ "History", "History", "Detective romance short stories" ])
+  end
+
+  test "nonfiction wins on total votes, fiction on a tie" do
+    assert_equal [ "History", "Law", "Business" ], Genres.for([ "Fiction", "Fiction, English", "History", "Law", "Business" ])
+    assert_equal [ "Fiction" ], Genres.for([ "Fiction", "Fiction, English", "History", "Law" ])
+  end
+
+  test "extra whitespace doesn't change the genre" do
+    [ "Fiction and Fantasy", "Fiction and Fantasy ", "Fiction  and Fantasy\n", " Books|Fiction and Fantasy " ].each do |category|
+      assert_equal [ "Fiction" ], Genres.for([ category ]), category.inspect
+    end
+    assert_equal [ "History" ], Genres.for([ "Hugo Award Winner\nHistory" ])
+  end
+
+  test "a nonfiction label counts against fiction, however it is written" do
+    [ "Nonfiction", "Non-Fiction", "Non Fiction", "Non–Fiction", "Literature and Non Fiction" ].each do |label|
+      assert_empty Genres.for([ label ]), label
+      assert_equal [ "Biography & Memoir" ], Genres.for([ label, "Memoir", "Short Stories" ]), label
+    end
+  end
+
+  test "categories joined with | vote one by one" do
+    assert_equal [ "Religion & Spirituality" ], Genres.for([ "Religion|History|Christianity|Philosophy|Biography|Christian|Nonfiction" ])
+    assert_equal [ "Science & Technology", "History", "Biography & Memoir" ],
+      Genres.for([ "Nonfiction|Science|Book Club|History|Biography|Audiobook|Medicine" ])
+    assert_equal [ "Biography & Memoir" ], Genres.for([ "Humor|Nonfiction|Audiobook|Essays|Memoir|Short Stories|Comedy" ])
+  end
+
+  test "a broad shelf counts when the narrower one isn't a genre" do
+    assert_equal [ "Fiction" ], Genres.for([ "Books|Fiction and Fantasy|Contemporary" ])
+    assert_equal [ "Psychology", "Philosophy" ], Genres.for([ "Books|Psychology, Philosophy and Counseling|Foreign" ])
+  end
+
+  test "an award doesn't hide the genres next to it" do
+    assert_equal [ "Fiction" ], Genres.for([ "Award-winning fiction" ])
+    assert_equal [ "History" ], Genres.for([ "Award winning|History" ])
+    assert_equal [ "History" ], Genres.for([ "Books|Hugo Award|History" ])
+  end
+
+  test "names and longer words that contain a genre word don't count" do
+    [ "Churchill, Winston, 1874-1965", "Succession", "Juvenile delinquency", "Medici, House of", "Cook, James, 1728-1779" ].each do |subject|
+      assert_empty Genres.for([ subject ]), subject
+    end
+    assert_equal [ "Business" ], Genres.for([ "one of the most successful business books ever" ])
+  end
+
+  test "maps Amharic plurals and spelling variants" do
+    {
+      "ግጥሞች" => "Poetry", "ልብ ወለዶች" => "Fiction", "ልቦለዶች" => "Fiction", "አጭር ልብ ወለድ" => "Short Stories",
+      "ታሪካዊ ልቦለድ" => "Historical Fiction", "ግለ ታሪክ" => "Biography & Memoir", "ህግ" => "Law", "ሕጎች" => "Law",
+      "ሀይማኖት" => "Religion & Spirituality", "ሳይኮሎጂ" => "Psychology", "ታሪክ" => "History"
+    }.each { |category, genre| assert_equal [ genre ], Genres.for([ category ]), category }
+  end
+
+  test "single mentions alone say nothing in a long list" do
+    places = Array.new(16) { |i| "Place #{i}" }
+    assert_empty Genres.for([ "History", "Law" ] + places)
+    assert_equal [ "History" ], Genres.for([ "History", "World history", "Law" ] + places)
+    # The same with or without a Fiction subject.
+    assert_empty Genres.for([ "Romance" ] + places)
+    assert_equal [ "Fiction" ], Genres.for([ "Romance", "Fiction" ] + places)
+  end
+
+  test "recognises historical fiction in other wordings" do
+    assert_equal [ "Historical Fiction" ], Genres.for([ "Historical novel" ])
+    [ "Fiction / Romance / Historical / General", "Fiction, romance, historical", "Historical romance" ].each do |category|
+      assert_equal [ "Historical Fiction", "Romance" ], Genres.for([ category ]), category
+    end
+  end
+
   test "every genre has a unique key and name and maps from its own name" do
     assert_equal Genres::ALL.size, Genres::ALL.map(&:key).uniq.size
     assert_equal Genres::ALL.size, Genres::NAMES.uniq.size
