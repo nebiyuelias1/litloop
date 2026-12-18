@@ -53,8 +53,11 @@ class BooksController < ApplicationController
       end
     end
 
+    saved = @book.save
+    FindBookGenresJob.perform_later(@book.id) if saved
+
     respond_to do |format|
-      if @book.save
+      if saved
         format.html { redirect_to @book }
         format.json { render json: @book, status: :created }
       else

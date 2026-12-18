@@ -25,6 +25,11 @@ module BookLookup
       results.presence
     end
 
+    # Every provider's results as they came, not grouped into books.
+    def results
+      results_by_provider.flatten
+    end
+
     # False when a provider failed or missed the deadline, so the answer is partial.
     def complete?
       @complete
