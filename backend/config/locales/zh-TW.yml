@@ -458,6 +458,7 @@ zh-TW:
     share: "分享"
     share_text: "%{club} 在 LitLoop 上的 %{year}"
     image_failed: "無法產生圖片，請再試一次。"
+    image_saved: "圖片已儲存"
     link_copied: "連結已複製"
     replay: "再看一次"
   book_timeline:

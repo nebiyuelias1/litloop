@@ -2,6 +2,8 @@ require "application_system_test_case"
 
 class ClubWrappedSystemTest < ApplicationSystemTestCase
   setup do
+    # Before the book_reads(:one) fixture's meetup, which would add a third.
+    travel_to Time.zone.local(2026, 12, 10, 12)
     @club = book_clubs(:one)
     [ Time.zone.local(2026, 3, 7, 18), Time.zone.local(2026, 4, 4, 18) ].each do |time|
       book = Book.create!(title: "Book #{time.month}", author: "Someone", page_count: 100)
@@ -38,5 +40,156 @@ class ClubWrappedSystemTest < ApplicationSystemTestCase
 
     find("body").send_keys(:escape)
     assert_current_path book_club_path(@club, tab: "insights")
+  end
+
+  test "Space presses a focused button instead of turning the page" do
+    open_wrapped
+    page.execute_script("document.querySelector('button[aria-label=Sound]').focus()")
+    page.driver.browser.action.send_keys(:space).perform
+
+    assert_selector "button[aria-label=Sound][aria-pressed=false]"
+    assert_selector "section[data-kind=intro]"
+  end
+
+  test "a mouse swipe across both tap zones turns the page" do
+    open_wrapped
+    zone = find("button[aria-label=Next]").native
+    page.driver.browser.action.move_to(zone, 100, 0).click_and_hold.move_by(-350, 0).release.perform
+
+    assert_selector "section[data-kind=totals]"
+  end
+
+  test "time in a background tab doesn't count toward the slide" do
+    open_wrapped
+    index = page.evaluate_script(<<~JS)
+      (() => {
+        const story = #{controller("wrapped")};
+        cancelAnimationFrame(story.frame); // browsers stop frames in the background
+        story.last = performance.now() - 60000;
+        document.dispatchEvent(new Event("visibilitychange"));
+        story.tick(performance.now());
+        return story.index;
+      })()
+    JS
+    assert_equal 0, index
+  end
+
+  test "every slide fits short screens" do
+    BookRead.where(book_club: @club).where.associated(:book).includes(:book).each_with_index do |read, i|
+      read.book.update_columns(first_published_year: 1915 + i * 50) # fixtures aren't in the search index
+      [ users(:one), users(:two) ].each { |user| Rating.find_or_create_by!(user: user, book: read.book) { |r| r.score = 5 } }
+    end
+    BookClubMember.find_or_create_by!(user: users(:two), book_club: @club)
+
+    [ [ 667, 375 ], [ 375, 600 ] ].each do |width, height|
+      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: true)
+      open_wrapped
+      cut_off = page.evaluate_script(<<~JS)
+        (() => {
+          const story = #{controller("wrapped")};
+          return story.slideTargets.map((slide, i) => {
+            story.show(i);
+            const { paddingTop, paddingBottom } = getComputedStyle(slide);
+            const room = slide.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom);
+            const content = slide.querySelector(":scope > .relative").offsetHeight;
+            return [slide.dataset.kind, content, room];
+          }).filter(([, content, room]) => content > room);
+        })()
+      JS
+      assert_empty cut_off, "cut off at #{width}x#{height}"
+      assert_selector "section[data-kind=loved]", visible: :all
+      assert_selector "section[data-kind=timeline]", visible: :all
+    end
+  ensure
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
+
+  test "the image breaks long names without spaces" do
+    open_wrapped
+    widest, text = page.evaluate_script(<<~JS)
+      (() => {
+        const ctx = document.createElement("canvas").getContext("2d");
+        ctx.font = "900 96px sans-serif";
+        const lines = #{controller("wrapped-share")}.wrap(ctx, "读".repeat(25), 888);
+        return [Math.max(...lines.map((line) => ctx.measureText(line).width)), lines.join("")];
+      })()
+    JS
+    assert_operator widest, :<=, 888
+    assert_equal "读" * 25, text
+  end
+
+  test "the apps save and share the image natively" do
+    open_summary
+    install_app!(share: true)
+
+    click_on "Save image"
+    assert_text "Image saved"
+    click_on "Share"
+    assert_equal %w[save image], bridge_events(2)
+    assert_empty page.evaluate_script("window.__downloads")
+  end
+
+  test "an app build that can't share images says so, and never downloads" do
+    open_summary
+    install_app!(share: false)
+
+    click_on "Save image"
+    assert_text "Couldn't make the image"
+    click_on "Share"
+    assert_text "Link copied"
+    assert_empty page.evaluate_script("window.__downloads")
+  end
+
+  private
+
+  def controller(name)
+    "window.Stimulus.getControllerForElementAndIdentifier(document.querySelector('[data-controller=#{name}]'), '#{name}')"
+  end
+
+  def open_wrapped
+    visit book_club_wrapped_path(@club, 2026)
+    assert_selector "section[data-kind=intro]"
+    Timeout.timeout(Capybara.default_max_wait_time * 5) do
+      sleep 0.05 until page.evaluate_script("Boolean(window.Stimulus && #{controller("wrapped")} && #{controller("wrapped-share")})")
+    end
+  end
+
+  def open_summary
+    open_wrapped
+    page.execute_script("const story = #{controller("wrapped")}; story.show(story.slideTargets.length - 1)")
+    assert_button "Save image"
+  end
+
+  # Pretends to be the Android app, with or without the share component, and
+  # records what reaches the bridge and any attempt to download a data: link.
+  def install_app!(share:)
+    page.execute_script(<<~JS, share)
+      const share = arguments[0];
+      window.__events = [];
+      window.__downloads = [];
+      document.documentElement.setAttribute("data-hotwire-native", "");
+      HTMLAnchorElement.prototype.click = function () { window.__downloads.push(this.download); };
+      Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
+      Object.defineProperty(navigator, "canShare", { configurable: true, value: undefined });
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => {} } });
+      if (!share) return;
+      window.HotwireNative.web.setAdapter({
+        platform: "android",
+        supportedComponents: ["share"],
+        supportsComponent(name) { return name === "share"; },
+        receive(message) {
+          window.__events.push(message.event);
+          const status = { save: "saved", image: "shared" }[message.event];
+          setTimeout(() => window.HotwireNative.web.receive({ ...message, data: { status } }), 0);
+        }
+      });
+    JS
+  end
+
+  def bridge_events(count)
+    Timeout.timeout(Capybara.default_max_wait_time * 5) do
+      sleep 0.05 until page.evaluate_script("window.__events.length") >= count
+    end
+    page.evaluate_script("window.__events")
   end
 end

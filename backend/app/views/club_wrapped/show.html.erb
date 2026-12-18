@@ -44,13 +44,15 @@
         aria-roledescription="slide"
         aria-label="<%= t("club_wrapped.slide_label", index: index + 1, count: slides.size) %>"
         <%= "hidden" unless index.zero? %>
-        class="wrapped-slide absolute inset-0 flex flex-col justify-center overflow-hidden px-8 pb-16 pt-24 <%= classes %>">
+        class="wrapped-slide absolute inset-0 flex flex-col justify-center overflow-hidden px-8 pb-16 pt-24 [@media(max-height:30rem)]:pb-4 [@media(max-height:30rem)]:pt-20 <%= classes %>">
         <%= render "club_wrapped/backdrop",
         colors: colors, opacity: opacity, seed: index,
         rings: { intro: :right, summary: :left }[slide.kind],
         watermark: (@wrapped.year if slide.kind == :intro) %>
         <div class="relative">
-          <%= render "club_wrapped/slides/#{slide.kind}", data: slide.data, club: @club, wrapped: @wrapped %>
+          <div data-wrapped-content>
+            <%= render "club_wrapped/slides/#{slide.kind}", data: slide.data, club: @club, wrapped: @wrapped %>
+          </div>
         </div>
         <%= render "club_wrapped/confetti" if slide.kind == :summary %>
       </section>

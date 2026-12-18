@@ -492,6 +492,7 @@ en:
     share: "Share"
     share_text: "%{club}'s %{year} on LitLoop"
     image_failed: "Couldn't make the image. Please try again."
+    image_saved: "Image saved"
     link_copied: "Link copied"
     replay: "Watch again"
   book_timeline:

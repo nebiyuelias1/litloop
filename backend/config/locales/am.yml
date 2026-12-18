@@ -472,6 +472,7 @@ am:
     share: "አጋራ"
     share_text: "የ%{club} %{year} በLitLoop"
     image_failed: "ምስሉን መስራት አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
+    image_saved: "ምስሉ ተቀምጧል"
     link_copied: "ሊንኩ ተቀድቷል"
     replay: "እንደገና ተመልከት"
   book_timeline:

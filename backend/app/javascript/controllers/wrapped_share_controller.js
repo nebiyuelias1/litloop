@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { downloadCanvas, shareCanvas, shareOrCopyUrl } from "controllers/share_image";
+import { saveCanvas, shareCanvas, shareOrCopyUrl } from "controllers/share_image";
 
 // The club Wrapped summary as a 1080x1920 story image, to save or share.
 // Colors are the brand tokens read from the page, so the image matches it.
@@ -17,13 +17,16 @@ export default class extends Controller {
     filename: String,
     failed: String,
     copied: String,
+    saved: String,
   };
 
   async download() {
     try {
-      downloadCanvas(await this.draw(), this.filenameValue);
+      const result = await saveCanvas(await this.draw(), this.filenameValue, { title: this.titleValue });
+      // Browsers show their own download notice.
+      if (result === "saved") this.notify(this.savedValue);
     } catch (error) {
-      console.error("Failed to draw the Wrapped image:", error);
+      console.error("Failed to save the Wrapped image:", error);
       this.notify(this.failedValue, "error");
     }
   }
@@ -167,7 +170,7 @@ export default class extends Controller {
   }
 
   wrap(ctx, text, width) {
-    const words = String(text).split(/\s+/);
+    const words = String(text).split(/\s+/).flatMap((word) => this.breakWord(ctx, word, width));
     const lines = [];
     let line = "";
     for (const word of words) {
@@ -181,6 +184,23 @@ export default class extends Controller {
     }
     if (line) lines.push(line);
     return lines;
+  }
+
+  // Names without spaces (e.g. Chinese) are one long "word": split those that
+  // don't fit a line, between whole characters.
+  breakWord(ctx, word, width) {
+    if (ctx.measureText(word).width <= width) return [word];
+
+    const characters = Intl.Segmenter
+      ? Array.from(new Intl.Segmenter().segment(word), ({ segment }) => segment)
+      : Array.from(word);
+    const parts = [""];
+    for (const character of characters) {
+      const candidate = parts.at(-1) + character;
+      if (parts.at(-1) && ctx.measureText(candidate).width > width) parts.push(character);
+      else parts[parts.length - 1] = candidate;
+    }
+    return parts;
   }
 
   notify(text, type = "success") {

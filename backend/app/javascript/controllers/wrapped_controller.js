@@ -50,6 +50,8 @@ export default class extends Controller {
     });
 
     this.show(0);
+    this.resize = new ResizeObserver(() => this.fit(this.slideTargets[this.index]));
+    this.resize.observe(this.element);
     this.last = performance.now();
     this.frame = requestAnimationFrame((t) => this.tick(t));
   }
@@ -57,6 +59,7 @@ export default class extends Controller {
   disconnect() {
     cancelAnimationFrame(this.frame);
     clearTimeout(this.holdTimer);
+    this.resize.disconnect();
     window.removeEventListener("keydown", this.onKey);
     document.removeEventListener("visibilitychange", this.onVisibility);
     this.audio?.stop();
@@ -101,6 +104,7 @@ export default class extends Controller {
     // Without auto-advance the current bar is simply "here".
     if (!this.autoplay) this.barTargets[index].style.width = "100%";
 
+    this.fit(this.slideTargets[index]);
     this.countUp(this.slideTargets[index]);
 
     const last = index === this.slideTargets.length - 1;
@@ -108,8 +112,25 @@ export default class extends Controller {
     if (changed) last ? this.audio?.chime() : this.audio?.whoosh();
   }
 
+  // Shrinks a slide's content until it fits: slides don't scroll (the tap zones
+  // cover them), so on short screens the top and bottom would be cut off.
+  fit(slide) {
+    const content = slide.querySelector("[data-wrapped-content]");
+    const { paddingTop, paddingBottom } = getComputedStyle(slide);
+    const room = slide.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom);
+    // Measured on the parent, which isn't zoomed itself. Zooming rewraps the
+    // text, so step down rather than compute the ratio.
+    for (let percent = 100; percent >= 40; percent -= 5) {
+      content.style.zoom = percent / 100;
+      if (content.parentElement.offsetHeight <= room) break;
+    }
+  }
+
   key(event) {
     if (event.target.closest?.("input, textarea")) return;
+    // Space presses the focused button (sound, share, ...) or link.
+    const control = event.target.closest?.("button, a");
+    if (event.key === " " && control && !this.zoneTargets.includes(control)) return;
 
     const actions = {
       ArrowRight: () => this.forward(),
@@ -165,13 +186,15 @@ export default class extends Controller {
 
   visibility() {
     this.paused = document.hidden;
+    // Frames stop while hidden; that time doesn't count toward the slide.
+    this.last = performance.now();
     document.hidden ? this.audio?.suspend() : this.audio?.resume();
   }
 
   // ---- timing --------------------------------------------------------------
 
   tick(now) {
-    const dt = now - this.last;
+    const dt = Math.max(0, now - this.last);
     this.last = now;
 
     const lastSlide = this.index === this.slideTargets.length - 1;
@@ -220,6 +243,8 @@ export default class extends Controller {
 
   press(event) {
     this.startSound();
+    // Keep the gesture when the pointer crosses into the other zone.
+    event.currentTarget.setPointerCapture(event.pointerId);
     this.pressOrigin = { x: event.clientX, y: event.clientY };
     this.held = false;
     clearTimeout(this.holdTimer);
