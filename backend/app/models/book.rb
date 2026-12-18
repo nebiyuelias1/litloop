@@ -40,14 +40,6 @@ class Book < ApplicationRecord
   after_update_commit :update_in_book_fts
   after_destroy_commit :remove_from_book_fts
 
-  # Whether someone chose the book's genres by hand: they tagged it with one, or
-  # changed or removed one it had. Asks the database, since tags are often
-  # edited through another copy of the record.
-  def genres_picked?
-    Book.exists?(id: id, genres_curated: true) ||
-      BookTag.manual.joins(:tag).exists?(book_id: id, tags: { name: Genres::NAMES })
-  end
-
   scope :full_text_search, ->(query) do
     joins("join books_fts idx on books.id = idx.rowid")
       .where("books_fts match ?", sanitize_fts_query(query))
@@ -146,6 +138,14 @@ class Book < ApplicationRecord
 
   def user_rating(user)
     ratings.find_by(user: user)
+  end
+
+  # Whether someone chose the book's genres by hand: they tagged it with one, or
+  # changed or removed one it had. Asks the database, since tags are often
+  # edited through another copy of the record.
+  def genres_picked?
+    Book.exists?(id: id, genres_curated: true) ||
+      BookTag.manual.joins(:tag).exists?(book_id: id, tags: { name: Genres::NAMES })
   end
 
   private
