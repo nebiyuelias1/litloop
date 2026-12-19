@@ -30,6 +30,16 @@ class ClubGenreReportTest < ActiveSupport::TestCase
     assert_equal [ @unknown ], report.books_without_genre
   end
 
+  test "doesn't ask for a genre again once an admin removed a book's only one" do
+    read(@one, @poetry)
+    read(@one, @unknown)
+    @poetry.tags.destroy(@poetry.tags.sole)
+
+    report = ClubGenreReport.new
+    assert_equal [ @unknown ], report.books_without_genre
+    assert_equal 2, report.clubs.sole.without_genre_count, "still counted as having none"
+  end
+
   test "is empty when nothing was read" do
     report = ClubGenreReport.new
     assert_empty report.genres

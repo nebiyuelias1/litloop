@@ -33,10 +33,11 @@ class ClubGenreReport
     end
   end
 
-  # Books to tag by hand, the ones most clubs read first.
+  # Books to tag by hand, the ones most clubs read first. Not those an admin
+  # left without a genre on purpose, like the genres: tasks.
   def books_without_genre
     counts = reads.map(&:last).reject { |book_id| genres_by_book.key?(book_id) }.tally
-    Book.where(id: counts.keys).sort_by { |book| [ -counts[book.id], book.id ] }
+    Book.where(id: counts.keys, genres_curated: false).sort_by { |book| [ -counts[book.id], book.id ] }
   end
 
   private
