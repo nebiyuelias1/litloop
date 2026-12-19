@@ -61,6 +61,7 @@ class BookTagDashboard < Administrate::BaseDashboard
   # across all pages of the admin dashboard.
   #
   def display_resource(book_tag)
-    "#{book_tag.tag.name} on #{book_tag.book.title}"
+    # Either can be blank while the form shows its errors.
+    "#{book_tag.tag&.name || "No tag"} on #{book_tag.book&.title || "no book"}"
   end
 end

@@ -39,4 +39,15 @@ class Admin::BooksControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: /Law on Don Camillo/
     assert_equal Tag.order(:name).pluck(:name), css_select("select[name='book_tag[tag_id]'] option").map(&:text).compact_blank
   end
+
+  test "a book tag saved without a tag or book shows the form again" do
+    book_tag = @book.book_tags.sole
+
+    %i[tag_id book_id].each do |field|
+      patch admin_book_tag_path(book_tag), params: { book_tag: { field => "" } }
+      assert_response :unprocessable_content
+      assert_select "#error_explanation"
+    end
+    assert_equal @law, book_tag.reload.tag
+  end
 end
