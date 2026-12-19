@@ -475,6 +475,20 @@ zh-TW:
     year_bc: "西元前%{year}年"
     gap: { one: "1 年", other: "%{count} 年" }
     undated: { one: "有 1 本書還沒有首次出版年份。", other: "有 %{count} 本書還沒有首次出版年份。" }
+  wrapped_email:
+    subject: "你與 %{club} 的 %{year}"
+    greeting: "%{name}，你好："
+    intro: "又一年一起讀書的時光。%{club} 在 %{year} 年的成績單："
+    cta: "觀看年度回顧"
+    why: "你收到這封郵件，是因為你是 %{club} 的成員。"
+    unsubscribe: "取消訂閱年度回顧"
+  email_preferences:
+    title: "年度回顧郵件"
+    subscribed: "你每年會收到一封讀書會年度回顧郵件。"
+    unsubscribed: "你不會再收到年度回顧郵件。"
+    unsubscribe: "取消訂閱"
+    resubscribe: "重新接收"
+    invalid: "此連結已失效。"
   club_insights:
     tab: "洞察"
     countries_heading: "已探索的國家"

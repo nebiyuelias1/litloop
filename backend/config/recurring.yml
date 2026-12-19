@@ -16,3 +16,6 @@ production:
   send_book_read_reminders:
     class: SendBookReadRemindersJob
     schedule: every hour
+  send_wrapped_emails:
+    class: SendWrappedEmailsJob
+    schedule: every hour

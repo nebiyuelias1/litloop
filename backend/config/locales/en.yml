@@ -509,6 +509,20 @@ en:
     year_bc: "%{year} BC"
     gap: { one: "1 year", other: "%{count} years" }
     undated: { one: "1 book has no first-published year yet.", other: "%{count} books have no first-published year yet." }
+  wrapped_email:
+    subject: "Your %{year} with %{club}"
+    greeting: "Hi %{name},"
+    intro: "Another year of reading together. Here's what %{club} got up to in %{year}:"
+    cta: "Watch your Wrapped"
+    why: "You're getting this because you're a member of %{club}."
+    unsubscribe: "Unsubscribe from yearly recaps"
+  email_preferences:
+    title: "Yearly recap emails"
+    subscribed: "You get an email with your clubs' Wrapped once a year."
+    unsubscribed: "You won't get yearly recap emails anymore."
+    unsubscribe: "Unsubscribe"
+    resubscribe: "Send them again"
+    invalid: "That link is no longer valid."
   club_insights:
     tab: "Insights"
     countries_heading: "Countries explored"

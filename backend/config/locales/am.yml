@@ -489,6 +489,20 @@ am:
     year_bc: "%{year} ዓ.ዓ."
     gap: { one: "1 ዓመት", other: "%{count} ዓመታት" }
     undated: { one: "1 መጽሐፍ ገና መጀመሪያ የታተመበት ዓመት የለውም።", other: "%{count} መጻሕፍት ገና መጀመሪያ የታተሙበት ዓመት የላቸውም።" }
+  wrapped_email:
+    subject: "የእርስዎ %{year} ከ%{club} ጋር"
+    greeting: "ሰላም %{name}፣"
+    intro: "አንድ ተጨማሪ የጋራ ንባብ ዓመት። %{club} በ%{year} ያደረገው ይኸው፦"
+    cta: "ማጠቃለያውን ይመልከቱ"
+    why: "ይህ የደረሰዎት የ%{club} አባል ስለሆኑ ነው።"
+    unsubscribe: "ከዓመታዊ ማጠቃለያዎች ይውጡ"
+  email_preferences:
+    title: "የዓመታዊ ማጠቃለያ ኢሜይሎች"
+    subscribed: "የክለቦችዎን ማጠቃለያ በዓመት አንድ ጊዜ በኢሜይል ያገኛሉ።"
+    unsubscribed: "ከእንግዲህ የዓመታዊ ማጠቃለያ ኢሜይሎች አይደርስዎትም።"
+    unsubscribe: "ይውጡ"
+    resubscribe: "እንደገና ይላኩልኝ"
+    invalid: "ይህ ሊንክ ከእንግዲህ አይሰራም።"
   club_insights:
     tab: "ግንዛቤዎች"
     countries_heading: "የተዳሰሱ አገሮች"

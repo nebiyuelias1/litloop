@@ -1,0 +1,37 @@
+<% content_for(:title) { "Wrapped emails" } %>
+
+<header class="main-content__header">
+  <h1 class="main-content__page-title">Wrapped emails</h1>
+  <%= button_to (@enabled ? "Turn off" : "Turn on"), admin_wrapped_emails_path,
+      method: :patch, params: { enabled: @enabled ? "0" : "1" },
+      class: "button #{"button--danger" if @enabled}",
+      form: { style: "display: inline", data: { turbo_confirm: ("Email members automatically on the dates below?" unless @enabled) } } %>
+</header>
+
+<section class="main-content__body">
+  <p>
+    <strong>Sending is <%= @enabled ? "on" : "off" %>.</strong>
+    Each club's members are emailed once, at midnight (Taipei) on the day of a December meetup, or on December
+    <%= WrappedMailing::FALLBACK_DAY %> if there is none. Emails for a date that is due go out within the hour.
+  </p>
+  <% if @mailings.empty? %>
+    <p>No club has the <%= ClubWrapped::MIN_SESSIONS %> past meetups a Wrapped needs yet.</p>
+  <% else %>
+    <table>
+      <thead>
+        <tr><th>Club</th><th>Planned for</th><th>Recipients</th><th>Sent</th><th></th></tr>
+      </thead>
+      <tbody>
+        <% @mailings.each do |mailing| %>
+          <tr>
+            <td><%= link_to mailing.club.name, book_club_wrapped_path(mailing.club, mailing.year) %></td>
+            <td><%= l mailing.planned_on, format: :long %><%= " (due now)" if mailing.due? %></td>
+            <td><%= mailing.recipients.size %></td>
+            <td><%= mailing.sent_count %></td>
+            <td><%= button_to "Send me a test", test_admin_wrapped_emails_path, params: { book_club_id: mailing.club.id }, class: "button button--alt" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
