@@ -39,6 +39,7 @@ class ClubWrapped
     @slides ||= [
       slide(:intro, {}),
       slide(:totals, totals),
+      slide(:lengths, stats.book_lengths),
       slide(:countries, countries),
       slide(:timeline, stats.timeline),
       slide(:authors, authors),
@@ -134,6 +135,8 @@ class ClubWrapped
   def rhythm
     weekday = stats.favorite_weekday
     spot = stats.favorite_location
-    { weekday: weekday, spot: spot } if weekday || spot
+    gap = stats.usual_gap
+    daily = stats.pages_per_day
+    { weekday: weekday, spot: spot, gap: gap, daily: daily } if weekday || spot || gap || daily
   end
 end

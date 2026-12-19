@@ -139,7 +139,7 @@ class ClubWrappedSystemTest < ApplicationSystemTestCase
 
   test "every slide fits short screens" do
     BookRead.where(book_club: @club).where.associated(:book).includes(:book).each_with_index do |read, i|
-      read.book.update_columns(first_published_year: 1915 + i * 50) # fixtures aren't in the search index
+      read.book.update_columns(first_published_year: 1915 + i * 50, page_count: 100 + i * 900) # fixtures aren't in the search index
       [ users(:one), users(:two) ].each { |user| Rating.find_or_create_by!(user: user, book: read.book) { |r| r.score = 5 } }
     end
     BookClubMember.find_or_create_by!(user: users(:two), book_club: @club)
@@ -166,6 +166,7 @@ class ClubWrappedSystemTest < ApplicationSystemTestCase
       assert_selector "section[data-kind=loved]", visible: :all
       assert_selector "section[data-kind=timeline]", visible: :all
       assert_selector "section[data-kind=genres] li", count: 6, visible: :all
+      assert_selector "section[data-kind=lengths]", visible: :all
     end
   ensure
     page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")

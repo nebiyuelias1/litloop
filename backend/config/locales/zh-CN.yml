@@ -420,6 +420,8 @@ zh-CN:
     totals_meetups: { one: "你们相聚了 1 次", other: "你们相聚了 %{count} 次" }
     totals_books: { one: "读了 1 本书", other: "读了 %{count} 本书" }
     totals_pages: "一共 %{pages} 页。"
+    lengths_heading: "有厚有薄"
+    lengths_average: "页，是你们读的书的平均厚度"
     countries_heading: "你们去过"
     countries_count: { one: "1 个国家", other: "%{count} 个国家" }
     countries_regions: { one: "遍及 1 个大洲", other: "遍及 %{count} 个大洲" }
@@ -449,6 +451,10 @@ zh-CN:
     rhythm_heading: "你们的节奏"
     rhythm_weekday: "你们的日子：%{day}"
     rhythm_spot: "你们的地点：%{place}"
+    rhythm_pace:
+      days: { one: "大约每天一本书", other: "大约每 %{count} 天一本书" }
+      weeks: { one: "大约每周一本书", other: "大约每 %{count} 周一本书" }
+    rhythm_pages: { one: "每天约 1 页", other: "每天约 %{count} 页" }
     summary_heading: "%{club} 的 %{year}"
     summary_labels:
       meetups: { one: "次聚会", other: "次聚会" }
@@ -527,6 +533,11 @@ zh-CN:
       tile_pages: { one: "页", other: "页" }
       tile_rereads: { one: "次重读", other: "次重读" }
       pages_unknown: { one: "有 1 本书还没有页数。", other: "有 %{count} 本书还没有页数。" }
+      lengths_heading: "有厚有薄"
+      lengths_thickest: "最厚"
+      lengths_average: "平均"
+      lengths_thinnest: "最薄"
+      page_count: { one: "1 页", other: "%{formatted} 页" }
       new_countries_html: "今年新增：%{countries}"
       months_heading: "每月聚会次数"
       languages_heading: "语言"
@@ -561,6 +572,10 @@ zh-CN:
       top_askers: "讨论问题最多"
       top_suggesters: "推荐的书被选中"
       rhythm_heading: "聚会节奏"
+      pace:
+        days: { one: "大约每天讨论一本书", other: "大约每 %{count} 天讨论一本书" }
+        weeks: { one: "大约每周讨论一本书", other: "大约每 %{count} 周讨论一本书" }
+      pages_per_day: { one: "两次聚会之间每天约读 1 页", other: "两次聚会之间每天约读 %{count} 页" }
       favorite_weekday: "通常在%{day}聚会"
       favorite_location: { one: "最常去的地点：%{place}（1 次）", other: "最常去的地点：%{place}（%{count} 次）" }
       most_loved: "成员最爱：%{title}（%{score}★）"

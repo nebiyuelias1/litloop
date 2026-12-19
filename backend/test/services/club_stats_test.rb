@@ -179,6 +179,39 @@ class ClubStatsTest < ActiveSupport::TestCase
     assert_equal({ book: a, score: 4.5 }, s.most_loved_book)
   end
 
+  test "the thickest, thinnest and average book, leaving out unknown page counts" do
+    thin, thick = book("Thin", pages: 53), book("Thick", pages: 745)
+    read(thin, Time.zone.local(2026, 1, 1))
+    read(book("Unknown", pages: 0), Time.zone.local(2026, 1, 2))
+    assert_nil stats.book_lengths, "one book has nothing to compare with"
+
+    read(thick, Time.zone.local(2026, 1, 3))
+    read(thick, Time.zone.local(2026, 1, 4)) # a second session doesn't weigh double
+    assert_equal({ thickest: thick, thinnest: thin, average: 399 }, stats.book_lengths)
+  end
+
+  test "the usual gap is the median between meetups about a book" do
+    [ 1, 29 ].each { |day| read(book("Jan #{day}"), Time.zone.local(2026, 1, day, 18)) }
+    assert_nil stats.usual_gap
+
+    read(book("Feb"), Time.zone.local(2026, 2, 26, 18))
+    read(nil, Time.zone.local(2026, 2, 27, 18)) # a book swap
+    read(book("After a break"), Time.zone.local(2026, 7, 1, 18))
+    assert_equal 28, stats.usual_gap
+  end
+
+  test "pages a day skips unknown books and counts a book in two sessions once" do
+    read(book("First", pages: 900), Time.zone.local(2026, 1, 1)) # no telling when they began it
+    long = book("Long", pages: 300)
+    read(long, Time.zone.local(2026, 1, 11))
+    assert_nil stats.pages_per_day, "one book isn't a pace"
+
+    read(long, Time.zone.local(2026, 1, 21))
+    read(book("Unknown"), Time.zone.local(2026, 3, 1))
+    read(book("Last", pages: 100), Time.zone.local(2026, 3, 21))
+    assert_equal 10, stats.pages_per_day # 400 pages in 40 days
+  end
+
   private
 
   def stats(year: nil, viewer: @host)

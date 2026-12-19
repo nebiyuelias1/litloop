@@ -16,3 +16,13 @@
     <span><%= t("club_wrapped.rhythm_spot", place: data[:spot].item) %></span>
   </p>
 <% end %>
+<% if data[:gap] || data[:daily] %>
+  <div data-reveal style="--i: 9" class="mt-8 space-y-1 text-xl font-semibold leading-snug">
+    <% if data[:gap] %>
+      <p><%= club_pace(data[:gap], scope: "club_wrapped.rhythm_pace") %></p>
+    <% end %>
+    <% if data[:daily] %>
+      <p><%= t("club_wrapped.rhythm_pages", count: data[:daily]) %></p>
+    <% end %>
+  </div>
+<% end %>

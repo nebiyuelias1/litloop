@@ -59,6 +59,19 @@ class ClubWrappedControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "shows the thickest and thinnest book, and the pace" do
+    { 3 => 100, 4 => 300, 5 => 200 }.each do |month, pages|
+      past_read(Time.zone.local(2026, month, 7, 18))
+      BookRead.last.book.update_columns(page_count: pages, title: "The #{pages}") # fixtures aren't in the search index
+    end
+
+    get book_club_wrapped_url(@club, 2026)
+    assert_select "section[data-kind=lengths]", /Thickest\s+The 300\s+300 pages\s+Thinnest\s+The 100\s+100 pages/ do
+      assert_select "[data-count-to='200']", "200"
+    end
+    assert_select "section[data-kind=rhythm]", /A book about every 4 weeks\s+About 8 pages a day/
+  end
+
   test "a year of meetups without books doesn't mention books" do
     [ 3, 4 ].each do |month|
       past_read(Time.zone.local(2026, month, 7, 18))

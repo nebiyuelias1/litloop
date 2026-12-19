@@ -454,6 +454,8 @@ en:
     totals_meetups: { one: "You met once", other: "You met %{count} times" }
     totals_books: { one: "and read 1 book", other: "and read %{count} books" }
     totals_pages: "That's %{pages} pages."
+    lengths_heading: "Thick and thin"
+    lengths_average: "pages in your average book"
     countries_heading: "You travelled to"
     countries_count: { one: "1 country", other: "%{count} countries" }
     countries_regions: { one: "on 1 continent", other: "across %{count} continents" }
@@ -483,6 +485,10 @@ en:
     rhythm_heading: "Your rhythm"
     rhythm_weekday: "Your day: %{day}"
     rhythm_spot: "Your spot: %{place}"
+    rhythm_pace:
+      days: { one: "A book about every day", other: "A book about every %{count} days" }
+      weeks: { one: "A book about every week", other: "A book about every %{count} weeks" }
+    rhythm_pages: { one: "About 1 page a day", other: "About %{count} pages a day" }
     summary_heading: "%{club} in %{year}"
     summary_labels:
       meetups: { one: "meetup", other: "meetups" }
@@ -561,6 +567,11 @@ en:
       tile_pages: { one: "page", other: "pages" }
       tile_rereads: { one: "re-read", other: "re-reads" }
       pages_unknown: { one: "1 book has no page count yet.", other: "%{count} books have no page count yet." }
+      lengths_heading: "Thick and thin"
+      lengths_thickest: "Thickest"
+      lengths_average: "Average"
+      lengths_thinnest: "Thinnest"
+      page_count: { one: "1 page", other: "%{formatted} pages" }
       new_countries_html: "New this year: %{countries}"
       months_heading: "Meetups by month"
       languages_heading: "Languages"
@@ -595,6 +606,10 @@ en:
       top_askers: "Most discussion questions"
       top_suggesters: "Suggested the books that got picked"
       rhythm_heading: "Rhythm"
+      pace:
+        days: { one: "Discusses a book about every day", other: "Discusses a book about every %{count} days" }
+        weeks: { one: "Discusses a book about every week", other: "Discusses a book about every %{count} weeks" }
+      pages_per_day: { one: "Reads about 1 page a day between meetups", other: "Reads about %{count} pages a day between meetups" }
       favorite_weekday: "Usually meets on %{day}"
       favorite_location: { one: "Favorite spot: %{place} (1 meetup)", other: "Favorite spot: %{place} (%{count} meetups)" }
       most_loved: "Members' favorite: %{title} (%{score}★)"

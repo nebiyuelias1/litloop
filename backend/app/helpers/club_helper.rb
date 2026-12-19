@@ -1,4 +1,10 @@
 module ClubHelper
+  # "about every 4 weeks" from ClubStats#usual_gap: in weeks from two weeks on.
+  # scope holds the texts for days and weeks.
+  def club_pace(days, scope:)
+    days < 14 ? t("#{scope}.days", count: days) : t("#{scope}.weeks", count: (days / 7.0).round)
+  end
+
   # A slice of ClubStats#genre_slices: its genre, or "Other" for the rest.
   def genre_slice_name(slice)
     slice.genres.one? ? t("genres.#{slice.genres.first.key}") : t("club_insights.stats.genres_other")

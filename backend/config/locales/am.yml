@@ -434,6 +434,8 @@ am:
     totals_meetups: { one: "አንድ ጊዜ ተገናኝታችኋል", other: "%{count} ጊዜ ተገናኝታችኋል" }
     totals_books: { one: "1 መጽሐፍም አንብባችኋል", other: "%{count} መጻሕፍትም አንብባችኋል" }
     totals_pages: "ይህ %{pages} ገጾች ነው።"
+    lengths_heading: "ወፍራምና ቀጭን"
+    lengths_average: "ገጾች በአማካይ በአንድ መጽሐፍ"
     countries_heading: "የተጓዛችሁባቸው"
     countries_count: { one: "1 አገር", other: "%{count} አገሮች" }
     countries_regions: { one: "በ1 አህጉር", other: "በ%{count} አህጉራት" }
@@ -463,6 +465,10 @@ am:
     rhythm_heading: "የእናንተ ልማድ"
     rhythm_weekday: "ቀናችሁ፦ %{day}"
     rhythm_spot: "ቦታችሁ፦ %{place}"
+    rhythm_pace:
+      days: { one: "በየቀኑ ገደማ አንድ መጽሐፍ", other: "በየ%{count} ቀኑ ገደማ አንድ መጽሐፍ" }
+      weeks: { one: "በየሳምንቱ ገደማ አንድ መጽሐፍ", other: "በየ%{count} ሳምንቱ ገደማ አንድ መጽሐፍ" }
+    rhythm_pages: { one: "በቀን 1 ገጽ ገደማ", other: "በቀን %{count} ገጾች ገደማ" }
     summary_heading: "%{club} በ%{year}"
     summary_labels:
       meetups: { one: "ስብሰባ", other: "ስብሰባዎች" }
@@ -541,6 +547,11 @@ am:
       tile_pages: { one: "ገጽ", other: "ገጾች" }
       tile_rereads: { one: "ድጋሚ ንባብ", other: "ድጋሚ ንባቦች" }
       pages_unknown: { one: "1 መጽሐፍ ገና የገጽ ብዛት የለውም።", other: "%{count} መጻሕፍት ገና የገጽ ብዛት የላቸውም።" }
+      lengths_heading: "ወፍራምና ቀጭን"
+      lengths_thickest: "በጣም ወፍራሙ"
+      lengths_average: "አማካይ"
+      lengths_thinnest: "በጣም ቀጭኑ"
+      page_count: { one: "1 ገጽ", other: "%{formatted} ገጾች" }
       new_countries_html: "በዚህ ዓመት አዲስ፦ %{countries}"
       months_heading: "ስብሰባዎች በወር"
       languages_heading: "ቋንቋዎች"
@@ -575,6 +586,10 @@ am:
       top_askers: "ብዙ የመወያያ ጥያቄዎች ያቀረቡ"
       top_suggesters: "የተመረጡ መጻሕፍትን የጠቆሙ"
       rhythm_heading: "የስብሰባ ልማድ"
+      pace:
+        days: { one: "በየቀኑ ገደማ በአንድ መጽሐፍ ላይ ይወያያል", other: "በየ%{count} ቀኑ ገደማ በአንድ መጽሐፍ ላይ ይወያያል" }
+        weeks: { one: "በየሳምንቱ ገደማ በአንድ መጽሐፍ ላይ ይወያያል", other: "በየ%{count} ሳምንቱ ገደማ በአንድ መጽሐፍ ላይ ይወያያል" }
+      pages_per_day: { one: "በስብሰባዎች መካከል በቀን 1 ገጽ ገደማ ያነባል", other: "በስብሰባዎች መካከል በቀን %{count} ገጾች ገደማ ያነባል" }
       favorite_weekday: "ብዙ ጊዜ የሚገናኘው %{day}"
       favorite_location: { one: "ተወዳጅ ቦታ፦ %{place} (1 ስብሰባ)", other: "ተወዳጅ ቦታ፦ %{place} (%{count} ስብሰባዎች)" }
       most_loved: "የአባላት ተወዳጅ፦ %{title} (%{score}★)"
