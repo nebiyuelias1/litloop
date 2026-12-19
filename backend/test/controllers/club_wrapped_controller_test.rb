@@ -56,6 +56,19 @@ class ClubWrappedControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a year of meetups without books doesn't mention books" do
+    [ 3, 4 ].each do |month|
+      past_read(Time.zone.local(2026, month, 7, 18))
+      BookRead.last.update_columns(book_id: nil)
+    end
+
+    get book_club_wrapped_url(@club, 2026)
+    assert_select "section[data-kind=totals]", /You met 2 times/
+    assert_select "section[data-kind=totals]", text: /book/, count: 0
+    assert_select "section[data-kind=summary] dl", /2\s+meetups/
+    assert_select "section[data-kind=summary] dl", text: /book/, count: 0
+  end
+
   test "a year with fewer than two meetups has no Wrapped" do
     past_read(Time.zone.local(2026, 3, 7, 18))
 

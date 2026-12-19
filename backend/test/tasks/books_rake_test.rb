@@ -47,6 +47,15 @@ class BooksRakeTest < ActiveSupport::TestCase
     assert_match(/no such book/, err)
   end
 
+  test "import_years reads a CSV that Excel saved as UTF-8" do
+    file = Tempfile.new([ "years", ".csv" ])
+    file.write("\uFEFFbook_id,title,first_published_year\r\n#{@book.id},ፍቅር እስከ መቃብር,1925\r\n")
+    file.close
+
+    capture_io { Rake::Task["books:import_years"].invoke(file.path) }
+    assert_equal 1925, @book.reload.first_published_year
+  end
+
   private
 
   def missing_years(results)

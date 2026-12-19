@@ -3,8 +3,8 @@ module BookTimelineHelper
     year.negative? ? t("book_timeline.year_bc", year: -year) : year.to_s
   end
 
-  def timeline_decade(decade)
-    decade.negative? ? t("book_timeline.decade_bc", decade: -decade) : t("book_timeline.decade", decade: decade)
+  def timeline_decade(slot)
+    t(slot.bc? ? "book_timeline.decade_bc" : "book_timeline.decade", decade: slot.decade)
   end
 
   # Spine thickness in px, by page count; thinner books where there's no count.

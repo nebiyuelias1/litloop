@@ -55,10 +55,8 @@ class ClubWrapped
 
   # [value, label key] rows for the summary card and share image.
   def summary
-    rows = [
-      [ stats.sessions_count, :meetups ],
-      [ stats.books.size, :books ]
-    ]
+    rows = [ [ stats.sessions_count, :meetups ] ]
+    rows << [ stats.books.size, :books ] if stats.books.any? # a year can be all book swaps
     rows << [ stats.pages[:total], :pages ] if stats.pages
     rows << [ stats.countries.countries.size, :countries ] if stats.countries.any?
     rows << [ stats.polls[:count], :polls ] if stats.polls

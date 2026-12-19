@@ -59,6 +59,48 @@ class ClubWrappedSystemTest < ApplicationSystemTestCase
     assert_selector "section[data-kind=totals]"
   end
 
+  # Browsers don't let pointerdown start sound for touch. Chrome makes up for it
+  # later and iOS doesn't, so check the events, not just that music plays.
+  test "a tap on a touch screen starts the music from an event that may" do
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true)
+    open_wrapped
+    page.execute_script(<<~JS)
+      const audio = #{controller("wrapped")}.audio;
+      const start = audio.start.bind(audio);
+      window.__startedBy = [];
+      audio.start = () => { window.__startedBy.push(window.event?.type); return start(); };
+    JS
+    touch("touchStart", [ 800, 700 ])
+    touch("touchEnd")
+
+    assert_selector "section[data-kind=totals]"
+    assert_equal %w[pointerup click], page.evaluate_script("window.__startedBy")
+    assert_equal "running", page.evaluate_script("#{controller("wrapped")}.audio.ctx.state")
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
+  end
+
+  test "a second finger during a hold doesn't leave the story paused" do
+    open_wrapped
+    states = page.evaluate_async_script(<<~JS)
+      const done = arguments[arguments.length - 1];
+      const story = #{controller("wrapped")};
+      const [back, next] = story.zoneTargets;
+      story.zoneTargets.forEach((zone) => (zone.setPointerCapture = () => {})); // these pointers aren't real
+      const send = (zone, type, pointerId) =>
+        zone.dispatchEvent(new PointerEvent(type, { pointerId, isPrimary: pointerId === 1, clientX: 5, clientY: 5 }));
+      send(next, "pointerdown", 1);
+      setTimeout(() => {
+        const held = story.paused;
+        send(back, "pointerdown", 2);
+        send(next, "pointerup", 1);
+        send(back, "pointerup", 2);
+        done([held, story.paused]);
+      }, 300);
+    JS
+    assert_equal [ true, false ], states
+  end
+
   test "time in a background tab doesn't count toward the slide" do
     open_wrapped
     index = page.evaluate_script(<<~JS)
@@ -156,6 +198,10 @@ class ClubWrappedSystemTest < ApplicationSystemTestCase
     Timeout.timeout(Capybara.default_max_wait_time * 5) do
       sleep 0.05 until page.evaluate_script("Boolean(window.Stimulus && #{controller("wrapped")} && #{controller("wrapped-share")})")
     end
+  end
+
+  def touch(type, *points)
+    page.driver.browser.execute_cdp("Input.dispatchTouchEvent", type:, touchPoints: points.map { |x, y| { x:, y: } })
   end
 
   def open_summary
