@@ -26,7 +26,8 @@ class ClubInsightsControllerTest < ActionDispatch::IntegrationTest
     past_read(Book.create!(title: "No genre", author: "Someone"))
 
     get book_club_url(@club)
-    assert_select "#stats_genres li", /History\s+1/
+    assert_select "#stats_genres svg path", 1
+    assert_select "#stats_genres li", /History\s+1 book\s+100%/
     assert_select "#club_stats", /1 book has no genre yet/
   end
 

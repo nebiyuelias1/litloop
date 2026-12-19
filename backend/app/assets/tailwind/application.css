@@ -285,3 +285,22 @@
     transparent 2px 6px
   );
 }
+
+/* Genre pie on the club Insights tab (book_clubs/_genre_pie), used for both the
+   slices and the list's swatches. Validated with the dataviz palette checker on
+   the page background (#f6f1e7): CVD and normal-vision separation pass all
+   pairs. Gold and green are below 3:1, so the list always names each slice.
+   The sixth slice holds the remaining genres, hence neutral. */
+.viz-genre-1 { fill: #b8473f; background-color: #b8473f; }
+.viz-genre-2 { fill: #2b7bba; background-color: #2b7bba; }
+.viz-genre-3 { fill: #d9a01e; background-color: #d9a01e; }
+.viz-genre-4 { fill: #5b3f9e; background-color: #5b3f9e; }
+.viz-genre-5 { fill: #2fa27c; background-color: #2fa27c; }
+.viz-genre-6 { fill: #a89b88; background-color: #a89b88; }
+
+.viz-genre-pie path {
+  stroke: var(--color-background);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}

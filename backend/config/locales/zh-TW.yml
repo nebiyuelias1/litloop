@@ -443,6 +443,9 @@ zh-TW:
       months_heading: "每月聚會次數"
       languages_heading: "語言"
       genres_heading: "類型"
+      genre_books: { one: "1 本", other: "%{count} 本" }
+      genres_other: "其他"
+      genres_split: "屬於多個類型的書會平均計入各類型。"
       genres_unknown: { one: "有 1 本書還沒有類型。", other: "有 %{count} 本書還沒有類型。" }
       authors_heading: "作者"
       authors_count: { one: "1 位作者", other: "%{count} 位作者" }

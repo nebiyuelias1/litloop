@@ -457,6 +457,9 @@ am:
       months_heading: "ስብሰባዎች በወር"
       languages_heading: "ቋንቋዎች"
       genres_heading: "ዘውጎች"
+      genre_books: { one: "1 መጽሐፍ", other: "%{count} መጻሕፍት" }
+      genres_other: "ሌሎች"
+      genres_split: "ከአንድ በላይ ዘውግ ያለው መጽሐፍ በዘውጎቹ መካከል እኩል ይከፈላል።"
       genres_unknown: { one: "1 መጽሐፍ ገና ዘውግ የለውም።", other: "%{count} መጻሕፍት ገና ዘውግ የላቸውም።" }
       authors_heading: "ደራሲያን"
       authors_count: { one: "1 ደራሲ", other: "%{count} ደራሲያን" }

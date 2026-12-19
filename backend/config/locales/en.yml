@@ -477,6 +477,9 @@ en:
       months_heading: "Meetups by month"
       languages_heading: "Languages"
       genres_heading: "Genres"
+      genre_books: { one: "1 book", other: "%{count} books" }
+      genres_other: "Other"
+      genres_split: "A book with several genres is split evenly between them."
       genres_unknown: { one: "1 book has no genre yet.", other: "%{count} books have no genre yet." }
       authors_heading: "Authors"
       authors_count: { one: "1 author", other: "%{count} authors" }

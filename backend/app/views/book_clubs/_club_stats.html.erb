@@ -70,21 +70,13 @@
       </ul>
     <% end %>
 
-    <% genres = stats.genres %>
-    <% if genres.any? %>
+    <% slices = stats.genre_slices %>
+    <% if slices.any? %>
       <h3 class="mt-6 text-sm font-semibold text-content"><%= s.call(:genres_heading) %></h3>
-      <% widest = genres.first.count %>
-      <ul class="mt-3 space-y-2" id="stats_genres">
-        <% genres.first(8).each do |entry| %>
-          <li class="flex items-center gap-3 text-sm">
-            <span class="w-40 shrink-0 text-content-subtle"><%= t("genres.#{entry.item.key}") %></span>
-            <span class="h-3 flex-1">
-              <span class="block h-full rounded-r-[4px] bg-accent" style="width: <%= (entry.count * 100.0 / widest).round %>%"></span>
-            </span>
-            <span class="w-8 shrink-0 text-right tabular-nums text-content"><%= entry.count %></span>
-          </li>
-        <% end %>
-      </ul>
+      <%= render "book_clubs/genre_pie", slices: slices %>
+      <% if stats.books_with_several_genres? %>
+        <p class="mt-3 text-xs text-content-muted"><%= s.call(:genres_split) %></p>
+      <% end %>
       <% if (unknown = stats.books_without_genre_count).positive? %>
         <p class="mt-2 text-xs text-content-muted"><%= s.call(:genres_unknown, count: unknown) %></p>
       <% end %>

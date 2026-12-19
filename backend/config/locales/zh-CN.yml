@@ -443,6 +443,9 @@ zh-CN:
       months_heading: "每月聚会次数"
       languages_heading: "语言"
       genres_heading: "类型"
+      genre_books: { one: "1 本", other: "%{count} 本" }
+      genres_other: "其他"
+      genres_split: "属于多个类型的书会平均计入各类型。"
       genres_unknown: { one: "有 1 本书还没有类型。", other: "有 %{count} 本书还没有类型。" }
       authors_heading: "作者"
       authors_count: { one: "1 位作者", other: "%{count} 位作者" }
