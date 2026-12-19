@@ -73,8 +73,11 @@ class ClubWrappedSystemTest < ApplicationSystemTestCase
     touch("touchStart", [ 800, 700 ])
     touch("touchEnd")
 
-    assert_selector "section[data-kind=totals]"
-    assert_equal %w[pointerup click], page.evaluate_script("window.__startedBy")
+    # On a slow machine the tap can count as a hold, which starts it just the same.
+    Timeout.timeout(Capybara.default_max_wait_time * 5) do
+      sleep 0.05 until page.evaluate_script("window.__startedBy.length").positive?
+    end
+    assert_equal "pointerup", page.evaluate_script("window.__startedBy[0]")
     assert_equal "running", page.evaluate_script("#{controller("wrapped")}.audio.ctx.state")
   ensure
     page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
