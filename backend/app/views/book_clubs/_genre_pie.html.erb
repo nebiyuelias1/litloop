@@ -1,0 +1,28 @@
+<%#
+  Pie of the club's books by genre. The list beside it carries the same facts
+  as text, so the drawing is hidden from screen readers.
+  Locals:
+    - slices: ClubStats#genre_slices
+%>
+<%
+  s = ->(key, **opts) { t("club_insights.stats.#{key}", **opts) }
+  genre_name = ->(genre) { t("genres.#{genre.key}") }
+%>
+<div class="mt-3 flex flex-col items-center gap-5 sm:flex-row sm:gap-8" id="stats_genres">
+  <%= render "book_clubs/genre_pie_chart", slices: slices, classes: "h-44 w-44" %>
+  <ul class="w-full min-w-0 space-y-2 text-sm sm:max-w-sm">
+    <% slices.each_with_index do |slice, index| %>
+      <li class="flex items-start gap-2">
+        <span class="viz-genre-<%= index + 1 %> mt-1 h-3 w-3 shrink-0 rounded-sm" aria-hidden="true"></span>
+        <span class="min-w-0 flex-1 text-content-subtle">
+          <%= genre_slice_name(slice) %>
+          <% if slice.genres.many? %>
+            <span class="block text-xs text-content-muted"><%= to_sentence(slice.genres.map(&genre_name)) %></span>
+          <% end %>
+        </span>
+        <span class="shrink-0 tabular-nums text-content-muted"><%= s.call(:genre_books, count: slice.books_count) %></span>
+        <span class="w-10 shrink-0 text-right font-semibold tabular-nums text-content"><%= genre_slice_percent(slice) %></span>
+      </li>
+    <% end %>
+  </ul>
+</div>

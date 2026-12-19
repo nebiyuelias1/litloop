@@ -71,7 +71,8 @@ module BookLookup
         published_at: earliest_date(results.map(&:published_at).compact),
         page_count: median(results.map(&:page_count).select { |count| count.to_i.positive? }),
         language: first.(:language),
-        categories: results.flat_map { |r| Array(r.categories) }.uniq.first(5).presence,
+        # All of them: Genres weighs how many categories agree.
+        categories: results.flat_map { |r| Array(r.categories) }.uniq.presence,
         source: results.first.source,
         source_url: results.first.source_url,
         confidence: results.first.confidence,

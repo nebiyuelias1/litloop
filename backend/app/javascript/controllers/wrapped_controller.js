@@ -69,10 +69,12 @@ export default class extends Controller {
 
   // Zone clicks; a click that ends a hold or swipe is ignored.
   next() {
+    this.startSound();
     if (!this.consumeGesture()) this.forward();
   }
 
   previous() {
+    this.startSound();
     if (!this.consumeGesture()) this.back();
   }
 
@@ -149,7 +151,8 @@ export default class extends Controller {
 
   // ---- sound -----------------------------------------------------------------
 
-  // Called from taps and keys: browsers only allow sound to start from one.
+  // Called from taps and keys: browsers only allow sound to start from one. For
+  // touch that means lifting the finger or the click, not pointerdown.
   startSound() {
     if (!this.audio || this.muted || document.hidden) return;
     this.audio.start().catch(() => {});
@@ -241,8 +244,10 @@ export default class extends Controller {
 
   // ---- hold to pause, swipe --------------------------------------------------
 
+  // Only the first finger counts (isPrimary): a second one touching the screen
+  // must not undo the hold's state.
   press(event) {
-    this.startSound();
+    if (!event.isPrimary) return;
     // Keep the gesture when the pointer crosses into the other zone.
     event.currentTarget.setPointerCapture(event.pointerId);
     this.pressOrigin = { x: event.clientX, y: event.clientY };
@@ -256,6 +261,8 @@ export default class extends Controller {
   }
 
   release(event) {
+    if (!event.isPrimary) return;
+    if (event.type === "pointerup") this.startSound();
     clearTimeout(this.holdTimer);
     if (!this.pressOrigin) return;
 

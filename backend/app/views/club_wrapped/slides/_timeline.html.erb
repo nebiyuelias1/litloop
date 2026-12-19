@@ -32,7 +32,7 @@
 <div class="mt-6 flex items-end gap-1" aria-hidden="true">
   <% slots.each do |slot| %>
     <% if slot.gap.positive? %>
-      <span data-reveal style="animation-delay: <%= passes.call(slot.decade + 9) %>ms" class="flex w-3 shrink-0 flex-col items-center gap-1 opacity-70">
+      <span data-reveal style="animation-delay: <%= passes.call(slot.years.end) %>ms" class="flex w-3 shrink-0 flex-col items-center gap-1 opacity-70">
         <span class="text-[10px] leading-none [writing-mode:vertical-rl]"><%= t("book_timeline.gap", count: slot.gap) %></span>
         <span class="text-xs leading-none">⋯</span>
       </span>
@@ -52,7 +52,7 @@
   <% slots.each do |slot| %>
     <% if slot.gap.positive? %><span class="w-3 shrink-0"></span><% end %>
     <span class="flex min-w-0 flex-1 justify-center text-[10px] font-semibold tabular-nums opacity-80 <%= "[writing-mode:vertical-rl]" if upright %>">
-      <span class="whitespace-nowrap"><%= timeline_decade(slot.decade) %></span>
+      <span class="whitespace-nowrap"><%= timeline_decade(slot) %></span>
     </span>
   <% end %>
 </div>

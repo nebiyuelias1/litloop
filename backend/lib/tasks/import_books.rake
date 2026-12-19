@@ -1,12 +1,13 @@
 require "csv"
 require "open-uri"
 
+BOOKS_CSV_URL = "https://raw.githubusercontent.com/nebiyuelias1/book-scraper/refs/heads/main/data/ethiopian_books.csv".freeze
+
 namespace :import_books do
   desc "Import books from csv into db"
   task sync_books: :environment do
-    url = "https://raw.githubusercontent.com/nebiyuelias1/book-scraper/refs/heads/main/data/ethiopian_books.csv"
     begin
-      csv_text = URI.open(url).read
+      csv_text = URI.open(BOOKS_CSV_URL).read
       csv = CSV.parse(csv_text, headers: true, encoding: "UTF-8")
 
       total_books_imported = 0
@@ -43,11 +44,22 @@ namespace :import_books do
           t.title_romanized = row["title_romanized"]
           t.author_romanized = row["author_romanized"]
           t.page_count = row["page_count"]
+          t.source_categories = [ row["category"] ]
         end
 
         print "."
       end
       puts "Imported a total of: #{total_books_imported} books."
     end
+  end
+
+  desc "Give books already imported from the csv their category, and with it their genres (DRY_RUN=1 to preview)"
+  task add_categories: :environment do
+    rows = CSV.parse(URI.open(BOOKS_CSV_URL).read, headers: true, encoding: "UTF-8")
+    dry_run = ENV["DRY_RUN"].present?
+    result = Books::ImportCategories.new(rows, dry_run: dry_run).call
+
+    puts "#{dry_run ? "Would tag" : "Tagged"} #{result.tagged} books. #{result.no_genre} have a category that isn't a genre, " \
+         "#{result.already_tagged} already had a genre, #{result.not_found} aren't in the catalogue."
   end
 end

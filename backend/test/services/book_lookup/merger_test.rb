@@ -51,4 +51,11 @@ class BookLookup::MergerTest < ActiveSupport::TestCase
     open_library = [ result("open_library", title: "Dune", author: "Frank Herbert", language: "en") ]
     assert_equal 1, BookLookup::Merger.new([ google, open_library ]).call.size
   end
+
+  test "keeps every category from every provider, once each" do
+    google = [ result("google_books", title: "Dune", author: "Frank Herbert", categories: [ "Fiction" ]) ]
+    open_library = [ result("open_library", title: "Dune", author: "Frank Herbert", categories: [ "Fiction", *"A".."H", "Science fiction" ]) ]
+
+    assert_equal [ "Fiction", *"A".."H", "Science fiction" ], BookLookup::Merger.new([ google, open_library ]).call.sole.categories
+  end
 end

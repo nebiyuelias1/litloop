@@ -20,7 +20,7 @@ class Book < ApplicationRecord
   normalizes :country_of_origin, with: ->(code) { code.strip.upcase.presence }
 
   has_many :book_tags, dependent: :destroy
-  has_many :tags, through: :book_tags
+  has_many :tags, through: :book_tags, after_remove: :keep_genre_removed
   has_many :ratings, dependent: :destroy
   has_many :reviews, dependent: :destroy
   has_many :book_reads, dependent: :destroy
@@ -35,10 +35,20 @@ class Book < ApplicationRecord
   after_save :sync_authors, if: -> { saved_change_to_author? && !@authors_picked }
   after_save { @authors_picked = false }
 
+  # Raw categories from the book's sources, kept as they came; its genre tags
+  # are derived from them. They can arrive from a search result's form, so cap
+  # them, well above the catalogue CSV's joined categories ("History|Law|...").
+  normalizes :source_categories, apply_to_nil: true, with: ->(categories) do
+    Array(categories).map { |category| category.to_s.squish.truncate(1000) }.compact_blank.uniq.first(150)
+  end
+  after_save -> { Books::AssignGenres.call(self) }, if: :saved_change_to_source_categories?
+
   after_create_commit :create_in_book_fts
   # after_create_commit  :create_telegram_discussion
   after_update_commit :update_in_book_fts
   after_destroy_commit :remove_from_book_fts
+
+  scope :without_genre, -> { where.not(id: BookTag.joins(:tag).where(tags: { name: Genres::NAMES }).select(:book_id)) }
 
   scope :full_text_search, ->(query) do
     joins("join books_fts idx on books.id = idx.rowid")
@@ -140,7 +150,20 @@ class Book < ApplicationRecord
     ratings.find_by(user: user)
   end
 
+  # Whether someone chose the book's genres by hand: they tagged it with one, or
+  # changed or removed one it had. Asks the database, since tags are often
+  # edited through another copy of the record.
+  def genres_picked?
+    Book.exists?(id: id, genres_curated: true) ||
+      BookTag.manual.joins(:tag).exists?(book_id: id, tags: { name: Genres::NAMES })
+  end
+
   private
+
+  # Runs when the book form drops a tag, which deletes its BookTag without callbacks.
+  def keep_genre_removed(tag)
+    BookTag.genre_changed_by_hand(id, tag.id) if persisted?
+  end
 
   # When a typo in the author string is fixed, the same person keeps their
   # record (and gender and country) under the new name, unless other books

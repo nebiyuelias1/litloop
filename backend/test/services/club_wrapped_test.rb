@@ -52,6 +52,21 @@ class ClubWrappedTest < ActiveSupport::TestCase
     assert_equal 107, slide.data.span
   end
 
+  test "the genres slide needs two books, and half the year's, with a genre" do
+    a, b, c, d, e = %w[A B C D E].map { |title| book(title) }
+    [ a, b, c, d, e ].each_with_index { |bk, i| read(bk, Time.zone.local(2026, 3, 7 + i, 18)) }
+    a.update!(source_categories: [ "History" ])
+    b.update!(source_categories: [ "Poetry" ])
+    assert_nil genres_slide, "only 2 of 5 books"
+
+    c.update!(source_categories: [ "Law" ])
+    assert_nil genres_slide.data[:top], "no genre leads"
+    assert_equal 2, genres_slide.data[:unknown]
+
+    d.update!(source_categories: [ "Law" ])
+    assert_equal "Law", genres_slide.data[:top].genres.sole.name
+  end
+
   test "member slides are left out for people outside a private club" do
     session = read(book("A"), Time.zone.local(2026, 3, 7, 18))
     read(book("B"), Time.zone.local(2026, 4, 4, 18))
@@ -84,6 +99,10 @@ class ClubWrappedTest < ActiveSupport::TestCase
   end
 
   private
+
+  def genres_slide
+    wrapped(2026).slides.find { |slide| slide.kind == :genres }
+  end
 
   def wrapped(year, viewer: @host)
     ClubWrapped.new(@club, year, viewer: viewer, now: @now)

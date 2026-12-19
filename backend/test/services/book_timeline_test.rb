@@ -9,7 +9,8 @@ class BookTimelineTest < ActiveSupport::TestCase
     assert_equal 107, timeline.span
     assert_equal [ old, recent ], [ timeline.oldest, timeline.newest ]
     assert_equal 1, timeline.undated_count
-    assert_equal [ [ 1910, [ old ], 0 ], [ 1990, [ b, a ], 70 ], [ 2020, [ recent ], 20 ] ], timeline.slots.map(&:to_a)
+    assert_equal [ [ 1910, [ old ], 0 ], [ 1990, [ b, a ], 70 ], [ 2020, [ recent ], 20 ] ],
+      timeline.slots.map { |slot| [ slot.decade, slot.books, slot.gap ] }
   end
 
   test "needs two different years, and never uses the edition date" do
@@ -21,8 +22,15 @@ class BookTimelineTest < ActiveSupport::TestCase
   test "BC years sort first, and there is no year 0" do
     timeline = BookTimeline.new([ book(1), book(-1), book(-375) ])
     assert_equal 375, timeline.span
-    assert_equal [ -380, -10, 0 ], timeline.slots.map(&:decade)
+    assert_equal [ [ 370, true, 0 ], [ 0, true, 360 ], [ 0, false, 0 ] ],
+      timeline.slots.map { |slot| [ slot.decade, slot.bc?, slot.gap ] }
     assert_equal 1, BookTimeline.new([ book(1), book(-1) ]).span
+  end
+
+  test "BC years are in the decade they are written with" do
+    { -370 => 370, -379 => 370, -380 => 380, -10 => 10, -9 => 0 }.each do |year, decade|
+      assert_equal decade, BookTimeline.new([ book(year) ]).slots.sole.decade, year
+    end
   end
 
   private

@@ -14,7 +14,7 @@
   <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
     <h2 id="catalogue_heading" class="text-sm font-medium text-content-subtle tabular-nums">
       <% if @active_tag.present? %>
-        <%= t("library.tagged", tag: @active_tag) %>
+        <%= t("library.tagged", tag: tag_label(@active_tag)) %>
       <% else %>
         <%= t("library.book_count", count: @total_books, formatted: number_with_delimiter(@total_books)) %>
       <% end %>
@@ -32,7 +32,7 @@
           <% @tags.each do |tag| %>
             <% active = tag.name == @active_tag %>
             <li>
-              <%= link_to tag.name, library_path(tag: tag.name),
+              <%= link_to tag_label(tag.name), library_path(tag: tag.name),
                     class: ["inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                             active ? "bg-primary text-primary-contrast" : "text-content-subtle hover:text-accent"],
                     aria: { current: (active ? "page" : nil) } %>
@@ -70,7 +70,7 @@
           d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
       </svg>
       <% if @active_tag.present? %>
-        <h3 class="title title-sm font-bold text-content mt-4"><%= t("library.empty_tag_title", tag: @active_tag) %></h3>
+        <h3 class="title title-sm font-bold text-content mt-4"><%= t("library.empty_tag_title", tag: tag_label(@active_tag)) %></h3>
         <%= link_to t("library.show_all"), library_path, class: "btn btn-primary mt-6" %>
       <% else %>
         <h3 class="title title-sm font-bold text-content mt-4"><%= t("library.empty_title") %></h3>
