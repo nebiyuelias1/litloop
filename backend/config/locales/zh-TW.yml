@@ -442,6 +442,11 @@ zh-TW:
       new_countries_html: "今年新增：%{countries}"
       months_heading: "每月聚會次數"
       languages_heading: "語言"
+      genres_heading: "類型"
+      genre_books: { one: "1 本", other: "%{count} 本" }
+      genres_other: "其他"
+      genres_split: "屬於多個類型的書會平均計入各類型。"
+      genres_unknown: { one: "有 1 本書還沒有類型。", other: "有 %{count} 本書還沒有類型。" }
       authors_heading: "作者"
       authors_count: { one: "1 位作者", other: "%{count} 位作者" }
       genders:
@@ -523,6 +528,30 @@ zh-TW:
     create:
       posted: "書評已發布。"
       failed: "書評發布失敗：%{errors}"
+  # Names for Genres::ALL, by key.
+  genres:
+    science_fiction_fantasy: "科幻與奇幻"
+    historical_fiction: "歷史小說"
+    mystery_thriller: "懸疑與驚悚"
+    romance: "愛情"
+    short_stories: "短篇小說"
+    poetry: "詩歌"
+    drama: "戲劇"
+    childrens: "兒童讀物"
+    biography_memoir: "傳記與回憶錄"
+    religion_spirituality: "宗教與靈性"
+    self_help: "自我提升"
+    psychology: "心理學"
+    philosophy: "哲學"
+    politics_society: "政治與社會"
+    business: "商業與經濟"
+    health: "健康"
+    science_technology: "科學與技術"
+    history: "歷史"
+    law: "法律"
+    language_education: "語言與教育"
+    food_travel: "美食與旅行"
+    fiction: "小說"
   languages:
     am: "阿姆哈拉語"
     en: "英語"

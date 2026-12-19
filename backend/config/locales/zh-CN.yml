@@ -442,6 +442,11 @@ zh-CN:
       new_countries_html: "今年新增：%{countries}"
       months_heading: "每月聚会次数"
       languages_heading: "语言"
+      genres_heading: "类型"
+      genre_books: { one: "1 本", other: "%{count} 本" }
+      genres_other: "其他"
+      genres_split: "属于多个类型的书会平均计入各类型。"
+      genres_unknown: { one: "有 1 本书还没有类型。", other: "有 %{count} 本书还没有类型。" }
       authors_heading: "作者"
       authors_count: { one: "1 位作者", other: "%{count} 位作者" }
       genders:
@@ -523,6 +528,30 @@ zh-CN:
     create:
       posted: "书评已发布。"
       failed: "书评发布失败：%{errors}"
+  # Names for Genres::ALL, by key.
+  genres:
+    science_fiction_fantasy: "科幻与奇幻"
+    historical_fiction: "历史小说"
+    mystery_thriller: "悬疑与惊悚"
+    romance: "爱情"
+    short_stories: "短篇小说"
+    poetry: "诗歌"
+    drama: "戏剧"
+    childrens: "儿童读物"
+    biography_memoir: "传记与回忆录"
+    religion_spirituality: "宗教与灵性"
+    self_help: "自我提升"
+    psychology: "心理学"
+    philosophy: "哲学"
+    politics_society: "政治与社会"
+    business: "商业与经济"
+    health: "健康"
+    science_technology: "科学与技术"
+    history: "历史"
+    law: "法律"
+    language_education: "语言与教育"
+    food_travel: "美食与旅行"
+    fiction: "小说"
   languages:
     am: "阿姆哈拉语"
     en: "英语"

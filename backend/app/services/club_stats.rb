@@ -6,6 +6,10 @@
 # nothing to say, so views can skip it.
 class ClubStats
   Ranked = Struct.new(:item, :count, keyword_init: true)
+  # A slice of the genre pie: its genres (several only in the last, "other"
+  # slice), the books that have any of them, and its share of the pie (0-1).
+  GenreSlice = Data.define(:genres, :books_count, :share)
+  NAMED_GENRE_SLICES = 5
 
   attr_reader :club, :year
 
@@ -29,7 +33,7 @@ class ClubStats
       scope = club.book_reads.where(meetup_time: ...@now)
       scope = scope.where(meetup_time: period_range) if year
       scope.includes(
-        { book: :authors },
+        { book: [ :authors, :tags ] },
         { poll: [ :selected_poll_option, { poll_options: [ :book, :suggested_by ] } ] },
         { book_read_rsvps: :user },
         { discussion_questions: :user }
@@ -70,6 +74,38 @@ class ClubStats
   def languages
     codes = I18n.t("languages", locale: :en).to_h { |code, name| [ name.downcase, code.to_s ] }
     rank(books.filter_map { |book| book.language.presence }.map { |value| codes.fetch(value.downcase, value) })
+  end
+
+  # The books split by genre, largest slice first. A book with several genres
+  # is divided evenly between them, so the slices add up to one whole. Genres
+  # after the first few share a last slice.
+  def genre_slices
+    @genre_slices ||= begin
+      by_genre = books.each_with_object({}) do |book, found|
+        genres_of(book).each { |genre| (found[genre] ||= []) << book }
+      end
+      weights = by_genre.transform_values { |with_genre| with_genre.sum { |book| 1r / genres_of(book).size } }
+      total = weights.values.sum
+      largest = by_genre.keys.sort_by.with_index { |genre, index| [ -weights[genre], -by_genre[genre].size, index ] }
+
+      groups = largest.first(NAMED_GENRE_SLICES).map { |genre| [ genre ] }
+      groups << largest.drop(NAMED_GENRE_SLICES)
+      groups.reject(&:empty?).map do |genres|
+        GenreSlice.new(
+          genres: genres,
+          books_count: by_genre.values_at(*genres).flatten.uniq.size,
+          share: (weights.values_at(*genres).sum / total).to_f
+        )
+      end
+    end
+  end
+
+  def books_with_several_genres?
+    books.any? { |book| genres_of(book).many? }
+  end
+
+  def books_without_genre_count
+    books.count { |book| genres_of(book).empty? }
   end
 
   def countries
@@ -208,6 +244,10 @@ class ClubStats
   end
 
   private
+
+  def genres_of(book)
+    book.tags.filter_map { |tag| Genres[tag.name] }
+  end
 
   def period_range
     start = Time.zone.local(year)

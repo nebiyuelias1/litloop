@@ -21,6 +21,16 @@ class ClubInsightsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "Insights shows the genres read, in the reader's language" do
+    past_read(Book.create!(title: "History book", author: "Someone", source_categories: [ "History" ]))
+    past_read(Book.create!(title: "No genre", author: "Someone"))
+
+    get book_club_url(@club)
+    assert_select "#stats_genres svg path", 1
+    assert_select "#stats_genres li", /History\s+1 book\s+100%/
+    assert_select "#club_stats", /1 book has no genre yet/
+  end
+
   test "upcoming reads don't count as explored" do
     book = Book.create!(title: "Aké", author: "Wole Soyinka", country_of_origin: "NG")
     BookRead.create!(book: book, book_club: @club, host: users(:one), meetup_time: 1.week.from_now, meetup_location: "Cafe")
