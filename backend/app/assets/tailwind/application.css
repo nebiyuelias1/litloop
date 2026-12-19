@@ -286,6 +286,263 @@
   );
 }
 
+/* Club Wrapped story (club_wrapped/show). wrapped_controller sets --pulse
+   (0-1) from the music's loudness; shapes scale with it. Reveals replay
+   each time a slide is shown, because hidden slides are display: none. */
+/* Painted first; the slide's content sits in a positioned layer above it
+   (no z-index anywhere, so summary buttons can rise above the tap zones). */
+.wrapped-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wrapped-blob {
+  position: absolute;
+  width: var(--size, 22rem);
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: var(--blob);
+  opacity: var(--blob-opacity, 0.5);
+  filter: blur(48px);
+  scale: calc(1 + var(--pulse, 0) * 0.35);
+  animation: wrapped-drift var(--drift, 16s) ease-in-out infinite alternate;
+}
+
+@keyframes wrapped-drift {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to { transform: translate3d(var(--dx, 3rem), var(--dy, -4rem), 0) rotate(40deg); }
+}
+
+/* Film grain over the color, so flat fills feel printed. */
+.wrapped-grain {
+  position: absolute;
+  inset: -50%;
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: wrapped-grain 1s steps(4) infinite;
+}
+
+@keyframes wrapped-grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-2%, -1%); }
+}
+
+/* Concentric rings that throb with the beat (intro and summary). */
+.wrapped-rings span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--r) * 1rem);
+  aspect-ratio: 1;
+  border: 1.5px solid currentColor;
+  border-radius: 9999px;
+  opacity: calc(0.22 - var(--n) * 0.04);
+  translate: -50% -50%;
+  scale: calc(1 + var(--pulse, 0) * (0.06 + var(--n) * 0.04));
+  animation: wrapped-ring-in 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--n) * 120ms);
+}
+
+@keyframes wrapped-ring-in {
+  from { scale: 0.4; opacity: 0; }
+}
+
+/* A giant outlined word behind the content (the year). */
+.wrapped-watermark {
+  position: absolute;
+  font-weight: 900;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--color-primary-contrast);
+  opacity: 0.22;
+  white-space: nowrap;
+  animation: wrapped-slide-in 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both, wrapped-float 9s ease-in-out 1.4s infinite alternate;
+}
+
+@keyframes wrapped-slide-in {
+  from { transform: translateX(30%) rotate(-8deg); opacity: 0; }
+  to { transform: translateX(0) rotate(-8deg); }
+}
+
+@keyframes wrapped-float {
+  from { transform: rotate(-8deg) translateY(0); }
+  to { transform: rotate(-6deg) translateY(-1.5rem); }
+}
+
+/* Content rises in, staggered by --i. */
+.wrapped-slide [data-reveal] {
+  animation: wrapped-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 140ms + 120ms);
+}
+
+.wrapped-slide [data-reveal="pop"] {
+  animation-name: wrapped-pop;
+  animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes wrapped-rise {
+  from { opacity: 0; transform: translateY(1.25rem); filter: blur(4px); }
+}
+
+@keyframes wrapped-pop {
+  from { opacity: 0; transform: scale(0.3); }
+}
+
+/* Bars draw from the left. */
+.wrapped-slide [data-grow] {
+  animation: wrapped-grow 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 160ms + 400ms);
+}
+
+@keyframes wrapped-grow {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* Map: read countries light up one by one; the route draws itself. */
+.wrapped-map path[data-code] {
+  animation: wrapped-country 0.6s ease-out both;
+  animation-delay: calc(var(--i, 0) * 180ms + 500ms);
+}
+
+@keyframes wrapped-country {
+  from { fill-opacity: 0; }
+  60% { fill-opacity: 1; stroke: var(--color-content); stroke-width: 2px; }
+}
+
+.wrapped-map .wrapped-route {
+  fill: none;
+  stroke: var(--color-content);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.5;
+  stroke-dasharray: 1 1;
+  animation: wrapped-draw 0.5s ease-in-out both;
+  animation-delay: calc(var(--i, 0) * 180ms + 600ms);
+}
+
+@keyframes wrapped-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+.wrapped-ping {
+  fill: var(--color-accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wrapped-ping 2.4s ease-out infinite;
+  animation-delay: calc(var(--i, 0) * 180ms + 600ms);
+  opacity: 0;
+}
+
+@keyframes wrapped-ping {
+  0% { transform: scale(0.5); opacity: 0.7; }
+  70%, 100% { transform: scale(3); opacity: 0; }
+}
+
+/* Genres: a mask's thick outline is drawn around, uncovering the pie. */
+.wrapped-pie-sweep {
+  fill: none;
+  stroke: white;
+  stroke-width: 52;
+  /* A little over one turn, so rounding can't leave a sliver covered. */
+  stroke-dasharray: 1.05;
+  animation: wrapped-pie-sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.5s both;
+}
+
+@keyframes wrapped-pie-sweep {
+  from { stroke-dashoffset: 1.05; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Timeline: a book falls onto its decade's pile as the year counter passes it. */
+.wrapped-drop {
+  animation: wrapped-drop 0.5s cubic-bezier(0.3, 1.3, 0.6, 1) both;
+  animation-delay: var(--drop-delay, 0ms);
+}
+
+@keyframes wrapped-drop {
+  from { opacity: 0; transform: translateY(-9rem) rotate(-6deg); }
+}
+
+/* The dice on the poll slide tumbles in. */
+.wrapped-dice {
+  display: inline-block;
+  animation: wrapped-roll 1.3s cubic-bezier(0.3, 1.4, 0.5, 1) 0.8s both;
+}
+
+@keyframes wrapped-roll {
+  from { transform: translate(-6rem, -4rem) rotate(-540deg) scale(0.4); opacity: 0; }
+}
+
+/* The favorite book swings in, then a light sweeps across it. */
+.wrapped-cover {
+  animation: wrapped-cover-in 1s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both;
+  rotate: -4deg;
+}
+
+@keyframes wrapped-cover-in {
+  from { transform: translateY(40%) scale(0.6); rotate: 14deg; opacity: 0; }
+}
+
+.wrapped-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: wrapped-shine 1.2s ease-in-out 1.3s both;
+}
+
+@keyframes wrapped-shine {
+  to { transform: translateX(120%); }
+}
+
+/* Confetti on the summary. */
+.wrapped-confetti span {
+  position: absolute;
+  top: -2rem;
+  left: var(--x);
+  width: 0.5rem;
+  height: 0.9rem;
+  border-radius: 2px;
+  background: var(--c);
+  animation: wrapped-fall var(--t, 3s) cubic-bezier(0.25, 0.6, 0.4, 1) var(--d, 0s) both;
+}
+
+@keyframes wrapped-fall {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+  to { transform: translate3d(var(--sway), 110vh, 0) rotate(var(--r)); opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-slide *,
+  .wrapped-slide *::after,
+  .wrapped-grain {
+    animation: none !important;
+  }
+
+  .wrapped-blob,
+  .wrapped-rings span {
+    scale: 1;
+  }
+
+  .wrapped-confetti,
+  .wrapped-ping,
+  .wrapped-cover::after {
+    display: none;
+  }
+
+  .wrapped-map .wrapped-route {
+    stroke-dasharray: none;
+  }
+}
+
 /* Genre pie on the club Insights tab (book_clubs/_genre_pie), used for both the
    slices and the list's swatches. Validated with the dataviz palette checker on
    the page background (#f6f1e7): CVD and normal-vision separation pass all

@@ -1,0 +1,16 @@
+<%# The year's books as a pie that sweeps in clockwise, then its slices by name. %>
+<p data-reveal style="--i: 0" class="text-sm font-semibold uppercase tracking-[0.2em] text-content-subtle"><%= t("club_wrapped.genres_heading") %></p>
+<p data-reveal style="--i: 1" class="mt-2 text-4xl font-black leading-tight text-accent"><%= data[:top] ? genre_slice_name(data[:top]) : t("club_wrapped.genres_mix") %></p>
+<%= render "book_clubs/genre_pie_chart", slices: data[:slices], classes: "mx-auto mt-7 h-52 w-52", sweep: true %>
+<ul class="mt-7 space-y-2">
+  <% data[:slices].each_with_index do |slice, i| %>
+    <li data-reveal style="--i: <%= 5 + i %>" class="flex items-center gap-3 text-lg leading-snug">
+      <span class="viz-genre-<%= i + 1 %> h-4 w-4 shrink-0 rounded-full" aria-hidden="true"></span>
+      <span class="min-w-0 flex-1"><%= genre_slice_name(slice) %></span>
+      <span class="font-bold tabular-nums"><%= genre_slice_percent(slice) %></span>
+    </li>
+  <% end %>
+</ul>
+<% if data[:unknown].positive? %>
+  <p data-reveal style="--i: 11" class="mt-4 text-sm text-content-subtle"><%= t("club_insights.stats.genres_unknown", count: data[:unknown]) %></p>
+<% end %>

@@ -1,0 +1,27 @@
+<%#
+  The pie itself, for Insights and the Wrapped. Decorative: whoever renders it
+  lists the slices as text too.
+  Locals:
+    - slices: ClubStats#genre_slices
+    - classes: size
+    - sweep: draw it clockwise from the top (Wrapped only)
+    - clickable: slices open their rows, see genre_pie_controller (Insights only)
+%>
+<% sweep = local_assigns.fetch(:sweep, false) %>
+<% clicks = { genre_pie_target: "slice", action: "click->genre-pie#toggle" } if local_assigns[:clickable] %>
+<% starts_at = 0.0 %>
+<svg viewBox="-51 -51 102 102" class="viz-genre-pie shrink-0 <%= classes %>" aria-hidden="true">
+  <% if sweep %>
+    <mask id="genre_pie_sweep" maskUnits="userSpaceOnUse" x="-51" y="-51" width="102" height="102">
+      <circle class="wrapped-pie-sweep" r="26" pathLength="1" transform="rotate(-90)"></circle>
+    </mask>
+  <% end %>
+  <g <%= tag.attributes(mask: ("url(#genre_pie_sweep)" if sweep)) %>>
+    <% slices.each_with_index do |slice, index| %>
+      <path <%= tag.attributes(d: pie_slice_path(starts_at, slice.share), class: "viz-genre-#{index + 1}", data: clicks) %>>
+        <title><%= genre_slice_name(slice) %>: <%= t("club_insights.stats.genre_books", count: slice.books.size) %>, <%= genre_slice_percent(slice) %></title>
+      </path>
+      <% starts_at += slice.share %>
+    <% end %>
+  </g>
+</svg>

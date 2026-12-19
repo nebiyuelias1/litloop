@@ -34,6 +34,20 @@ class ClubInsightsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#stats_genres_unknown a", /No genre/
   end
 
+  test "Insights compares the books' page counts and shows the pace" do
+    [ 100, 300, 200 ].each_with_index do |pages, i|
+      past_read(Book.create!(title: "#{pages} pages long", author: "Someone", page_count: pages))
+      BookRead.where(book_club: @club).order(:id).last.update_columns(meetup_time: (71 - i * 28).days.ago)
+    end
+
+    get book_club_url(@club)
+    assert_select "#stats_lengths li", 3
+    assert_select "#stats_lengths li", /Thickest\s+300 pages long\s+300 pages/
+    assert_select "#stats_lengths li", /Average\s+200 pages/
+    assert_select "#stats_rhythm_section", /Discusses a book about every 4 weeks/
+    assert_select "#stats_rhythm_section", /about 9 pages a day/
+  end
+
   test "upcoming reads don't count as explored" do
     book = Book.create!(title: "Aké", author: "Wole Soyinka", country_of_origin: "NG")
     BookRead.create!(book: book, book_club: @club, host: users(:one), meetup_time: 1.week.from_now, meetup_location: "Cafe")
