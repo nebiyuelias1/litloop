@@ -35,7 +35,7 @@ class BookDashboard < Administrate::BaseDashboard
     reviews_count: Field::Number,
     source: Field::String,
     source_url: Field::String,
-    tags: Field::HasMany,
+    tags: TagsField,
     telegram_post_id: Field::String,
     title_en: Field::String,
     title_romanized: Field::String,

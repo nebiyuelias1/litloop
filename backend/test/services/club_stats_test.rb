@@ -32,6 +32,40 @@ class ClubStatsTest < ActiveSupport::TestCase
     assert_equal [ 2026, 2025 ], ClubStats.years_for(@club, now: @now)
   end
 
+  test "the genre pie divides a book between its genres" do
+    a = book("A")
+    b = book("B")
+    c = book("C")
+    a.update!(source_categories: [ "History", "Law" ])
+    b.update!(source_categories: [ "History" ])
+    b.tags << Tag.create!(name: "አማርኛ")
+    [ a, a, b, c ].each_with_index { |bk, i| read(bk, Time.zone.local(2026, 1, 1 + i)) }
+
+    s = stats
+    assert_equal [ [ "History", 2, 0.75 ], [ "Law", 1, 0.25 ] ],
+      s.genre_slices.map { [ _1.genres.sole.name, _1.books_count, _1.share ] }
+    assert s.books_with_several_genres?
+    assert_equal 1, s.books_without_genre_count
+  end
+
+  test "genres after the first five share the last slice of the pie" do
+    [ "History", "History", "Law", "Poetry", "Romance", "Health", "Business", "Philosophy" ].each_with_index do |genre, i|
+      bk = book("Book #{i}")
+      bk.update!(source_categories: i == 7 ? [ "Business", "Philosophy" ] : [ genre ])
+      read(bk, Time.zone.local(2026, 1, 1 + i))
+    end
+
+    slices = stats.genre_slices
+    assert_equal %w[History Business Law Poetry Romance], slices.first(5).map { _1.genres.sole.name }
+    assert_equal [ %w[Health Philosophy], 2 ], [ slices.last.genres.map(&:name), slices.last.books_count ]
+    assert_in_delta 1.0, slices.sum(&:share)
+  end
+
+  test "there is no genre pie without genres" do
+    read(book("A"), Time.zone.local(2026, 1, 1))
+    assert_empty stats.genre_slices
+  end
+
   test "new countries are the ones not read before the year" do
     read(book("Old", author: "Writer NG", country: "NG"), Time.zone.local(2025, 5, 3))
     read(book("New", author: "Writer NG", country: "NG"), Time.zone.local(2026, 5, 3))

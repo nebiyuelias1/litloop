@@ -80,6 +80,9 @@ class ClubWrappedSystemTest < ApplicationSystemTestCase
       [ users(:one), users(:two) ].each { |user| Rating.find_or_create_by!(user: user, book: read.book) { |r| r.score = 5 } }
     end
     BookClubMember.find_or_create_by!(user: users(:two), book_club: @club)
+    # Enough genres for the longest list: five and "Other".
+    genres = [ [ "Historical fiction", "Mystery", "Romance" ], [ "Biography", "Philosophy", "Law" ] ]
+    Book.where("title LIKE 'Book %'").order(:id).zip(genres) { |book, categories| book.update!(source_categories: categories) }
 
     [ [ 667, 375 ], [ 375, 600 ] ].each do |width, height|
       page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: true)
@@ -99,6 +102,7 @@ class ClubWrappedSystemTest < ApplicationSystemTestCase
       assert_empty cut_off, "cut off at #{width}x#{height}"
       assert_selector "section[data-kind=loved]", visible: :all
       assert_selector "section[data-kind=timeline]", visible: :all
+      assert_selector "section[data-kind=genres] li", count: 6, visible: :all
     end
   ensure
     page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")

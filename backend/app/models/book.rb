@@ -48,6 +48,8 @@ class Book < ApplicationRecord
   after_update_commit :update_in_book_fts
   after_destroy_commit :remove_from_book_fts
 
+  scope :without_genre, -> { where.not(id: BookTag.joins(:tag).where(tags: { name: Genres::NAMES }).select(:book_id)) }
+
   scope :full_text_search, ->(query) do
     joins("join books_fts idx on books.id = idx.rowid")
       .where("books_fts match ?", sanitize_fts_query(query))

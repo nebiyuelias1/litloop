@@ -440,6 +440,8 @@ am:
     countries_new_html: "በዚህ ዓመት አዲስ፦ %{countries}"
     timeline_heading: "ወደ ኋላ በዘመን"
     timeline_span: { one: "መጻሕፍታችሁ የ1 ዓመት ጊዜን ይሸፍናሉ", other: "መጻሕፍታችሁ የ%{count} ዓመታት ጊዜን ይሸፍናሉ" }
+    genres_heading: "የምትወዷቸው ዘውጎች"
+    genres_mix: "ከሁሉም በጥቂቱ"
     authors_heading: "ያነበባችኋቸው ደራሲያን"
     authors_top: "%{author}ንም ማስቀመጥ አቃታችሁ።"
     loved_heading: "የአባላት ተወዳጅ"
@@ -528,6 +530,11 @@ am:
       new_countries_html: "በዚህ ዓመት አዲስ፦ %{countries}"
       months_heading: "ስብሰባዎች በወር"
       languages_heading: "ቋንቋዎች"
+      genres_heading: "ዘውጎች"
+      genre_books: { one: "1 መጽሐፍ", other: "%{count} መጻሕፍት" }
+      genres_other: "ሌሎች"
+      genres_split: "ከአንድ በላይ ዘውግ ያለው መጽሐፍ በዘውጎቹ መካከል እኩል ይከፈላል።"
+      genres_unknown: { one: "1 መጽሐፍ ገና ዘውግ የለውም።", other: "%{count} መጻሕፍት ገና ዘውግ የላቸውም።" }
       authors_heading: "ደራሲያን"
       authors_count: { one: "1 ደራሲ", other: "%{count} ደራሲያን" }
       genders:
@@ -609,6 +616,30 @@ am:
     create:
       posted: "ግምገማዎ ተለጥፏል።"
       failed: "ግምገማ መለጠፍ አልተቻለም፦ %{errors}"
+  # Names for Genres::ALL, by key.
+  genres:
+    science_fiction_fantasy: "ሳይንሳዊና ምናባዊ ልብ ወለድ"
+    historical_fiction: "ታሪካዊ ልብ ወለድ"
+    mystery_thriller: "ምስጢርና ወንጀል"
+    romance: "ፍቅር"
+    short_stories: "አጫጭር ልብ ወለዶች"
+    poetry: "ግጥም"
+    drama: "ተውኔት"
+    childrens: "የልጆች መጻሕፍት"
+    biography_memoir: "የሕይወት ታሪክ"
+    religion_spirituality: "ሃይማኖትና መንፈሳዊነት"
+    self_help: "ራስን ማሻሻል"
+    psychology: "ሥነ ልቦና"
+    philosophy: "ፍልስፍና"
+    politics_society: "ፖለቲካና ማኅበረሰብ"
+    business: "ንግድና ኢኮኖሚ"
+    health: "ጤና"
+    science_technology: "ሳይንስና ቴክኖሎጂ"
+    history: "ታሪክ"
+    law: "ሕግ"
+    language_education: "ቋንቋና ትምህርት"
+    food_travel: "ምግብና ጉዞ"
+    fiction: "ልብ ወለድ"
   languages:
     am: "አማርኛ"
     en: "እንግሊዝኛ"

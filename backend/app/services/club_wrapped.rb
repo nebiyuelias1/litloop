@@ -43,6 +43,7 @@ class ClubWrapped
       slide(:timeline, stats.timeline),
       slide(:authors, authors),
       slide(:loved, stats.most_loved_book),
+      slide(:genres, genres),
       slide(:polls, polls),
       slide(:near_miss, near_miss),
       slide(:busiest, stats.busiest_session),
@@ -98,6 +99,18 @@ class ClubWrapped
     return if known.empty?
 
     { genders: genders, total: genders.values.sum, top: stats.most_read_author }
+  end
+
+  # Left out unless at least two books, and half of the year's, have a genre:
+  # a pie of fewer would say little about the club.
+  def genres
+    unknown = stats.books_without_genre_count
+    known = stats.books.size - unknown
+    return if known < 2 || known < unknown
+
+    first, second = stats.genre_slices
+    tied = second&.genres&.one? && second.share == first.share
+    { slices: stats.genre_slices, top: (first unless tied), unknown: unknown }
   end
 
   def polls

@@ -460,6 +460,8 @@ en:
     countries_new_html: "New this year: %{countries}"
     timeline_heading: "And back in time"
     timeline_span: { one: "Your books span 1 year", other: "Your books span %{count} years" }
+    genres_heading: "Your kind of book"
+    genres_mix: "A bit of everything"
     authors_heading: "Whose words you read"
     authors_top: "And you couldn't put down %{author}."
     loved_heading: "The members' favorite"
@@ -548,6 +550,11 @@ en:
       new_countries_html: "New this year: %{countries}"
       months_heading: "Meetups by month"
       languages_heading: "Languages"
+      genres_heading: "Genres"
+      genre_books: { one: "1 book", other: "%{count} books" }
+      genres_other: "Other"
+      genres_split: "A book with several genres is split evenly between them."
+      genres_unknown: { one: "1 book has no genre yet.", other: "%{count} books have no genre yet." }
       authors_heading: "Authors"
       authors_count: { one: "1 author", other: "%{count} authors" }
       genders:
@@ -629,6 +636,30 @@ en:
     create:
       posted: "Review posted successfully."
       failed: "Failed to post review: %{errors}"
+  # Names for Genres::ALL, by key.
+  genres:
+    science_fiction_fantasy: "Science Fiction & Fantasy"
+    historical_fiction: "Historical Fiction"
+    mystery_thriller: "Mystery & Thriller"
+    romance: "Romance"
+    short_stories: "Short Stories"
+    poetry: "Poetry"
+    drama: "Drama"
+    childrens: "Children's"
+    biography_memoir: "Biography & Memoir"
+    religion_spirituality: "Religion & Spirituality"
+    self_help: "Self-Help"
+    psychology: "Psychology"
+    philosophy: "Philosophy"
+    politics_society: "Politics & Society"
+    business: "Business"
+    health: "Health"
+    science_technology: "Science & Technology"
+    history: "History"
+    law: "Law"
+    language_education: "Language & Education"
+    food_travel: "Food & Travel"
+    fiction: "Fiction"
   languages:
     am: "Amharic"
     en: "English"

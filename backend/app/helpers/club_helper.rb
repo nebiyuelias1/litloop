@@ -1,4 +1,28 @@
 module ClubHelper
+  # A slice of ClubStats#genre_slices: its genre, or "Other" for the rest.
+  def genre_slice_name(slice)
+    slice.genres.one? ? t("genres.#{slice.genres.first.key}") : t("club_insights.stats.genres_other")
+  end
+
+  def genre_slice_percent(slice)
+    number_to_percentage(slice.share * 100, precision: 0)
+  end
+
+  # SVG path for a slice of a pie centred on 0,0, clockwise from the top.
+  # start and share are fractions of the whole pie.
+  def pie_slice_path(start, share, radius: 50)
+    # An arc can't end where it begins, so a whole pie is two halves.
+    if share > 0.9999
+      return "M0 #{-radius}A#{radius} #{radius} 0 1 1 0 #{radius}A#{radius} #{radius} 0 1 1 0 #{-radius}Z"
+    end
+
+    from, to = [ start, start + share ].map do |fraction|
+      angle = fraction * 2 * Math::PI
+      "#{(radius * Math.sin(angle)).round(3)} #{(-radius * Math.cos(angle)).round(3)}"
+    end
+    "M0 0L#{from}A#{radius} #{radius} 0 #{share > 0.5 ? 1 : 0} 1 #{to}Z"
+  end
+
   # Human label for the signed-in viewer's relationship to a club.
   # Returns nil when the viewer is not signed in or not a member, so callers
   # can skip rendering a status badge entirely.
