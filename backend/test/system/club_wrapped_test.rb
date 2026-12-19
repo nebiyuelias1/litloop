@@ -12,7 +12,7 @@ class ClubWrappedSystemTest < ApplicationSystemTestCase
   end
 
   test "stepping through the story with taps and keys" do
-    visit book_club_wrapped_path(@club, 2026)
+    open_wrapped
 
     assert_selector "section[data-kind=intro]", text: @club.name
     find("button[aria-label=Next]").click
@@ -51,12 +51,30 @@ class ClubWrappedSystemTest < ApplicationSystemTestCase
     assert_selector "section[data-kind=intro]"
   end
 
-  test "a mouse swipe across both tap zones turns the page" do
+  test "a mouse swipe across both tap zones turns one page, however slow the device" do
     open_wrapped
+    page.execute_script(<<~JS)
+      const story = #{controller("wrapped")};
+      window.__clicked = false;
+      document.addEventListener("click", () => (window.__clicked = true));
+      // Holds up the click that follows the swipe, like a slow device.
+      const forward = story.forward.bind(story);
+      story.forward = () => {
+        forward();
+        const until = performance.now() + 600;
+        while (performance.now() < until);
+      };
+    JS
     zone = find("button[aria-label=Next]").native
     page.driver.browser.action.move_to(zone, 100, 0).click_and_hold.move_by(-350, 0).release.perform
 
+    Timeout.timeout(Capybara.default_max_wait_time * 5) { sleep 0.05 until page.evaluate_script("window.__clicked") }
     assert_selector "section[data-kind=totals]"
+
+    # The keyboard still works after a swipe.
+    page.execute_script("#{controller("wrapped")}.zoneTargets[1].focus()")
+    page.driver.browser.action.send_keys(:enter).perform
+    assert_selector "section[data-kind=rhythm]"
   end
 
   # Browsers don't let pointerdown start sound for touch. Chrome makes up for it
@@ -105,7 +123,7 @@ class ClubWrappedSystemTest < ApplicationSystemTestCase
   end
 
   test "time in a background tab doesn't count toward the slide" do
-    open_wrapped
+    open_wrapped(autoplay: true)
     index = page.evaluate_script(<<~JS)
       (() => {
         const story = #{controller("wrapped")};
@@ -195,12 +213,14 @@ class ClubWrappedSystemTest < ApplicationSystemTestCase
     "window.Stimulus.getControllerForElementAndIdentifier(document.querySelector('[data-controller=#{name}]'), '#{name}')"
   end
 
-  def open_wrapped
+  def open_wrapped(autoplay: false)
     visit book_club_wrapped_path(@club, 2026)
-    assert_selector "section[data-kind=intro]"
+    assert_selector "section[data-kind=intro]", visible: :all
     Timeout.timeout(Capybara.default_max_wait_time * 5) do
       sleep 0.05 until page.evaluate_script("Boolean(window.Stimulus && #{controller("wrapped")} && #{controller("wrapped-share")})")
     end
+    # Slides move on by themselves, which a slow machine would run into.
+    page.execute_script("const story = #{controller("wrapped")}; story.autoplay = false; story.show(0)") unless autoplay
   end
 
   def touch(type, *points)

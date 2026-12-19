@@ -68,14 +68,14 @@ export default class extends Controller {
   // ---- navigation ----------------------------------------------------------
 
   // Zone clicks; a click that ends a hold or swipe is ignored.
-  next() {
+  next(event) {
     this.startSound();
-    if (!this.consumeGesture()) this.forward();
+    if (!this.endsGesture(event)) this.forward();
   }
 
-  previous() {
+  previous(event) {
     this.startSound();
-    if (!this.consumeGesture()) this.back();
+    if (!this.endsGesture(event)) this.back();
   }
 
   forward() {
@@ -248,6 +248,7 @@ export default class extends Controller {
   // must not undo the hold's state.
   press(event) {
     if (!event.isPrimary) return;
+    this.gestureEnded = false;
     // Keep the gesture when the pointer crosses into the other zone.
     event.currentTarget.setPointerCapture(event.pointerId);
     this.pressOrigin = { x: event.clientX, y: event.clientY };
@@ -272,24 +273,20 @@ export default class extends Controller {
     if (this.held) {
       this.paused = document.hidden;
       this.audio?.duck(false);
-      this.suppressClick();
+      this.gestureEnded = true;
     }
 
     if (event.type === "pointerup" && Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy)) {
-      this.suppressClick();
+      this.gestureEnded = true;
       dx < 0 ? this.forward() : this.back();
     }
   }
 
   // A hold or a mouse swipe ends in a click on the zone, which shouldn't also
-  // navigate. Touch swipes fire no click, so the suppression expires quickly.
-  suppressClick() {
-    this.suppressUntil = performance.now() + 400;
-  }
-
-  consumeGesture() {
-    const suppressed = performance.now() < (this.suppressUntil || 0);
-    this.suppressUntil = 0;
-    return suppressed;
+  // navigate, however late a slow device sends it. Touch swipes send no click;
+  // the next press clears the flag. Clicks from the keyboard or a screen reader
+  // (detail 0) come without a press and always count.
+  endsGesture(click) {
+    return click.detail > 0 && this.gestureEnded;
   }
 }
