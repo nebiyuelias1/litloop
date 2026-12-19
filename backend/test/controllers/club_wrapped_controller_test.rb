@@ -19,6 +19,9 @@ class ClubWrappedControllerTest < ActionDispatch::IntegrationTest
       assert_select "section[data-wrapped-target=slide][data-kind=intro]", /#{@club.name}/
       assert_select "section[data-kind=totals]", /You met 2 times/
       assert_select "section[data-kind=summary] [data-controller=wrapped-share]"
+      assert_select "section[data-wrapped-target=slide]" do |slides|
+        slides.each { |slide| assert_select slide, "svg.wrapped-logo", 1 }
+      end
       assert_select "[data-wrapped-target=bar]", css_select("section[data-wrapped-target=slide]").size
     end
   end

@@ -108,12 +108,20 @@ export default class extends Controller {
       ctx.globalAlpha = 1;
     });
 
-    ctx.globalAlpha = 0.8;
-    ctx.font = `700 44px ${font}`;
-    ctx.fillText("LitLoop", x, H - 120);
-    ctx.globalAlpha = 1;
+    this.logo(ctx, x, H - 190, 100);
 
     return canvas;
+  }
+
+  // The logo from the page (club_wrapped/show), in the current fill color.
+  logo(ctx, x, y, height) {
+    const svg = document.querySelector("#wrapped_logo svg");
+    const scale = height / svg.viewBox.baseVal.height;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    svg.querySelectorAll("path").forEach((path) => ctx.fill(new Path2D(path.getAttribute("d")), "evenodd"));
+    ctx.restore();
   }
 
   // ---- decoration ------------------------------------------------------------

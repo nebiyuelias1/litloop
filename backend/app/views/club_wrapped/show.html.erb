@@ -28,6 +28,8 @@
     summary: [ "bg-content text-background", [ accent, primary, gold ], 0.6 ]
   }
 %>
+<%# The logo's shape once, for every slide (club_wrapped/logo) and the share image %>
+<svg class="absolute h-0 w-0" aria-hidden="true"><defs><g id="wrapped_logo"><%= render "shared/logo" %></g></defs></svg>
 <div class="fixed inset-0 z-[100] flex items-stretch justify-center bg-black">
   <div
     id="club_wrapped"
@@ -55,6 +57,10 @@
             <%= render "club_wrapped/slides/#{slide.kind}", data: slide.data, club: @club, wrapped: @wrapped %>
           </div>
         </div>
+        <%# Signs every slide, also in screenshots. The intro has its own, and short screens have no room. %>
+        <% unless slide.kind == :intro %>
+          <%= render "club_wrapped/logo", classes: "pointer-events-none absolute bottom-5 left-1/2 h-6 -translate-x-1/2 opacity-75 [@media(max-height:30rem)]:hidden" %>
+        <% end %>
         <%= render "club_wrapped/confetti" if slide.kind == :summary %>
       </section>
     <% end %>

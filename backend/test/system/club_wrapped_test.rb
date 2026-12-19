@@ -185,6 +185,25 @@ class ClubWrappedSystemTest < ApplicationSystemTestCase
     assert_equal "读" * 25, text
   end
 
+  test "the image carries the logo" do
+    open_summary
+    logo_pixels = page.evaluate_async_script(<<~JS)
+      const done = arguments[arguments.length - 1];
+      const share = #{controller("wrapped-share")};
+      const pixels = async () => {
+        const canvas = await share.draw();
+        return canvas.getContext("2d").getImageData(96, 1730, 276, 100).data;
+      };
+      (async () => {
+        const withLogo = await pixels();
+        share.logo = () => {};
+        const without = await pixels();
+        done(withLogo.filter((value, i) => value !== without[i]).length);
+      })();
+    JS
+    assert_operator logo_pixels, :>, 1000
+  end
+
   test "the apps save and share the image natively" do
     open_summary
     install_app!(share: true)
