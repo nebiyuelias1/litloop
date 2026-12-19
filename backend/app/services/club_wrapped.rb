@@ -102,7 +102,7 @@ class ClubWrapped
   # Left out unless at least two books, and half of the year's, have a genre:
   # a pie of fewer would say little about the club.
   def genres
-    unknown = stats.books_without_genre_count
+    unknown = stats.books_without_genre.size
     known = stats.books.size - unknown
     return if known < 2 || known < unknown
 

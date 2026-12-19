@@ -560,4 +560,8 @@
   stroke-width: 2px;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: opacity 150ms;
 }
+/* The slice whose books are listed stands out from the rest. */
+.viz-genre-pie:has([data-selected]) path:not([data-selected]) { opacity: 0.35; }

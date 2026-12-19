@@ -1,27 +1,56 @@
 <%#
-  Pie of the club's books by genre. The list beside it carries the same facts
-  as text, so the drawing is hidden from screen readers.
+  Pie of the club's books by genre, and a list of the same slices that opens to
+  show each one's books. Clicking a slice opens its row (genre_pie_controller);
+  the list works without it, so the drawing is hidden from screen readers.
   Locals:
     - slices: ClubStats#genre_slices
+    - unknown: ClubStats#books_without_genre
 %>
 <%
   s = ->(key, **opts) { t("club_insights.stats.#{key}", **opts) }
-  genre_name = ->(genre) { t("genres.#{genre.key}") }
+  genre_names = ->(genres) { to_sentence(genres.map { |genre| t("genres.#{genre.key}") }) }
+  summary_class = "flex cursor-pointer list-none items-start gap-2 rounded-lg py-1.5 hover:text-accent [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  chevron = capture do
 %>
-<div class="mt-3 flex flex-col items-center gap-5 sm:flex-row sm:gap-8" id="stats_genres">
-  <%= render "book_clubs/genre_pie_chart", slices: slices, classes: "h-44 w-44" %>
-  <ul class="w-full min-w-0 space-y-2 text-sm sm:max-w-sm">
+  <svg class="mt-0.5 h-4 w-4 shrink-0 text-content-muted transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+  </svg>
+<% end %>
+<div class="mt-3 flex flex-col items-center gap-5 sm:flex-row sm:items-start sm:gap-8" id="stats_genres" data-controller="genre-pie">
+  <%= render "book_clubs/genre_pie_chart", slices: slices, classes: "h-44 w-44", clickable: true %>
+  <%# Sharing a name lets only one row be open at a time. %>
+  <ul class="w-full min-w-0 text-sm sm:flex-1">
     <% slices.each_with_index do |slice, index| %>
-      <li class="flex items-start gap-2">
-        <span class="viz-genre-<%= index + 1 %> mt-1 h-3 w-3 shrink-0 rounded-sm" aria-hidden="true"></span>
-        <span class="min-w-0 flex-1 text-content-subtle">
-          <%= genre_slice_name(slice) %>
-          <% if slice.genres.many? %>
-            <span class="block text-xs text-content-muted"><%= to_sentence(slice.genres.map(&genre_name)) %></span>
-          <% end %>
-        </span>
-        <span class="shrink-0 tabular-nums text-content-muted"><%= s.call(:genre_books, count: slice.books_count) %></span>
-        <span class="w-10 shrink-0 text-right font-semibold tabular-nums text-content"><%= genre_slice_percent(slice) %></span>
+      <li>
+        <details name="club_genre" class="group" data-genre-pie-target="row" data-action="toggle->genre-pie#sync">
+          <summary class="<%= summary_class %>">
+            <span class="viz-genre-<%= index + 1 %> mt-1 h-3 w-3 shrink-0 rounded-sm" aria-hidden="true"></span>
+            <span class="min-w-0 flex-1 text-content-subtle">
+              <%= genre_slice_name(slice) %>
+              <% if slice.genres.many? %>
+                <span class="block text-xs text-content-muted"><%= genre_names.call(slice.genres) %></span>
+              <% end %>
+            </span>
+            <span class="shrink-0 tabular-nums text-content-muted"><%= s.call(:genre_books, count: slice.books.size) %></span>
+            <span class="w-10 shrink-0 text-right font-semibold tabular-nums text-content"><%= genre_slice_percent(slice) %></span>
+            <%= chevron %>
+          </summary>
+          <div class="pb-3 pl-5">
+            <%= render "book_clubs/insights_books", books: slice.books,
+                  note: (->(book) { genre_names.call(slice.genres_of(book)) } if slice.genres.many?) %>
+          </div>
+        </details>
+      </li>
+    <% end %>
+    <% if unknown.any? %>
+      <li>
+        <details name="club_genre" class="group" id="stats_genres_unknown">
+          <summary class="<%= summary_class %>">
+            <span class="min-w-0 flex-1 pl-5 text-xs leading-5 text-content-muted"><%= s.call(:genres_unknown, count: unknown.size) %></span>
+            <%= chevron %>
+          </summary>
+          <div class="pb-3 pl-5"><%= render "book_clubs/insights_books", books: unknown %></div>
+        </details>
       </li>
     <% end %>
   </ul>

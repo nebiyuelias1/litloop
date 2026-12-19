@@ -8,7 +8,10 @@ class ClubStats
   Ranked = Struct.new(:item, :count, keyword_init: true)
   # A slice of the genre pie: its genres (several only in the last, "other"
   # slice), the books that have any of them, and its share of the pie (0-1).
-  GenreSlice = Data.define(:genres, :books_count, :share)
+  GenreSlice = Data.define(:genres, :books, :share) do
+    # The slice's genres that a book has.
+    def genres_of(book) = book.tags.filter_map { |tag| Genres[tag.name] } & genres
+  end
   NAMED_GENRE_SLICES = 5
 
   attr_reader :club, :year
@@ -101,7 +104,7 @@ class ClubStats
       groups.reject(&:empty?).map do |genres|
         GenreSlice.new(
           genres: genres,
-          books_count: by_genre.values_at(*genres).flatten.uniq.size,
+          books: by_genre.values_at(*genres).flatten.uniq,
           share: (weights.values_at(*genres).sum / total).to_f
         )
       end
@@ -112,8 +115,8 @@ class ClubStats
     books.any? { |book| genres_of(book).many? }
   end
 
-  def books_without_genre_count
-    books.count { |book| genres_of(book).empty? }
+  def books_without_genre
+    books.select { |book| genres_of(book).empty? }
   end
 
   def countries
