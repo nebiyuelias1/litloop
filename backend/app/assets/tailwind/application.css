@@ -450,8 +450,14 @@
   fill: none;
   stroke: white;
   stroke-width: 52;
-  stroke-dasharray: 1 1;
-  animation: wrapped-draw 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.5s both;
+  /* A little over one turn, so rounding can't leave a sliver covered. */
+  stroke-dasharray: 1.05;
+  animation: wrapped-pie-sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.5s both;
+}
+
+@keyframes wrapped-pie-sweep {
+  from { stroke-dashoffset: 1.05; }
+  to { stroke-dashoffset: 0; }
 }
 
 /* Timeline: a book falls onto its decade's pile as the year counter passes it. */
