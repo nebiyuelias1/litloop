@@ -1,0 +1,79 @@
+<% content_for(:title) { "Club genres" } %>
+<style>
+  .genres-body { padding: 1.5rem 2rem; }
+  .genres-body h2 { margin: 2rem 0 0.75rem; font-size: 1.1rem; }
+  .genres-muted { color: #666; font-size: 0.85rem; }
+  .genres-table { width: 100%; border-collapse: collapse; }
+  .genres-table th, .genres-table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid #edeeef; text-align: left; vertical-align: top; }
+  .genres-table .is-number { width: 6rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .genres-table .genres-name { width: 14rem; }
+  .genres-bar { height: 0.75rem; border-radius: 0 4px 4px 0; background: #1976d2; }
+</style>
+
+<header class="main-content__header">
+  <h1 class="main-content__page-title">Club genres</h1>
+</header>
+
+<section class="main-content__body main-content__body--flush">
+  <div class="genres-body">
+    <% total = @report.reads_count %>
+    <% if total.zero? %>
+      <p>No club has finished a book yet.</p>
+    <% else %>
+      <p id="genres_coverage">
+        <strong><%= @report.with_genre_count %> of <%= total %></strong> club reads have a genre
+        (<%= number_to_percentage(@report.with_genre_count * 100.0 / total, precision: 0) %>).
+      </p>
+      <p class="genres-muted">
+        A book counts once for each club that read it. A book can have several genres, so the shares add up to more than 100%.
+      </p>
+
+      <h2>All clubs</h2>
+      <% widest = @report.genres.values.max %>
+      <table class="genres-table" id="genres_overall">
+        <thead><tr><th class="genres-name">Genre</th><th></th><th class="is-number">Reads</th><th class="is-number">% of reads</th></tr></thead>
+        <tbody>
+          <% @report.genres.each do |name, count| %>
+            <tr>
+              <td class="genres-name"><%= name %></td>
+              <td><div class="genres-bar" style="width: <%= (count * 100.0 / widest).round %>%"></div></td>
+              <td class="is-number"><%= count %></td>
+              <td class="is-number"><%= number_to_percentage(count * 100.0 / total, precision: 0) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+
+      <h2>By club</h2>
+      <table class="genres-table" id="genres_by_club">
+        <thead><tr><th>Club</th><th class="is-number">Books</th><th>Most read genres</th><th class="is-number">No genre</th></tr></thead>
+        <tbody>
+          <% @report.clubs.each do |row| %>
+            <tr>
+              <td><%= link_to row.club.name, admin_book_club_path(row.club) %></td>
+              <td class="is-number"><%= row.books_count %></td>
+              <td><%= row.genres.first(5).map { |name, count| "#{name} (#{count})" }.join(", ").presence || "—" %></td>
+              <td class="is-number"><%= row.without_genre_count %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+
+      <% missing = @report.books_without_genre %>
+      <% if missing.any? %>
+        <h2>Books without a genre (<%= missing.size %>)</h2>
+        <p class="genres-muted">Add one under Tags on the book's edit page. Genres: <%= Genres::NAMES.join(", ") %>.</p>
+        <table class="genres-table" id="genres_missing">
+          <tbody>
+            <% missing.each do |book| %>
+              <tr>
+                <td><%= link_to book.title, edit_admin_book_path(book) %> <span class="genres-muted"><%= book.author %></span></td>
+                <td class="genres-muted"><%= book.source_categories.first(5).join("; ") %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% end %>
+    <% end %>
+  </div>
+</section>

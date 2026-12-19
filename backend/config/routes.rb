@@ -14,6 +14,7 @@ Rails.application.routes.draw do
       post :test
     end
     resources :book_club_members
+    resources :club_genres, only: :index
     resources :book_reads
     resources :polls
     resources :book_swaps
