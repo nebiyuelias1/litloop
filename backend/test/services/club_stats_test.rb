@@ -42,10 +42,10 @@ class ClubStatsTest < ActiveSupport::TestCase
     [ a, a, b, c ].each_with_index { |bk, i| read(bk, Time.zone.local(2026, 1, 1 + i)) }
 
     s = stats
-    assert_equal [ [ "History", 2, 0.75 ], [ "Law", 1, 0.25 ] ],
-      s.genre_slices.map { [ _1.genres.sole.name, _1.books_count, _1.share ] }
+    assert_equal [ [ "History", [ a, b ], 0.75 ], [ "Law", [ a ], 0.25 ] ],
+      s.genre_slices.map { [ _1.genres.sole.name, _1.books.sort_by(&:id), _1.share ] }
     assert s.books_with_several_genres?
-    assert_equal 1, s.books_without_genre_count
+    assert_equal [ c ], s.books_without_genre
   end
 
   test "genres after the first five share the last slice of the pie" do
@@ -57,7 +57,10 @@ class ClubStatsTest < ActiveSupport::TestCase
 
     slices = stats.genre_slices
     assert_equal %w[History Business Law Poetry Romance], slices.first(5).map { _1.genres.sole.name }
-    assert_equal [ %w[Health Philosophy], 2 ], [ slices.last.genres.map(&:name), slices.last.books_count ]
+    assert_equal %w[Health Philosophy], slices.last.genres.map(&:name)
+    # The last book's other genre, Business, has its own slice.
+    assert_equal({ "Book 5" => [ "Health" ], "Book 7" => [ "Philosophy" ] },
+      slices.last.books.to_h { |bk| [ bk.title, slices.last.genres_of(bk).map(&:name) ] })
     assert_in_delta 1.0, slices.sum(&:share)
   end
 

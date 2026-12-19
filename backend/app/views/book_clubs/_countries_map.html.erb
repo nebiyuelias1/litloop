@@ -128,18 +128,7 @@
           <h3 class="text-base font-semibold text-content"><%= country_label(country.code) %></h3>
           <span class="shrink-0 text-xs text-content-muted"><%= t("club_insights.books_count", count: country.count) %></span>
         </div>
-        <ul class="mt-2 space-y-1">
-          <% country.books.each do |book| %>
-            <li class="text-sm">
-              <%= link_to book_path(book), class: "group block truncate text-content hover:text-accent" do %>
-                <span class="font-medium group-hover:underline"><%= book.title %></span>
-                <% unless book.author_unknown? %>
-                  <span class="text-content-muted">· <%= book.author %></span>
-                <% end %>
-              <% end %>
-            </li>
-          <% end %>
-        </ul>
+        <%= render "book_clubs/insights_books", books: country.books %>
       </div>
     <% end %>
   </div>

@@ -1,0 +1,22 @@
+<%#
+  Books behind a number on the Insights tab, each linking to its own page.
+  Locals:
+    - books: books to list, in order
+    - note: optional, book => small text under it
+%>
+<% note = local_assigns[:note] %>
+<ul class="mt-2 space-y-1">
+  <% books.each do |book| %>
+    <li class="text-sm">
+      <%= link_to book_path(book), class: "group/book block truncate text-content hover:text-accent" do %>
+        <span class="font-medium group-hover/book:underline"><%= book.title %></span>
+        <% unless book.author_unknown? %>
+          <span class="text-content-muted">· <%= book.author %></span>
+        <% end %>
+      <% end %>
+      <% if note %>
+        <span class="block text-xs text-content-muted"><%= note.call(book) %></span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
