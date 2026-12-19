@@ -1,0 +1,44 @@
+<%
+  explored = data[:countries].index_by(&:code)
+  route = data[:route]
+  order = (route + data[:countries].map(&:code)).uniq.each_with_index.to_h
+  points = route.map { |code| WorldMapPaths.marker_position(code) }
+  # Arcs between countries in reading order, bowed upward like flight paths.
+  arcs = points.each_cons(2).map do |(x1, y1), (x2, y2)|
+    lift = Math.hypot(x2 - x1, y2 - y1) * 0.3
+    "M#{x1} #{y1} Q#{((x1 + x2) / 2.0).round(1)} #{((y1 + y2) / 2.0 - lift).round(1)} #{x2} #{y2}"
+  end
+%>
+<p data-reveal style="--i: 0" class="text-sm font-semibold uppercase tracking-[0.2em] text-content-subtle"><%= t("club_wrapped.countries_heading") %></p>
+<p data-reveal style="--i: 1" class="mt-2 text-5xl font-black text-accent"><%= t("club_wrapped.countries_count", count: data[:countries].size) %></p>
+<p data-reveal style="--i: 2" class="mt-1 text-lg text-content-subtle"><%= t("club_wrapped.countries_regions", count: data[:regions]) %></p>
+<svg viewBox="0 0 <%= WorldMapPaths::WIDTH %> <%= WorldMapPaths::HEIGHT %>" class="countries-map wrapped-map mt-8 block h-auto w-full shrink-0 overflow-visible" aria-hidden="true">
+  <% WorldMapPaths::PATHS.each do |code, d| %>
+    <% if explored[code] %>
+      <path d="<%= d %>" data-code="<%= code %>" style="--read-weight: 1; --i: <%= order[code] %>"></path>
+    <% else %>
+      <path d="<%= d %>"></path>
+    <% end %>
+  <% end %>
+  <% data[:countries].select { |c| WorldMapPaths.needs_marker?(c.code) }.each do |country| %>
+    <% x, y = WorldMapPaths.marker_position(country.code) %>
+    <circle class="countries-map-dot" cx="<%= x %>" cy="<%= y %>" r="5"></circle>
+  <% end %>
+  <% arcs.each_with_index do |d, i| %>
+    <path class="wrapped-route" d="<%= d %>" pathLength="1" style="--i: <%= i + 1 %>"></path>
+  <% end %>
+  <% points.each_with_index do |(x, y), i| %>
+    <circle class="wrapped-ping" cx="<%= x %>" cy="<%= y %>" r="6" style="--i: <%= i %>"></circle>
+  <% end %>
+</svg>
+<p class="mt-6 flex flex-wrap gap-x-2 text-2xl leading-snug">
+  <% data[:countries].first(12).each_with_index do |country, i| %>
+    <span data-reveal="pop" style="--i: <%= 3 + i * 0.5 %>"><%= country.flag %></span>
+  <% end %>
+</p>
+<%# Only worth saying when some countries were read in earlier years %>
+<% if data[:new].any? && data[:new].size < data[:countries].size %>
+  <p data-reveal style="--i: 8" class="mt-3 text-sm text-content-subtle">
+    <%= t("club_wrapped.countries_new_html", countries: safe_join(data[:new].map { |country| country_label(country.code) }, ", ")) %>
+  </p>
+<% end %>

@@ -42,10 +42,10 @@ class ClubStatsTest < ActiveSupport::TestCase
     [ a, a, b, c ].each_with_index { |bk, i| read(bk, Time.zone.local(2026, 1, 1 + i)) }
 
     s = stats
-    assert_equal [ [ "History", 2, 0.75 ], [ "Law", 1, 0.25 ] ],
-      s.genre_slices.map { [ _1.genres.sole.name, _1.books_count, _1.share ] }
+    assert_equal [ [ "History", [ a, b ], 0.75 ], [ "Law", [ a ], 0.25 ] ],
+      s.genre_slices.map { [ _1.genres.sole.name, _1.books.sort_by(&:id), _1.share ] }
     assert s.books_with_several_genres?
-    assert_equal 1, s.books_without_genre_count
+    assert_equal [ c ], s.books_without_genre
   end
 
   test "genres after the first five share the last slice of the pie" do
@@ -57,7 +57,10 @@ class ClubStatsTest < ActiveSupport::TestCase
 
     slices = stats.genre_slices
     assert_equal %w[History Business Law Poetry Romance], slices.first(5).map { _1.genres.sole.name }
-    assert_equal [ %w[Health Philosophy], 2 ], [ slices.last.genres.map(&:name), slices.last.books_count ]
+    assert_equal %w[Health Philosophy], slices.last.genres.map(&:name)
+    # The last book's other genre, Business, has its own slice.
+    assert_equal({ "Book 5" => [ "Health" ], "Book 7" => [ "Philosophy" ] },
+      slices.last.books.to_h { |bk| [ bk.title, slices.last.genres_of(bk).map(&:name) ] })
     assert_in_delta 1.0, slices.sum(&:share)
   end
 
@@ -174,6 +177,39 @@ class ClubStatsTest < ActiveSupport::TestCase
     assert_equal 6, s.favorite_weekday # Saturday
     assert_equal [ "Tomoca", 2 ], [ s.favorite_location.item, s.favorite_location.count ]
     assert_equal({ book: a, score: 4.5 }, s.most_loved_book)
+  end
+
+  test "the thickest, thinnest and average book, leaving out unknown page counts" do
+    thin, thick = book("Thin", pages: 53), book("Thick", pages: 745)
+    read(thin, Time.zone.local(2026, 1, 1))
+    read(book("Unknown", pages: 0), Time.zone.local(2026, 1, 2))
+    assert_nil stats.book_lengths, "one book has nothing to compare with"
+
+    read(thick, Time.zone.local(2026, 1, 3))
+    read(thick, Time.zone.local(2026, 1, 4)) # a second session doesn't weigh double
+    assert_equal({ thickest: thick, thinnest: thin, average: 399 }, stats.book_lengths)
+  end
+
+  test "the usual gap is the median between meetups about a book" do
+    [ 1, 29 ].each { |day| read(book("Jan #{day}"), Time.zone.local(2026, 1, day, 18)) }
+    assert_nil stats.usual_gap
+
+    read(book("Feb"), Time.zone.local(2026, 2, 26, 18))
+    read(nil, Time.zone.local(2026, 2, 27, 18)) # a book swap
+    read(book("After a break"), Time.zone.local(2026, 7, 1, 18))
+    assert_equal 28, stats.usual_gap
+  end
+
+  test "pages a day skips unknown books and counts a book in two sessions once" do
+    read(book("First", pages: 900), Time.zone.local(2026, 1, 1)) # no telling when they began it
+    long = book("Long", pages: 300)
+    read(long, Time.zone.local(2026, 1, 11))
+    assert_nil stats.pages_per_day, "one book isn't a pace"
+
+    read(long, Time.zone.local(2026, 1, 21))
+    read(book("Unknown"), Time.zone.local(2026, 3, 1))
+    read(book("Last", pages: 100), Time.zone.local(2026, 3, 21))
+    assert_equal 10, stats.pages_per_day # 400 pages in 40 days
   end
 
   private

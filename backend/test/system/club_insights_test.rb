@@ -47,6 +47,34 @@ class ClubInsightsSystemTest < ApplicationSystemTestCase
     assert_includes current_url, "tab=insights"
   end
 
+  test "a genre's books open from the list or the pie" do
+    past_read(Book.create!(title: "Sapiens", author: "Yuval Noah Harari", source_categories: [ "History" ]))
+    past_read(Book.create!(title: "Disgrace", author: "J. M. Coetzee", source_categories: [ "Fiction" ]))
+    visit book_club_path(@club, tab: "insights")
+
+    within "#stats_genres" do
+      assert_no_link "Sapiens"
+      find("summary", text: "History").click
+      assert_link "Sapiens"
+      assert_selector "path[data-selected]", count: 1
+
+      # Another slice closes the first; clicking it again closes it too.
+      fiction = find(".viz-genre-pie path:not([data-selected])")
+      fiction.click
+      assert_link "Disgrace"
+      assert_no_link "Sapiens"
+      fiction.click
+      assert_no_link "Disgrace"
+      assert_no_selector "path[data-selected]"
+
+      find("summary", text: "2 books have no genre yet").click
+      assert_link "Things Fall Apart"
+      find("summary", text: "History").click
+      click_link "Sapiens"
+    end
+    assert_current_path book_path(Book.find_by!(title: "Sapiens"))
+  end
+
   test "the whole map can be shown again after going back to a zoomed map" do
     visit book_club_path(@club, tab: "insights")
     full = view_box

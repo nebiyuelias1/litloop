@@ -415,6 +415,100 @@ am:
     runner_up:
       one: "ሁለተኛ፦ %{option}፣ በ1 ድምፅ ዝቅ ብሎ"
       other: "ሁለተኛ፦ %{option}፣ በ%{count} ድምፅ ዝቅ ብሎ"
+  club_wrapped:
+    title: "%{club} — የ%{year} ማጠቃለያ"
+    members_only: "የዚህን ክለብ ማጠቃለያ ማየት የሚችሉት አባላት ብቻ ናቸው።"
+    not_available: "ለ%{year} ማጠቃለያ የለም፦ ቢያንስ ሁለት ስብሰባዎች ያስፈልጋሉ።"
+    banner_title: "የ%{year} ማጠቃለያዎ ደርሷል"
+    banner_body: "%{club} በጋራ ያነበበበትን ዓመት መለስ ብለው ይመልከቱ።"
+    banner_cta: "ይመልከቱ"
+    insights_link: "የ%{year} ማጠቃለያን ይመልከቱ"
+    close: "ዝጋ"
+    sound: "ድምፅ"
+    previous: "ቀዳሚ"
+    next: "ቀጣይ"
+    slide_label: "%{index} ከ%{count}"
+    intro_kicker: "የ%{year} ማጠቃለያ"
+    intro_body: "%{club} በጋራ ያነበበበት ዓመት ይኸው።"
+    tap_hint: "ለመቀጠል ይንኩ"
+    totals_meetups: { one: "አንድ ጊዜ ተገናኝታችኋል", other: "%{count} ጊዜ ተገናኝታችኋል" }
+    totals_books: { one: "1 መጽሐፍም አንብባችኋል", other: "%{count} መጻሕፍትም አንብባችኋል" }
+    totals_pages: "ይህ %{pages} ገጾች ነው።"
+    lengths_heading: "ወፍራምና ቀጭን"
+    lengths_average: "ገጾች በአማካይ በአንድ መጽሐፍ"
+    countries_heading: "የተጓዛችሁባቸው"
+    countries_count: { one: "1 አገር", other: "%{count} አገሮች" }
+    countries_regions: { one: "በ1 አህጉር", other: "በ%{count} አህጉራት" }
+    countries_new_html: "በዚህ ዓመት አዲስ፦ %{countries}"
+    timeline_heading: "ወደ ኋላ በዘመን"
+    timeline_span: { one: "መጻሕፍታችሁ የ1 ዓመት ጊዜን ይሸፍናሉ", other: "መጻሕፍታችሁ የ%{count} ዓመታት ጊዜን ይሸፍናሉ" }
+    genres_heading: "የምትወዷቸው ዘውጎች"
+    genres_mix: "ከሁሉም በጥቂቱ"
+    authors_heading: "ያነበባችኋቸው ደራሲያን"
+    authors_top: "%{author}ንም ማስቀመጥ አቃታችሁ።"
+    loved_heading: "የአባላት ተወዳጅ"
+    loved_score: "ከ5 %{score}"
+    polls_heading: { one: "1 የድምፅ አሰጣጥ ወስናችኋል", other: "%{count} የድምፅ አሰጣጦች ወስናችኋል" }
+    polls_votes: { one: "1 ድምፅ ተሰጥቷል", other: "%{count} ድምፆች ተሰጥተዋል" }
+    polls_ties: { one: "1 በእኩልነት ተጠናቋል", other: "%{count} በእኩልነት ተጠናቀዋል" }
+    polls_draw: "ዕጣ %{others}ን ትቶ %{picked}ን መረጠ።"
+    near_miss_heading: "ለጥቂት"
+    near_miss_vote: "%{book} በአንድ ድምፅ ብቻ ለ%{picked} ተሸነፈ።"
+    near_miss_tie: "%{book} ከ%{picked} ጋር እኩል ወጣ።"
+    near_miss_draw: "%{book} በዕጣ ለ%{picked} ተሸነፈ።"
+    near_miss_cta: "በሚቀጥለው ዓመት ይነበብ?"
+    busiest_heading: "ብዙ ተሳታፊ የነበረው ስብሰባ"
+    busiest_body: { one: "ለ%{title} 1 ተሳታፊ", other: "ለ%{title} %{count} ተሳታፊዎች" }
+    people_heading: "ዘወትር የሚገኙ"
+    people_rsvps: "ሁሌም ተገኝ"
+    people_askers: "ሁሌም ጠያቂ"
+    rhythm_heading: "የእናንተ ልማድ"
+    rhythm_weekday: "ቀናችሁ፦ %{day}"
+    rhythm_spot: "ቦታችሁ፦ %{place}"
+    rhythm_pace:
+      days: { one: "በየቀኑ ገደማ አንድ መጽሐፍ", other: "በየ%{count} ቀኑ ገደማ አንድ መጽሐፍ" }
+      weeks: { one: "በየሳምንቱ ገደማ አንድ መጽሐፍ", other: "በየ%{count} ሳምንቱ ገደማ አንድ መጽሐፍ" }
+    rhythm_pages: { one: "በቀን 1 ገጽ ገደማ", other: "በቀን %{count} ገጾች ገደማ" }
+    summary_heading: "%{club} በ%{year}"
+    summary_labels:
+      meetups: { one: "ስብሰባ", other: "ስብሰባዎች" }
+      books: { one: "መጽሐፍ", other: "መጻሕፍት" }
+      pages: { one: "ገጽ", other: "ገጾች" }
+      countries: { one: "አገር", other: "አገሮች" }
+      polls: { one: "የድምፅ አሰጣጥ", other: "የድምፅ አሰጣጦች" }
+    save_image: "ምስሉን አስቀምጥ"
+    share: "አጋራ"
+    share_text: "የ%{club} %{year} በLitLoop"
+    image_failed: "ምስሉን መስራት አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
+    image_saved: "ምስሉ ተቀምጧል"
+    link_copied: "ሊንኩ ተቀድቷል"
+    replay: "እንደገና ተመልከት"
+  book_timeline:
+    heading: "በዘመናት ውስጥ"
+    span: { one: "የክለቡ መጻሕፍት የ1 ዓመት ጊዜን ይሸፍናሉ", other: "የክለቡ መጻሕፍት የ%{count} ዓመታት ጊዜን ይሸፍናሉ" }
+    select_hint: "የትኛው መጽሐፍ እንደሆነ ለማየት ይንኩት።"
+    oldest: "ቀዳሚው፦"
+    newest: "የቅርቡ፦"
+    book: "%{title} (%{year})"
+    decade: "%{decade}ዎቹ"
+    decade_bc: "%{decade}ዎቹ ዓ.ዓ."
+    year_bc: "%{year} ዓ.ዓ."
+    gap: { one: "1 ዓመት", other: "%{count} ዓመታት" }
+    undated: { one: "1 መጽሐፍ ገና መጀመሪያ የታተመበት ዓመት የለውም።", other: "%{count} መጻሕፍት ገና መጀመሪያ የታተሙበት ዓመት የላቸውም።" }
+  wrapped_email:
+    subject: "የእርስዎ %{year} ከ%{club} ጋር"
+    greeting: "ሰላም %{name}፣"
+    intro: "አንድ ተጨማሪ የጋራ ንባብ ዓመት። %{club} በ%{year} ያደረገው ይኸው፦"
+    cta: "ማጠቃለያውን ይመልከቱ"
+    why: "ይህ የደረሰዎት የ%{club} አባል ስለሆኑ ነው።"
+    unsubscribe: "ከዓመታዊ ማጠቃለያዎች ይውጡ"
+  email_preferences:
+    title: "የዓመታዊ ማጠቃለያ ኢሜይሎች"
+    subscribed: "የክለቦችዎን ማጠቃለያ በዓመት አንድ ጊዜ በኢሜይል ያገኛሉ።"
+    unsubscribed: "ከእንግዲህ የዓመታዊ ማጠቃለያ ኢሜይሎች አይደርስዎትም።"
+    unsubscribe: "ይውጡ"
+    resubscribe: "እንደገና ይላኩልኝ"
+    invalid: "ይህ ሊንክ ከእንግዲህ አይሰራም።"
   club_insights:
     tab: "ግንዛቤዎች"
     countries_heading: "የተዳሰሱ አገሮች"
@@ -453,6 +547,11 @@ am:
       tile_pages: { one: "ገጽ", other: "ገጾች" }
       tile_rereads: { one: "ድጋሚ ንባብ", other: "ድጋሚ ንባቦች" }
       pages_unknown: { one: "1 መጽሐፍ ገና የገጽ ብዛት የለውም።", other: "%{count} መጻሕፍት ገና የገጽ ብዛት የላቸውም።" }
+      lengths_heading: "ወፍራምና ቀጭን"
+      lengths_thickest: "በጣም ወፍራሙ"
+      lengths_average: "አማካይ"
+      lengths_thinnest: "በጣም ቀጭኑ"
+      page_count: { one: "1 ገጽ", other: "%{formatted} ገጾች" }
       new_countries_html: "በዚህ ዓመት አዲስ፦ %{countries}"
       months_heading: "ስብሰባዎች በወር"
       languages_heading: "ቋንቋዎች"
@@ -487,6 +586,10 @@ am:
       top_askers: "ብዙ የመወያያ ጥያቄዎች ያቀረቡ"
       top_suggesters: "የተመረጡ መጻሕፍትን የጠቆሙ"
       rhythm_heading: "የስብሰባ ልማድ"
+      pace:
+        days: { one: "በየቀኑ ገደማ በአንድ መጽሐፍ ላይ ይወያያል", other: "በየ%{count} ቀኑ ገደማ በአንድ መጽሐፍ ላይ ይወያያል" }
+        weeks: { one: "በየሳምንቱ ገደማ በአንድ መጽሐፍ ላይ ይወያያል", other: "በየ%{count} ሳምንቱ ገደማ በአንድ መጽሐፍ ላይ ይወያያል" }
+      pages_per_day: { one: "በስብሰባዎች መካከል በቀን 1 ገጽ ገደማ ያነባል", other: "በስብሰባዎች መካከል በቀን %{count} ገጾች ገደማ ያነባል" }
       favorite_weekday: "ብዙ ጊዜ የሚገናኘው %{day}"
       favorite_location: { one: "ተወዳጅ ቦታ፦ %{place} (1 ስብሰባ)", other: "ተወዳጅ ቦታ፦ %{place} (%{count} ስብሰባዎች)" }
       most_loved: "የአባላት ተወዳጅ፦ %{title} (%{score}★)"

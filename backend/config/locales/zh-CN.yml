@@ -401,6 +401,100 @@ zh-CN:
     runner_up:
       one: "第二名：%{option}，少 1 票"
       other: "第二名：%{option}，少 %{count} 票"
+  club_wrapped:
+    title: "%{club} — %{year} 年度回顾"
+    members_only: "只有成员可以查看该读书会的年度回顾。"
+    not_available: "%{year} 年没有年度回顾：至少需要两次聚会。"
+    banner_title: "你们的 %{year} 年度回顾来了"
+    banner_body: "回顾 %{club} 一起读书的这一年。"
+    banner_cta: "观看"
+    insights_link: "观看 %{year} 年度回顾"
+    close: "关闭"
+    sound: "声音"
+    previous: "上一页"
+    next: "下一页"
+    slide_label: "第 %{index} 页，共 %{count} 页"
+    intro_kicker: "%{year} 年度回顾"
+    intro_body: "这是 %{club} 一起读书的一年。"
+    tap_hint: "点击继续"
+    totals_meetups: { one: "你们相聚了 1 次", other: "你们相聚了 %{count} 次" }
+    totals_books: { one: "读了 1 本书", other: "读了 %{count} 本书" }
+    totals_pages: "一共 %{pages} 页。"
+    lengths_heading: "有厚有薄"
+    lengths_average: "页，是你们读的书的平均厚度"
+    countries_heading: "你们去过"
+    countries_count: { one: "1 个国家", other: "%{count} 个国家" }
+    countries_regions: { one: "遍及 1 个大洲", other: "遍及 %{count} 个大洲" }
+    countries_new_html: "今年新增：%{countries}"
+    timeline_heading: "还穿越了时间"
+    timeline_span: { one: "你们的书跨越了 1 年", other: "你们的书跨越了 %{count} 年" }
+    genres_heading: "你们爱读的类型"
+    genres_mix: "什么都读一点"
+    authors_heading: "你们读的是谁的文字"
+    authors_top: "还有你们爱不释手的 %{author}。"
+    loved_heading: "成员最爱"
+    loved_score: "%{score} / 5"
+    polls_heading: { one: "你们完成了 1 次投票", other: "你们完成了 %{count} 次投票" }
+    polls_votes: { one: "共投出 1 票", other: "共投出 %{count} 票" }
+    polls_ties: { one: "1 次打成平手", other: "%{count} 次打成平手" }
+    polls_draw: "运气选中了 %{picked}，而不是 %{others}。"
+    near_miss_heading: "就差一点"
+    near_miss_vote: "%{book} 以一票之差输给了 %{picked}。"
+    near_miss_tie: "%{book} 与 %{picked} 平票。"
+    near_miss_draw: "%{book} 在随机抽取中输给了 %{picked}。"
+    near_miss_cta: "明年读它吗？"
+    busiest_heading: "最热闹的聚会"
+    busiest_body: { one: "%{title}：1 人报名", other: "%{title}：%{count} 人报名" }
+    people_heading: "常客"
+    people_rsvps: "每次都在"
+    people_askers: "总有问题"
+    rhythm_heading: "你们的节奏"
+    rhythm_weekday: "你们的日子：%{day}"
+    rhythm_spot: "你们的地点：%{place}"
+    rhythm_pace:
+      days: { one: "大约每天一本书", other: "大约每 %{count} 天一本书" }
+      weeks: { one: "大约每周一本书", other: "大约每 %{count} 周一本书" }
+    rhythm_pages: { one: "每天约 1 页", other: "每天约 %{count} 页" }
+    summary_heading: "%{club} 的 %{year}"
+    summary_labels:
+      meetups: { one: "次聚会", other: "次聚会" }
+      books: { one: "本书", other: "本书" }
+      pages: { one: "页", other: "页" }
+      countries: { one: "个国家", other: "个国家" }
+      polls: { one: "次投票", other: "次投票" }
+    save_image: "保存图片"
+    share: "分享"
+    share_text: "%{club} 在 LitLoop 上的 %{year}"
+    image_failed: "无法生成图片，请重试。"
+    image_saved: "图片已保存"
+    link_copied: "链接已复制"
+    replay: "再看一遍"
+  book_timeline:
+    heading: "穿越时间"
+    span: { one: "读书会的书跨越了 1 年", other: "读书会的书跨越了 %{count} 年" }
+    select_hint: "点击一本书，查看它是哪一本。"
+    oldest: "最早："
+    newest: "最新："
+    book: "%{title}（%{year}）"
+    decade: "%{decade}年代"
+    decade_bc: "公元前%{decade}年代"
+    year_bc: "公元前%{year}年"
+    gap: { one: "1 年", other: "%{count} 年" }
+    undated: { one: "有 1 本书还没有首次出版年份。", other: "有 %{count} 本书还没有首次出版年份。" }
+  wrapped_email:
+    subject: "你与 %{club} 的 %{year}"
+    greeting: "%{name}，你好："
+    intro: "又一年一起读书的时光。%{club} 在 %{year} 年的成绩单："
+    cta: "观看年度回顾"
+    why: "你收到这封邮件，是因为你是 %{club} 的成员。"
+    unsubscribe: "退订年度回顾"
+  email_preferences:
+    title: "年度回顾邮件"
+    subscribed: "你每年会收到一封读书会年度回顾邮件。"
+    unsubscribed: "你不会再收到年度回顾邮件。"
+    unsubscribe: "退订"
+    resubscribe: "重新接收"
+    invalid: "该链接已失效。"
   club_insights:
     tab: "洞察"
     countries_heading: "已探索的国家"
@@ -439,6 +533,11 @@ zh-CN:
       tile_pages: { one: "页", other: "页" }
       tile_rereads: { one: "次重读", other: "次重读" }
       pages_unknown: { one: "有 1 本书还没有页数。", other: "有 %{count} 本书还没有页数。" }
+      lengths_heading: "有厚有薄"
+      lengths_thickest: "最厚"
+      lengths_average: "平均"
+      lengths_thinnest: "最薄"
+      page_count: { one: "1 页", other: "%{formatted} 页" }
       new_countries_html: "今年新增：%{countries}"
       months_heading: "每月聚会次数"
       languages_heading: "语言"
@@ -473,6 +572,10 @@ zh-CN:
       top_askers: "讨论问题最多"
       top_suggesters: "推荐的书被选中"
       rhythm_heading: "聚会节奏"
+      pace:
+        days: { one: "大约每天讨论一本书", other: "大约每 %{count} 天讨论一本书" }
+        weeks: { one: "大约每周讨论一本书", other: "大约每 %{count} 周讨论一本书" }
+      pages_per_day: { one: "两次聚会之间每天约读 1 页", other: "两次聚会之间每天约读 %{count} 页" }
       favorite_weekday: "通常在%{day}聚会"
       favorite_location: { one: "最常去的地点：%{place}（1 次）", other: "最常去的地点：%{place}（%{count} 次）" }
       most_loved: "成员最爱：%{title}（%{score}★）"

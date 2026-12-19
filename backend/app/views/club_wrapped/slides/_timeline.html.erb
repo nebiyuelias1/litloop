@@ -1,0 +1,67 @@
+<%# The year's books piled up by the decade they came out. The year counter rolls
+    back from this year to the oldest book; each spine drops in as it passes. %>
+<%
+  slots = data.slots
+  from = wrapped.year
+  oldest_year = data.oldest.first_published_year
+  roll_delay, roll_ms = 700, 2400
+  # When the counter (ease-out cubic, see wrapped_controller#countUp) passes a year.
+  passes = lambda do |year|
+    share = ((from - year).fdiv([ from - oldest_year, 1 ].max)).clamp(0, 1)
+    (roll_delay + roll_ms * (1 - Math.cbrt(1 - share))).round
+  end
+  tallest = slots.map { |slot| slot.books.size }.max
+  thickest = (90 / tallest - 2).clamp(2, 26)
+  thinnest = (thickest * 0.6).ceil
+  upright = slots.size + slots.count { |slot| slot.gap.positive? } > 6
+  tones = [ "bg-background/90", "bg-[#e0a73a]", "bg-accent", "bg-background/60" ]
+  tone = -1
+%>
+<p data-reveal style="--i: 0" class="text-sm font-semibold uppercase tracking-[0.2em] opacity-80"><%= t("club_wrapped.timeline_heading") %></p>
+<p data-reveal style="--i: 1" class="mt-3 text-3xl font-bold leading-tight"><%= t("club_wrapped.timeline_span", count: data.span) %></p>
+<%# BC years don't roll: the counter only knows plain numbers %>
+<p
+  data-reveal
+  style="--i: 2"
+  class="mt-3 text-7xl font-black tabular-nums text-[#e0a73a]"
+  <% if oldest_year.positive? %>
+    data-count-to="<%= oldest_year %>" data-count-from="<%= from %>" data-count-plain
+    data-count-delay="<%= roll_delay %>" data-count-duration="<%= roll_ms %>"
+  <% end %>><%= timeline_year(oldest_year) %></p>
+
+<div class="mt-6 flex items-end gap-1" aria-hidden="true">
+  <% slots.each do |slot| %>
+    <% if slot.gap.positive? %>
+      <span data-reveal style="animation-delay: <%= passes.call(slot.years.end) %>ms" class="flex w-3 shrink-0 flex-col items-center gap-1 opacity-70">
+        <span class="text-[10px] leading-none [writing-mode:vertical-rl]"><%= t("book_timeline.gap", count: slot.gap) %></span>
+        <span class="text-xs leading-none">⋯</span>
+      </span>
+    <% end %>
+    <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+      <% slot.books.reverse_each do |book| %>
+        <% tone += 1 %>
+        <span
+          style="--drop-delay: <%= passes.call(book.first_published_year) %>ms; height: <%= timeline_spine_height(book, min: thinnest, max: thickest) %>px"
+          class="wrapped-drop block rounded-[2px] <%= tones[tone % tones.size] %> shadow-[inset_4px_0_0_rgb(0_0_0/0.18)]"></span>
+      <% end %>
+    </span>
+  <% end %>
+</div>
+<div data-grow style="--i: 1" class="h-1 rounded-full bg-current opacity-40" aria-hidden="true"></div>
+<div class="mt-2 flex items-start gap-1" aria-hidden="true">
+  <% slots.each do |slot| %>
+    <% if slot.gap.positive? %><span class="w-3 shrink-0"></span><% end %>
+    <span class="flex min-w-0 flex-1 justify-center text-[10px] font-semibold tabular-nums opacity-80 <%= "[writing-mode:vertical-rl]" if upright %>">
+      <span class="whitespace-nowrap"><%= timeline_decade(slot) %></span>
+    </span>
+  <% end %>
+</div>
+
+<div data-reveal style="animation-delay: <%= roll_delay + roll_ms %>ms" class="mt-5 space-y-1.5 text-lg leading-snug">
+  <% { oldest: data.oldest, newest: data.newest }.each do |key, book| %>
+    <p>
+      <span class="text-sm opacity-70"><%= t("book_timeline.#{key}") %> <%= timeline_year(book.first_published_year) %></span>
+      <span class="line-clamp-1 font-bold"><%= book.title %></span>
+    </p>
+  <% end %>
+</div>

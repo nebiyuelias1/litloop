@@ -1,0 +1,36 @@
+<%#
+  Drifting color shapes and grain behind a Wrapped slide; they swell with the
+  music (--pulse, set by wrapped_controller).
+  Locals:
+    - colors: two CSS colors for the shapes
+    - opacity: shape opacity (lower on light slides)
+    - seed: varies the layout from slide to slide
+    - rings: draw concentric rings (:right or :left), optional
+    - watermark: giant outlined text, optional
+%>
+<% rings = local_assigns[:rings] %>
+<% watermark = local_assigns[:watermark] %>
+<%
+  layouts = [
+    [ [ "-20%", "-10%", 24, "4rem", "6rem" ], [ "55%", "60%", 20, "-5rem", "-3rem" ], [ "70%", "-15%", 12, "-3rem", "5rem" ] ],
+    [ [ "50%", "-20%", 26, "-4rem", "5rem" ], [ "-25%", "55%", 22, "5rem", "-4rem" ], [ "10%", "80%", 10, "3rem", "-6rem" ] ],
+    [ [ "-30%", "40%", 22, "6rem", "2rem" ], [ "45%", "-10%", 18, "-2rem", "6rem" ], [ "60%", "75%", 16, "-6rem", "-2rem" ] ]
+  ]
+  blobs = layouts[seed % layouts.size]
+%>
+<div class="wrapped-backdrop" aria-hidden="true">
+  <% blobs.each_with_index do |(left, top, size, dx, dy), i| %>
+    <span class="wrapped-blob" style="<%= "left: #{left}; top: #{top}; --size: #{size}rem; --dx: #{dx}; --dy: #{dy}; --drift: #{13 + i * 4}s; --blob: #{colors[i % colors.size]}; --blob-opacity: #{opacity}" %>"></span>
+  <% end %>
+  <% if rings %>
+    <div class="wrapped-rings absolute h-full w-full <%= rings == :left ? "-left-1/3 -top-1/4" : "-right-1/2 top-[8%]" %>">
+      <% [ 8, 14, 20, 27, 34 ].each_with_index do |r, n| %>
+        <span style="--r: <%= r %>; --n: <%= n %>"></span>
+      <% end %>
+    </div>
+  <% end %>
+  <% if watermark %>
+    <span class="wrapped-watermark -left-6 bottom-[12%] text-[10rem]"><%= watermark %></span>
+  <% end %>
+  <span class="wrapped-grain"></span>
+</div>

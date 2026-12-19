@@ -40,6 +40,28 @@
       <p class="mt-2 text-xs text-content-muted"><%= s.call(:pages_unknown, count: pages[:unknown_books]) %></p>
     <% end %>
 
+    <% if (lengths = stats.book_lengths) %>
+      <h3 class="mt-6 text-sm font-semibold text-content"><%= s.call(:lengths_heading) %></h3>
+      <ul class="mt-3 space-y-3" id="stats_lengths">
+        <% longest = lengths[:thickest].page_count %>
+        <% { thickest: lengths[:thickest], average: nil, thinnest: lengths[:thinnest] }.each do |key, book| %>
+          <% count = book ? book.page_count : lengths[:average] %>
+          <li class="text-sm">
+            <p class="flex items-baseline gap-2">
+              <span class="shrink-0 text-content-subtle"><%= s.call("lengths_#{key}") %></span>
+              <% if book %>
+                <%= link_to book.title, book_path(book), class: "min-w-0 truncate font-medium text-content hover:text-accent hover:underline" %>
+              <% end %>
+              <span class="ml-auto shrink-0 tabular-nums text-content"><%= s.call(:page_count, count: count, formatted: number_with_delimiter(count)) %></span>
+            </p>
+            <span class="mt-1 block h-3" aria-hidden="true">
+              <span class="block h-full min-w-1 rounded-r-[4px] <%= book ? "bg-accent" : "bg-content-muted" %>" style="width: <%= (count * 100.0 / longest).round(1) %>%"></span>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
     <% if (months = stats.sessions_by_month) %>
       <% peak = months.values.max.to_i %>
       <h3 class="mt-6 text-sm font-semibold text-content"><%= s.call(:months_heading) %></h3>
@@ -73,12 +95,9 @@
     <% slices = stats.genre_slices %>
     <% if slices.any? %>
       <h3 class="mt-6 text-sm font-semibold text-content"><%= s.call(:genres_heading) %></h3>
-      <%= render "book_clubs/genre_pie", slices: slices %>
+      <%= render "book_clubs/genre_pie", slices: slices, unknown: stats.books_without_genre %>
       <% if stats.books_with_several_genres? %>
         <p class="mt-3 text-xs text-content-muted"><%= s.call(:genres_split) %></p>
-      <% end %>
-      <% if (unknown = stats.books_without_genre_count).positive? %>
-        <p class="mt-2 text-xs text-content-muted"><%= s.call(:genres_unknown, count: unknown) %></p>
       <% end %>
     <% end %>
 
@@ -99,6 +118,11 @@
       </ul>
     <% end %>
   </section>
+
+  <%# ---- When the books came out ---- %>
+  <% if (timeline = stats.timeline) %>
+    <%= render "book_clubs/book_timeline", timeline: timeline %>
+  <% end %>
 
   <%# ---- Authors ---- %>
   <% genders = stats.author_genders %>
@@ -206,10 +230,18 @@
   <% weekday = stats.favorite_weekday %>
   <% spot = stats.favorite_location %>
   <% loved = stats.most_loved_book %>
-  <% if weekday || spot || loved %>
+  <% gap = stats.usual_gap %>
+  <% daily = stats.pages_per_day %>
+  <% if weekday || spot || loved || gap || daily %>
     <section aria-labelledby="stats_rhythm" id="stats_rhythm_section">
       <h2 id="stats_rhythm" class="text-base font-bold text-content"><%= s.call(:rhythm_heading) %></h2>
       <ul class="mt-2 space-y-1 text-sm text-content-subtle">
+        <% if gap %>
+          <li><%= club_pace(gap, scope: "club_insights.stats.pace") %></li>
+        <% end %>
+        <% if daily %>
+          <li><%= s.call(:pages_per_day, count: daily) %></li>
+        <% end %>
         <% if weekday %>
           <li><%= s.call(:favorite_weekday, day: t("date.day_names")[weekday]) %></li>
         <% end %>

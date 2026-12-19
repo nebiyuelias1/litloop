@@ -3,7 +3,7 @@ module Books
   # every review, rating, club read, poll option and tag over, records a
   # BookMerge (audit + redirect), then deletes the duplicate. All or nothing.
   class Merge
-    FIELDS = %w[title author description cover_image published_at publisher isbn
+    FIELDS = %w[title author description cover_image published_at first_published_year publisher isbn
                 language page_count title_en title_romanized author_romanized
                 source source_url country_of_origin].freeze
 

@@ -31,6 +31,9 @@ namespace :import_books do
             end
           end
 
+          # Only from its own column: published_at is the edition's date.
+          t.first_published_year = row["first_published_year"].presence
+
           t.language = row["language"]
           t.cover_image = row["cover_image"]
           t.publisher = row["publisher"]

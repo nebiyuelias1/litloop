@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_18_110000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_18_130000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -37,6 +37,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_18_110000) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "app_settings", force: :cascade do |t|
+    t.string "key", null: false
+    t.boolean "enabled", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_app_settings_on_key", unique: true
   end
 
   create_table "author_aliases", force: :cascade do |t|
@@ -194,6 +202,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_18_110000) do
     t.string "country_of_origin"
     t.json "source_categories", default: [], null: false
     t.boolean "genres_curated", default: false, null: false
+    t.integer "first_published_year"
   end
 
   create_table "discussion_questions", force: :cascade do |t|
@@ -337,11 +346,25 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_18_110000) do
     t.text "bio"
     t.string "locale"
     t.datetime "password_set_at"
+    t.boolean "wrapped_emails", default: true, null: false
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["google_uid"], name: "index_users_on_google_uid", unique: true
     t.index ["line_id"], name: "index_users_on_line_id", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+  end
+
+  create_table "wrapped_deliveries", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "book_club_id", null: false
+    t.integer "year", null: false
+    t.datetime "claimed_at"
+    t.datetime "sent_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_club_id"], name: "index_wrapped_deliveries_on_book_club_id"
+    t.index ["user_id", "book_club_id", "year"], name: "index_wrapped_deliveries_on_user_id_and_book_club_id_and_year", unique: true
+    t.index ["user_id"], name: "index_wrapped_deliveries_on_user_id"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -383,6 +406,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_18_110000) do
   add_foreign_key "reviews", "books"
   add_foreign_key "reviews", "reviews", column: "parent_id"
   add_foreign_key "reviews", "users"
+  add_foreign_key "wrapped_deliveries", "book_clubs"
+  add_foreign_key "wrapped_deliveries", "users"
 
   # Virtual tables defined in this database.
   # Note that virtual tables may not work with other database engines. Be careful if changing database.

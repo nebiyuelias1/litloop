@@ -8,7 +8,10 @@ class ClubStats
   Ranked = Struct.new(:item, :count, keyword_init: true)
   # A slice of the genre pie: its genres (several only in the last, "other"
   # slice), the books that have any of them, and its share of the pie (0-1).
-  GenreSlice = Data.define(:genres, :books_count, :share)
+  GenreSlice = Data.define(:genres, :books, :share) do
+    # The slice's genres that a book has.
+    def genres_of(book) = book.tags.filter_map { |tag| Genres[tag.name] } & genres
+  end
   NAMED_GENRE_SLICES = 5
 
   attr_reader :club, :year
@@ -63,10 +66,26 @@ class ClubStats
   end
 
   def pages
-    known = books.filter_map(&:page_count).select(&:positive?) # imports store 0 for unknown
-    return if known.empty?
+    return if books_with_pages.empty?
 
-    { total: known.sum, unknown_books: books.size - known.size }
+    { total: books_with_pages.sum(&:page_count), unknown_books: books.size - books_with_pages.size }
+  end
+
+  # The thickest and thinnest book and the average page count; nil when there
+  # is nothing to compare.
+  def book_lengths
+    thinnest, thickest = books_with_pages.minmax_by(&:page_count)
+    return if thinnest.nil? || thinnest.page_count == thickest.page_count
+
+    { thickest: thickest, thinnest: thinnest, average: (pages[:total].to_f / books_with_pages.size).round }
+  end
+
+  # The books by the decade they first came out; nil unless their years differ.
+  def timeline
+    return @timeline if defined?(@timeline)
+
+    timeline = BookTimeline.new(books)
+    @timeline = (timeline if timeline.any?)
   end
 
   # Language code => books, most first. Some imports stored the English name
@@ -93,7 +112,7 @@ class ClubStats
       groups.reject(&:empty?).map do |genres|
         GenreSlice.new(
           genres: genres,
-          books_count: by_genre.values_at(*genres).flatten.uniq.size,
+          books: by_genre.values_at(*genres).flatten.uniq,
           share: (weights.values_at(*genres).sum / total).to_f
         )
       end
@@ -104,8 +123,8 @@ class ClubStats
     books.any? { |book| genres_of(book).many? }
   end
 
-  def books_without_genre_count
-    books.count { |book| genres_of(book).empty? }
+  def books_without_genre
+    books.select { |book| genres_of(book).empty? }
   end
 
   def countries
@@ -222,6 +241,35 @@ class ClubStats
     leader(reads.map { |read| read.meetup_time.in_time_zone.wday })&.item
   end
 
+  # Days the club usually takes between meetups about a book. The median, so a
+  # summer break doesn't count for much; needs three such days.
+  def usual_gap
+    days = book_reads.map { |read| read.meetup_time.to_date }.uniq
+    return if days.size < 3
+
+    gaps = days.each_cons(2).map { |from, to| (to - from).to_i }.sort
+    ((gaps[(gaps.size - 1) / 2] + gaps[gaps.size / 2]) / 2.0).round
+  end
+
+  # Pages a day from one book's meetup to the next one's. Stretches spent on a
+  # book without a page count are left out, and a book discussed over several
+  # meetups counts once. Needs two books to say something about the club.
+  def pages_per_day
+    counted = days = total = 0
+    book_reads.each_cons(2) do |previous, read|
+      next unless pages_known?(read.book)
+
+      days += (read.meetup_time.to_date - previous.meetup_time.to_date).to_i
+      next if read.book == previous.book
+
+      counted += 1
+      total += read.book.page_count
+    end
+    return if counted < 2 || days.zero?
+
+    [ (total.to_f / days).round, 1 ].max
+  end
+
   # Where the club usually meets, when one place clearly leads. A private
   # club's meetup places are only for its members.
   def favorite_location
@@ -244,6 +292,17 @@ class ClubStats
   end
 
   private
+
+  # Sessions about a book, in order: not book swaps or undecided polls.
+  def book_reads
+    @book_reads ||= reads.select(&:book)
+  end
+
+  def books_with_pages
+    @books_with_pages ||= books.select { |book| pages_known?(book) }
+  end
+
+  def pages_known?(book) = book.page_count.to_i.positive? # imports store 0 for unknown
 
   def genres_of(book)
     book.tags.filter_map { |tag| Genres[tag.name] }
