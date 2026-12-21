@@ -1,6 +1,6 @@
 <% content_for :title, "#{t("titles.schedule_book_read")} - #{@book_club.name}" %>
 <div class="max-w-2xl mx-auto mt-8 bg-surface p-8 rounded-lg shadow">
-  <h1 class="title title-lg text-content font-bold mb-2">Schedule a Book Read</h1>
-  <p class="text-sm text-content-subtle mb-6">Start a new read for <%= @book_club.name %></p>
+  <h1 class="title title-lg text-content font-bold mb-2"><%= t("book_read_form.new_heading") %></h1>
+  <p class="text-sm text-content-subtle mb-6"><%= t("book_read_form.new_subheading", club: @book_club.name) %></p>
   <%= render "form", book_club: @book_club, book_read: @book_read %>
 </div>

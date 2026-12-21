@@ -391,6 +391,25 @@ am:
   share_flyer_swap_text: "ለ\"%{title}\" %{club} ጋር ይቀላቀሉን። መፅሐፍ አምጡ፣ መፅሐፍ ውሰዱ!"
   swap_no_discussion: "የመፅሐፍ ልውውጥ የውይይት ጥያቄዎች የሉትም።"
   schedule_another_session: "ሌላ ክፍለ ጊዜ ያቅዱ"
+  book_read_form:
+    new_heading: "የመጽሐፍ ንባብ ያቅዱ"
+    new_subheading: "ለ%{club} አዲስ ንባብ ይጀምሩ"
+    edit_heading: "የ%{club} ንባብን ያርትዑ"
+    errors_heading: "ከማስቀመጥዎ በፊት እነዚህን ያስተካክሉ፦"
+    selection_legend: "ምን እናነባለን?"
+    type_book: "የተወሰነ መጽሐፍ"
+    book_search_label: "መጽሐፍ ይፈልጉ"
+    poll_question_label: "የድምፅ አሰጣጥ ጥያቄ"
+    poll_question_placeholder: "ለምሳሌ፦ ቀጥሎ የትኛውን መጽሐፍ እናንብብ?"
+    poll_options_label: "የድምፅ ምርጫዎች (መጻሕፍት)"
+    add_option: "ሌላ ምርጫ ያክሉ"
+    voting_ends_label: "ድምፅ መስጠት የሚያበቃው"
+    capacity_label: "ከፍተኛ የተሳታፊ ብዛት"
+    capacity_placeholder: "ለምሳሌ፦ 12"
+    meetup_time_label: "የስብሰባ ሰዓት"
+    meetup_location_label: "የስብሰባ ቦታ"
+    location_placeholder: "ለምሳሌ፦ ቶሞካ ቡና"
+    submit_new: "ንባቡን ያቅዱ"
 
   support:
     array:

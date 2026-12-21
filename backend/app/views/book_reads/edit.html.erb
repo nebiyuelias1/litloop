@@ -1,5 +1,5 @@
 <% content_for :title, "#{t("titles.edit_book_read")} - #{@book_club.name}" %>
 <div class="max-w-2xl mx-auto mt-8 bg-surface p-8 rounded-lg shadow">
-  <h1 class="title title-lg text-content font-bold mb-6">Edit Read for <%= @book_club.name %></h1>
+  <h1 class="title title-lg text-content font-bold mb-6"><%= t("book_read_form.edit_heading", club: @book_club.name) %></h1>
   <%= render "form", book_club: @book_club, book_read: @book_read %>
 </div>
