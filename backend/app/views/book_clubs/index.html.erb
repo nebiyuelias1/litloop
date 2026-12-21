@@ -7,7 +7,7 @@
   <%# One choice at a time: your clubs, all clubs, or all clubs in one place. %>
   <% online = params[:city] == BookClub::ONLINE_FILTER %>
   <% country = params[:country].presence_in(City.countries) || City.country_of(params[:city]) %>
-  <% located = online || country.present? %>
+  <% located = BookClub.place_filter?(country: params[:country], city: params[:city]) %>
   <% mine = current_user.present? && params[:filter] != "all" && !located %>
   <% everyone = ("all" if current_user) %>
 

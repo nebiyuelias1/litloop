@@ -5,7 +5,8 @@
    elsif params[:country].in?(City.countries)
      t("countries.#{params[:country]}")
    end %>
-<% mine = current_user.present? && params[:filter] != "all" && !online && place.nil? %>
+<% mine = current_user.present? && params[:filter] != "all" &&
+     !BookClub.place_filter?(country: params[:country], city: params[:city]) %>
 
 <div id="book_clubs_empty" class="col-span-full max-w-md mx-auto text-center py-16 sm:py-24">
   <svg

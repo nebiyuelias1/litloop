@@ -41,6 +41,12 @@ class BookClub < ApplicationRecord
     end
   }
 
+  # Whether the clubs index params pick a place (a country, a city or online).
+  # A place filter always searches all clubs, never just the viewer's.
+  def self.place_filter?(country:, city:)
+    city == ONLINE_FILTER || City.valid?(city) || City.keys_in(country).present?
+  end
+
   # The clubs index country filter: a code from City.countries. Anything else
   # (including blank) leaves the list unfiltered.
   scope :in_country, ->(code) {

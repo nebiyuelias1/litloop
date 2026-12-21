@@ -494,6 +494,8 @@ class BookClubsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "select[name='book_club[city]'] optgroup[label='Taiwan'] option[value='tainan'][selected]"
     assert_select "select[name='book_club[city]'] optgroup[label='Ethiopia'] option[value='addis_ababa']"
+    # A blank option stays so the owner can clear a saved city.
+    assert_select "select[name='book_club[city]'] > option[value='']:not([disabled])", text: "Select a city"
   end
 
   test "index filters clubs by city across pages of the turbo stream" do
@@ -515,19 +517,6 @@ class BookClubsControllerTest < ActionDispatch::IntegrationTest
 
     assert_includes response.body, "id=\"book_club_#{online.id}\""
     assert_not_includes response.body, "id=\"book_club_#{local.id}\""
-  end
-
-  test "city filter applies on top of the signed-in user's My Clubs filter" do
-    mine_here = BookClub.create!(name: "Mine Here", owner: @user, city: "addis_ababa")
-    mine_there = BookClub.create!(name: "Mine There", owner: @user, city: "taipei")
-    theirs_here = BookClub.create!(name: "Theirs Here", owner: users(:two), city: "addis_ababa")
-    sign_in @user
-
-    get book_clubs_url(filter: "my", city: "addis_ababa", format: :turbo_stream), headers: { "Turbo-Frame" => "book_clubs_page1" }
-
-    assert_includes response.body, "id=\"book_club_#{mine_here.id}\""
-    assert_not_includes response.body, "id=\"book_club_#{mine_there.id}\""
-    assert_not_includes response.body, "id=\"book_club_#{theirs_here.id}\""
   end
 
   test "index filters clubs by country" do
@@ -597,6 +586,16 @@ class BookClubsControllerTest < ActionDispatch::IntegrationTest
 
     assert_includes response.body, "You haven&#39;t joined a club yet"
     assert_includes response.body, "filter=all"
+  end
+
+  test "a place filter lists all clubs there even without filter=all" do
+    theirs = BookClub.create!(name: "Theirs", owner: users(:two), city: "taipei")
+    sign_in @user
+
+    get book_clubs_url(country: "TW", format: :turbo_stream), headers: { "Turbo-Frame" => "book_clubs_page1" }
+
+    assert_includes response.body, "id=\"book_club_#{theirs.id}\""
+    assert_not_includes response.body, "book_clubs_empty"
   end
 
   test "index shows no empty state when clubs match" do
