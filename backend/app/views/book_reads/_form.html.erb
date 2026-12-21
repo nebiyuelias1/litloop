@@ -245,6 +245,7 @@
         label: "Meetup Location",
         placeholder: t("place_search_placeholder"),
         autocomplete: "off",
+        hint: t("meetup_location_hint"),
         data: {
           place_autocomplete_target: "input",
           action:
@@ -275,6 +276,7 @@
       name: :meetup_location,
       label: "Meetup Location",
       placeholder: "e.g., Starbucks",
+      hint: t("meetup_location_hint"),
       classes: "sm:col-span-2",
       error: @book_read.errors[:meetup_location] %>
     <% end %>

@@ -225,6 +225,26 @@ class BookReadTest < ActiveSupport::TestCase
       @book_read.meetup_map_url
   end
 
+  test "location is optional and shows as TBD" do
+    @book_read.meetup_location = ""
+    assert @book_read.valid?
+    assert @book_read.meetup_location_tbd?
+    assert_nil @book_read.meetup_map_url
+    assert_equal I18n.t("tbd"), @book_read.meetup_location_label
+  end
+
+  test "a typed TBD placeholder gets no map link" do
+    [ "TBD", "tba", "To be decided", "TBD." ].each do |placeholder|
+      @book_read.meetup_location = placeholder
+      assert @book_read.meetup_location_tbd?, placeholder
+      assert_nil @book_read.meetup_map_url, placeholder
+    end
+
+    @book_read.meetup_location = "TBD Cafe"
+    assert_not @book_read.meetup_location_tbd?
+    assert @book_read.meetup_map_url
+  end
+
   test "drops the address when no place is picked" do
     @book_read.assign_attributes(meetup_place_id: " ", meetup_address: "Bole Rd")
     @book_read.validate

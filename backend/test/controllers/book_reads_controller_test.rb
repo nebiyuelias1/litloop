@@ -187,7 +187,7 @@ class BookReadsControllerTest < ActionDispatch::IntegrationTest
       patch book_club_book_read_url(@book_club, @book_read), params: {
         selection_type: "book",
         book_read: {
-          meetup_location: ""
+          meetup_time: ""
         }
       }
     end

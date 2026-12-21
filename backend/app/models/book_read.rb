@@ -13,7 +13,7 @@ class BookRead < ApplicationRecord
   accepts_nested_attributes_for :book_swap, reject_if: :all_blank
 
   validates :meetup_time, presence: true
-  validates :meetup_location, presence: true
+  # Optional: a host can schedule a read before the venue is decided.
   # Google place IDs are URL-safe base64-like strings.
   validates :meetup_place_id, length: { maximum: 255 }, format: { with: /\A[\w-]+\z/ }, allow_blank: true
   validates :meetup_address, length: { maximum: 500 }
@@ -55,11 +55,28 @@ class BookRead < ApplicationRecord
     [ meetup_location, meetup_address ].compact_blank.uniq.join(", ").presence
   end
 
+  # Placeholders hosts type while the venue isn't decided yet.
+  TBD_LOCATION_PATTERN = /\A\s*(tbd|tba|tbc|to be (decided|determined|announced|confirmed))\W*\z/i
+
+  # True when there's no real place to point people to: left empty, or a
+  # placeholder like "TBD" typed by hand (a place picked from search is real).
+  def meetup_location_tbd?
+    return false if meetup_place_id.present?
+
+    meetup_location.blank? || TBD_LOCATION_PATTERN.match?(meetup_location)
+  end
+
+  # For emails: the location, or "TBD" until the host sets one.
+  def meetup_location_label
+    meetup_location_with_address || I18n.t("tbd")
+  end
+
   # Opens the meetup spot in Google Maps (the app when installed, else the website).
   # With a place ID it opens the exact place; without one it searches the typed text.
   def meetup_map_url
+    return if meetup_location_tbd?
+
     query = meetup_location_with_address
-    return if query.blank?
 
     params = { api: 1, query: query }
     params[:query_place_id] = meetup_place_id if meetup_place_id.present?

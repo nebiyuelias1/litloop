@@ -189,6 +189,7 @@ am:
   place_search_placeholder: "ካፌ፣ ቤተ መጻሕፍት ወይም አድራሻ ይፈልጉ"
   place_search_no_results: "ምንም ቦታ አልተገኘም። ቦታውን አሁንም መጻፍ ይችላሉ።"
   open_in_maps: "በካርታ ክፈት"
+  meetup_location_hint: "ቦታው ገና ካልተወሰነ ባዶ ይተዉት። ሲያክሉት አባላት በኢሜይል ይነገራቸዋል።"
   host_label: "አስተናጋጅ"
   going_label: "ይገኛል"
   waitlist_label: "ተጠባባቂ"

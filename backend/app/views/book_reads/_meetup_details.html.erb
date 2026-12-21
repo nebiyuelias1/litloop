@@ -89,7 +89,7 @@
             <% end %>
           <% else %>
             <p class="font-bold text-content text-sm sm:text-base leading-snug break-words">
-              <%= t("not_set") %>
+              <%= book_read.meetup_location.presence || t("tbd") %>
             </p>
           <% end %>
         </div>
