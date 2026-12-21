@@ -1,0 +1,257 @@
+<%#
+  Insights sections under the countries map. Every section is skipped when
+  ClubStats has nothing for it.
+  Locals:
+    - stats: ClubStats
+%>
+<%
+  s = ->(key, **opts) { t("club_insights.stats.#{key}", **opts) }
+  tile = lambda do |value, label|
+    tag.div(class: "rounded-2xl border border-border bg-surface px-4 py-3") do
+      tag.p(value, class: "text-2xl font-bold tabular-nums text-content") + tag.p(label, class: "text-xs text-content-subtle")
+    end
+  end
+  book_title = ->(read) { read&.book&.title.presence || read&.display_title }
+  # A poll option's book, opened in a new tab; the apps open a new screen anyway.
+  option_link = lambda do |entry|
+    next entry.label unless entry.book
+
+    link_to entry.label, book_path(entry.book),
+      target: ("_blank" unless hotwire_native_app?), rel: "noopener",
+      class: "font-medium underline decoration-accent/40 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  end
+  person = ->(user) { user.name.presence || user.username.presence || t("club_insights.stats_member") }
+%>
+<div id="club_stats" class="mt-10 space-y-10">
+  <%# ---- Reading ---- %>
+  <section aria-labelledby="stats_reading">
+    <h2 id="stats_reading" class="text-base font-bold text-content"><%= s.call(:reading_heading) %></h2>
+    <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <%= tile.call(number_with_delimiter(stats.sessions_count), s.call(:tile_sessions, count: stats.sessions_count)) %>
+      <%= tile.call(number_with_delimiter(stats.books.size), s.call(:tile_books, count: stats.books.size)) %>
+      <% if (pages = stats.pages) %>
+        <%= tile.call(number_with_delimiter(pages[:total]), s.call(:tile_pages, count: pages[:total])) %>
+      <% end %>
+      <% if stats.rereads_count.positive? %>
+        <%= tile.call(stats.rereads_count, s.call(:tile_rereads, count: stats.rereads_count)) %>
+      <% end %>
+    </div>
+    <% if pages && pages[:unknown_books].positive? %>
+      <p class="mt-2 text-xs text-content-muted"><%= s.call(:pages_unknown, count: pages[:unknown_books]) %></p>
+    <% end %>
+
+    <% if (lengths = stats.book_lengths) %>
+      <h3 class="mt-6 text-sm font-semibold text-content"><%= s.call(:lengths_heading) %></h3>
+      <ul class="mt-3 space-y-3" id="stats_lengths">
+        <% longest = lengths[:thickest].page_count %>
+        <% { thickest: lengths[:thickest], average: nil, thinnest: lengths[:thinnest] }.each do |key, book| %>
+          <% count = book ? book.page_count : lengths[:average] %>
+          <li class="text-sm">
+            <p class="flex items-baseline gap-2">
+              <span class="shrink-0 text-content-subtle"><%= s.call("lengths_#{key}") %></span>
+              <% if book %>
+                <%= link_to book.title, book_path(book), class: "min-w-0 truncate font-medium text-content hover:text-accent hover:underline" %>
+              <% end %>
+              <span class="ml-auto shrink-0 tabular-nums text-content"><%= s.call(:page_count, count: count, formatted: number_with_delimiter(count)) %></span>
+            </p>
+            <span class="mt-1 block h-3" aria-hidden="true">
+              <span class="block h-full min-w-1 rounded-r-[4px] <%= book ? "bg-accent" : "bg-content-muted" %>" style="width: <%= (count * 100.0 / longest).round(1) %>%"></span>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% if (months = stats.sessions_by_month) %>
+      <% peak = months.values.max.to_i %>
+      <h3 class="mt-6 text-sm font-semibold text-content"><%= s.call(:months_heading) %></h3>
+      <%# The top margin leaves room for the peak's number, which sits above its
+          bar without taking any of the bar's height. %>
+      <div class="mt-7" id="stats_months" aria-hidden="true">
+        <div class="flex h-24 items-end gap-1 border-b border-border">
+          <% months.each do |month, count| %>
+            <div class="flex h-full flex-1 flex-col justify-end" title="<%= "#{t("date.abbr_month_names")[month]}: #{count}" %>">
+              <div class="relative rounded-t-[4px] bg-accent" style="height: <%= peak.positive? ? (count * 100.0 / peak).round : 0 %>%">
+                <% if count == peak && peak.positive? %>
+                  <span class="absolute inset-x-0 bottom-full mb-1 text-center text-[10px] font-semibold tabular-nums text-content"><%= count %></span>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+        <div class="mt-1 flex gap-1">
+          <% months.each_key do |month| %>
+            <span class="flex-1 text-center text-[10px] text-content-muted"><%= t("date.abbr_month_names")[month].to_s.first(3) %></span>
+          <% end %>
+        </div>
+      </div>
+      <ul class="sr-only">
+        <% months.each do |month, count| %>
+          <li><%= t("date.month_names")[month] %>: <%= count %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% slices = stats.genre_slices %>
+    <% if slices.any? %>
+      <h3 class="mt-6 text-sm font-semibold text-content"><%= s.call(:genres_heading) %></h3>
+      <%= render "book_clubs/genre_pie", slices: slices, unknown: stats.books_without_genre %>
+      <% if stats.books_with_several_genres? %>
+        <p class="mt-3 text-xs text-content-muted"><%= s.call(:genres_split) %></p>
+      <% end %>
+    <% end %>
+
+    <% languages = stats.languages %>
+    <% if languages.size > 1 %>
+      <h3 class="mt-6 text-sm font-semibold text-content"><%= s.call(:languages_heading) %></h3>
+      <% widest = languages.first.count %>
+      <ul class="mt-3 space-y-2">
+        <% languages.first(6).each do |entry| %>
+          <li class="flex items-center gap-3 text-sm">
+            <span class="w-24 shrink-0 truncate text-content-subtle"><%= t("languages.#{entry.item}", default: entry.item) %></span>
+            <span class="h-3 flex-1">
+              <span class="block h-full rounded-r-[4px] bg-accent" style="width: <%= (entry.count * 100.0 / widest).round %>%"></span>
+            </span>
+            <span class="w-8 shrink-0 text-right tabular-nums text-content"><%= entry.count %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+
+  <%# ---- When the books came out ---- %>
+  <% if (timeline = stats.timeline) %>
+    <%= render "book_clubs/book_timeline", timeline: timeline %>
+  <% end %>
+
+  <%# ---- Authors ---- %>
+  <% genders = stats.author_genders %>
+  <% if genders.any? %>
+    <% total = genders.values.sum %>
+    <section aria-labelledby="stats_authors" id="stats_author_genders">
+      <h2 id="stats_authors" class="text-base font-bold text-content"><%= s.call(:authors_heading) %></h2>
+      <p class="mt-1 text-sm text-content-subtle"><%= s.call(:authors_count, count: total) %></p>
+      <div class="viz-genders mt-3 flex h-4 gap-0.5" role="img" aria-label="<%= s.call(:gender_chart_label) %>: <%= genders.map { |g, c| "#{s.call("genders.#{g}")} #{c}" }.join(", ") %>">
+        <% genders.each_with_index do |(gender, count), index| %>
+          <span
+            class="viz-gender-<%= gender %> h-full <%= "rounded-l-[4px]" if index.zero? %> <%= "rounded-r-[4px]" if index == genders.size - 1 %>"
+            style="flex-grow: <%= count %>"
+            title="<%= s.call("genders.#{gender}") %>: <%= count %>"></span>
+        <% end %>
+      </div>
+      <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
+        <% genders.each do |gender, count| %>
+          <li class="flex items-center gap-2">
+            <span class="viz-gender-<%= gender %> inline-block h-3 w-3 rounded-sm" aria-hidden="true"></span>
+            <span class="text-content-subtle"><%= s.call("genders.#{gender}") %></span>
+            <span class="font-semibold tabular-nums text-content"><%= count %></span>
+            <span class="tabular-nums text-content-muted"><%= number_to_percentage(count * 100.0 / total, precision: 0) %></span>
+          </li>
+        <% end %>
+      </ul>
+      <% if (top = stats.most_read_author) %>
+        <p class="mt-3 text-sm text-content-subtle"><%= s.call(:most_read_author, author: top.item.name, count: top.count) %></p>
+      <% end %>
+    </section>
+  <% end %>
+
+  <%# ---- Polls ---- %>
+  <% if (polls = stats.polls) %>
+    <section aria-labelledby="stats_polls" id="stats_polls_section">
+      <h2 id="stats_polls" class="text-base font-bold text-content"><%= s.call(:polls_heading) %></h2>
+      <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <%= tile.call(polls[:count], s.call(:tile_polls, count: polls[:count])) %>
+        <%= tile.call(number_with_delimiter(polls[:votes]), s.call(:tile_votes, count: polls[:votes])) %>
+        <%= tile.call(polls[:ties], s.call(:tile_ties, count: polls[:ties])) %>
+        <%= tile.call(polls[:draws], s.call(:tile_draws, count: polls[:draws])) %>
+      </div>
+
+      <% misses = stats.near_misses %>
+      <% if misses.any? %>
+        <h3 class="mt-6 text-sm font-semibold text-content"><%= s.call(:near_misses_heading) %></h3>
+        <ul class="mt-2 divide-y divide-border rounded-2xl border border-border bg-surface">
+          <% misses.each do |outcome| %>
+            <% how =
+              if outcome.settled_by == :draw then s.call(:near_miss_draw)
+              elsif outcome.margin.zero? then s.call(:near_miss_tie)
+              else s.call(:near_miss_vote)
+              end %>
+            <li class="px-4 py-3 text-sm">
+              <p class="text-content">
+                <%= s.call(:near_miss_html, runner_up: to_sentence(outcome.runner_ups.map(&option_link)), picked: option_link.call(outcome.picked)) %>
+              </p>
+              <p class="text-xs text-content-muted"><%= how %> · <%= l(outcome.poll.book_read.meetup_time.to_date, format: :long) %></p>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+  <% end %>
+
+  <%# ---- People (names only when the viewer may see the club's members) ---- %>
+  <% average = stats.average_going %>
+  <% busiest = stats.busiest_session %>
+  <% people_lists = {
+    top_rsvpers: stats.top_rsvpers,
+    top_askers: stats.top_question_askers,
+    top_suggesters: stats.top_suggesters
+  }.select { |_, list| list.any? } %>
+  <% if average || busiest || people_lists.any? %>
+    <section aria-labelledby="stats_people" id="stats_people_section">
+      <h2 id="stats_people" class="text-base font-bold text-content"><%= s.call(:people_heading) %></h2>
+      <% if average %>
+        <p class="mt-1 text-sm text-content-subtle"><%= s.call(:average_going, count: average) %></p>
+      <% end %>
+      <% if busiest %>
+        <p class="mt-1 text-sm text-content-subtle"><%= s.call(:busiest, title: book_title.call(busiest.item), count: busiest.count) %></p>
+      <% end %>
+      <% if people_lists.any? %>
+        <div class="mt-4 grid gap-4 sm:grid-cols-3">
+          <% people_lists.each do |key, list| %>
+            <div>
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-content-muted"><%= s.call(key) %></h3>
+              <ol class="mt-2 space-y-2">
+                <% list.each do |entry| %>
+                  <li class="flex items-center gap-2 text-sm">
+                    <%= render "shared/avatar", user: entry.item, link: false, classes: "h-6 w-6 bg-primary text-primary-contrast text-[10px] font-semibold" %>
+                    <span class="min-w-0 flex-1 truncate text-content"><%= person.call(entry.item) %></span>
+                    <span class="tabular-nums text-content-muted"><%= entry.count %></span>
+                  </li>
+                <% end %>
+              </ol>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+
+  <%# ---- Rhythm & taste ---- %>
+  <% weekday = stats.favorite_weekday %>
+  <% spot = stats.favorite_location %>
+  <% loved = stats.most_loved_book %>
+  <% gap = stats.usual_gap %>
+  <% daily = stats.pages_per_day %>
+  <% if weekday || spot || loved || gap || daily %>
+    <section aria-labelledby="stats_rhythm" id="stats_rhythm_section">
+      <h2 id="stats_rhythm" class="text-base font-bold text-content"><%= s.call(:rhythm_heading) %></h2>
+      <ul class="mt-2 space-y-1 text-sm text-content-subtle">
+        <% if gap %>
+          <li><%= club_pace(gap, scope: "club_insights.stats.pace") %></li>
+        <% end %>
+        <% if daily %>
+          <li><%= s.call(:pages_per_day, count: daily) %></li>
+        <% end %>
+        <% if weekday %>
+          <li><%= s.call(:favorite_weekday, day: t("date.day_names")[weekday]) %></li>
+        <% end %>
+        <% if spot %>
+          <li><%= s.call(:favorite_location, place: spot.item, count: spot.count) %></li>
+        <% end %>
+        <% if loved %>
+          <li><%= s.call(:most_loved, title: loved[:book].title, score: loved[:score]) %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+</div>

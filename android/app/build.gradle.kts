@@ -34,6 +34,12 @@ android {
         .orElse("")
         .get()
 
+    // Better Stack Error Tracking via the Sentry Android SDK.
+    val sentryDsn = providers.gradleProperty("SENTRY_DSN")
+        .orElse(providers.environmentVariable("SENTRY_DSN"))
+        .orElse("https://po929yRo9WHDo4VLqzbzh2ZT@s2912116.us-west-2a.betterstackdata.com/2912116")
+        .get()
+
     // Debug builds may target a dev server, e.g. LITLOOP_BASE_URL=http://10.0.2.2:3000/
     // in ~/.gradle/gradle.properties for the emulator. Release always uses production.
     val productionBaseUrl = "https://litloop.club/"
@@ -53,6 +59,7 @@ android {
         buildConfigField("String", "TELEGRAM_LOGIN_CLIENT_ID", "\"$telegramLoginClientId\"")
         buildConfigField("String", "LINE_CHANNEL_ID", "\"$lineChannelId\"")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
+        buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
         buildConfigField("String", "BASE_URL", "\"$productionBaseUrl\"")
     }
 
@@ -106,6 +113,7 @@ dependencies {
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
+    implementation(libs.sentry.android)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

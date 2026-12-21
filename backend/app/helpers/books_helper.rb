@@ -18,4 +18,11 @@ module BooksHelper
 
     t("languages.#{value}", default: value)
   end
+
+  # A tag's name in the reader's language when it's a genre; other tags are
+  # shown as they were written.
+  def tag_label(name)
+    genre = Genres[name]
+    genre ? t("genres.#{genre.key}") : name
+  end
 end

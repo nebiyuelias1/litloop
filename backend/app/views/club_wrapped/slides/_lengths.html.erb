@@ -1,0 +1,21 @@
+<%# The year's thickest and thinnest book side by side, as spines drawn to scale. %>
+<% longest = data[:thickest].page_count %>
+<% width = ->(pages) { [ (pages * 150.0 / longest).round, 4 ].max } %>
+<% books = [ [ :thickest, data[:thickest], "bg-[#e0a73a]" ], [ :thinnest, data[:thinnest], "bg-background/90" ] ] %>
+<p data-reveal style="--i: 0" class="text-sm font-semibold uppercase tracking-[0.2em] opacity-80"><%= t("club_wrapped.lengths_heading") %></p>
+<div class="mt-8 flex h-36 items-end justify-around border-b-4 border-current/40" aria-hidden="true">
+  <% books.each_with_index do |(_, book, tone), i| %>
+    <span data-reveal style="--i: <%= 2 + i * 2 %>; width: <%= width.call(book.page_count) %>px" class="block h-full rounded-t-[3px] <%= tone %> shadow-[inset_-3px_0_0_rgb(0_0_0/0.15)]"></span>
+  <% end %>
+</div>
+<div class="mt-4 grid grid-cols-2 gap-4">
+  <% books.each_with_index do |(key, book, _), i| %>
+    <div data-reveal style="--i: <%= 2 + i * 2 %>" class="min-w-0 text-center">
+      <p class="text-sm opacity-80"><%= t("club_insights.stats.lengths_#{key}") %></p>
+      <p class="line-clamp-2 text-lg font-bold leading-snug"><%= book.title %></p>
+      <p class="text-sm tabular-nums opacity-80"><%= t("club_insights.stats.page_count", count: book.page_count, formatted: number_with_delimiter(book.page_count)) %></p>
+    </div>
+  <% end %>
+</div>
+<p data-reveal style="--i: 6" class="mt-10 text-7xl font-black tabular-nums" data-count-to="<%= data[:average] %>" data-count-delay="1000"><%= number_with_delimiter(data[:average]) %></p>
+<p data-reveal style="--i: 7" class="mt-1 text-lg opacity-90"><%= t("club_wrapped.lengths_average") %></p>

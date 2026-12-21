@@ -1,12 +1,14 @@
 <%# Load the options with their votes ONCE: totals, rendering, and the winner
     all read from the same in-memory set, so a vote committed mid-request can
-    never push a bar past 100% or skew the winner %>
+    never push a bar past 100% or skew the winner. A finalized poll shows the
+    votes recorded at that moment, so a deleted account can't change them %>
 <% options = poll.poll_options.includes(:poll_votes, :book).to_a %>
-<% total_votes = options.sum { |option| option.poll_votes.size } %>
-<% max_votes = options.map { |option| option.poll_votes.size }.max %>
+<% counts = poll.recorded_vote_counts || options.to_h { |option| [ option.id, option.poll_votes.size ] } %>
+<% total_votes = options.sum { |option| counts[option.id].to_i } %>
+<% max_votes = options.map { |option| counts[option.id].to_i }.max %>
 <div class="divide-y divide-border">
   <% options.each do |option| %>
-    <% votes = option.poll_votes.size %>
+    <% votes = counts[option.id].to_i %>
     <% percent = total_votes.positive? ? ((votes.to_f / total_votes) * 100).round : 0 %>
     <% user_voted = current_user.present? && option.poll_votes.any? { |vote| vote.user_id == current_user.id } %>
     <% leading = total_votes.positive? && votes == max_votes %>

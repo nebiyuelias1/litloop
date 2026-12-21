@@ -2,7 +2,7 @@
 
 <%= render layout: "pages/document", locals: {
       title: "Privacy Policy",
-      updated_on: Date.new(2026, 12, 2),
+      updated_on: Date.new(2026, 12, 21),
       related: [ "Terms and Conditions", terms_path ]
     } do %>
   <section>
@@ -53,6 +53,6 @@
 
   <section>
     <h2 id="contact">6. Contact Us</h2>
-    <p>If you have any questions about this Privacy Policy or your personal data, please contact the administrator of your book club.</p>
+    <p>If you have any questions about this Privacy Policy or your personal data, email us at <%= mail_to support_email %>, or see our <%= link_to "Support", support_path %> page.</p>
   </section>
 <% end %>

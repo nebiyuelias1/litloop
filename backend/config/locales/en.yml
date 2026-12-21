@@ -71,6 +71,7 @@ en:
       about: "About"
       privacy: "Privacy policy"
       terms: "Terms of service"
+      support: "Help and support"
       sign_out: "Sign out"
       save_profile: "Save profile"
       saving: "Saving…"
@@ -186,6 +187,7 @@ en:
   library_footer: "Library"
   privacy_footer: "Privacy"
   terms_footer: "Terms"
+  support_footer: "Support"
   welcome_message: "Welcome, %{user}"
   no_books_found: "No books found"
 
@@ -414,6 +416,216 @@ en:
   swap_no_discussion: "Book swaps don't have discussion questions."
   schedule_another_session: "Schedule another session"
 
+  poll_finalize:
+    intro: "Pick the book this session will read. The leading option is highlighted."
+    no_votes: "Nobody voted, so there's no leading book. Pick the one this session will read."
+    tie:
+      one: "%{options} are tied with 1 vote each."
+      other: "%{options} are tied with %{count} votes each."
+    draw_title: "Let chance decide"
+    draw_body: "Draw one of the tied books at random. It's drawn once, recorded, and picks the book straight away."
+    draw_button: "Draw at random"
+    draw_confirm: "The draw happens once and can't be redone. Draw now?"
+    or_choose: "Or choose yourself"
+    leading: "Leading"
+    finalize_button: "Finalize"
+  poll_drawn: "The draw picked %{option}."
+  poll_no_tie: "There's no tie to draw from."
+  poll_already_finalized: "This poll is already finalized."
+  poll_still_open: "Voting is still open. You can finalize the poll once it ends."
+  poll_outcome:
+    draw: "Won a random draw over %{others}"
+    tie: "Tied with %{others}"
+    organizer_choice: "Picked by the organizer"
+    runner_up:
+      one: "Runner-up: %{option}, 1 vote behind"
+      other: "Runner-up: %{option}, %{count} votes behind"
+  club_wrapped:
+    title: "%{club} — %{year} Wrapped"
+    members_only: "Only members can see this club's Wrapped."
+    not_available: "There's no Wrapped for %{year}: it needs at least two meetups."
+    banner_title: "Your %{year} Wrapped is here"
+    banner_body: "Look back at the year %{club} read together."
+    banner_cta: "Watch"
+    insights_link: "Watch the %{year} Wrapped"
+    close: "Close"
+    sound: "Sound"
+    previous: "Previous"
+    next: "Next"
+    slide_label: "%{index} of %{count}"
+    intro_kicker: "%{year} Wrapped"
+    intro_body: "Here's the year %{club} read together."
+    tap_hint: "Tap to continue"
+    totals_meetups: { one: "You met once", other: "You met %{count} times" }
+    totals_books: { one: "and read 1 book", other: "and read %{count} books" }
+    totals_pages: "That's %{pages} pages."
+    lengths_heading: "Thick and thin"
+    lengths_average: "pages in your average book"
+    countries_heading: "You travelled to"
+    countries_count: { one: "1 country", other: "%{count} countries" }
+    countries_regions: { one: "on 1 continent", other: "across %{count} continents" }
+    countries_new_html: "New this year: %{countries}"
+    timeline_heading: "And back in time"
+    timeline_span: { one: "Your books span 1 year", other: "Your books span %{count} years" }
+    genres_heading: "Your kind of book"
+    genres_mix: "A bit of everything"
+    authors_heading: "Whose words you read"
+    authors_top: "And you couldn't put down %{author}."
+    loved_heading: "The members' favorite"
+    loved_score: "%{score} out of 5"
+    polls_heading: { one: "You settled 1 poll", other: "You settled %{count} polls" }
+    polls_votes: { one: "1 vote cast", other: "%{count} votes cast" }
+    polls_ties: { one: "1 ended in a tie", other: "%{count} ended in a tie" }
+    polls_draw: "Chance picked %{picked} over %{others}."
+    near_miss_heading: "So close"
+    near_miss_vote: "%{book} lost to %{picked} by a single vote."
+    near_miss_tie: "%{book} tied with %{picked}."
+    near_miss_draw: "%{book} lost a random draw to %{picked}."
+    near_miss_cta: "Read it next year?"
+    busiest_heading: "Your busiest meetup"
+    busiest_body: { one: "1 RSVP for %{title}", other: "%{count} RSVPs for %{title}" }
+    people_heading: "The regulars"
+    people_rsvps: "Always there"
+    people_askers: "Always curious"
+    rhythm_heading: "Your rhythm"
+    rhythm_weekday: "Your day: %{day}"
+    rhythm_spot: "Your spot: %{place}"
+    rhythm_pace:
+      days: { one: "A book about every day", other: "A book about every %{count} days" }
+      weeks: { one: "A book about every week", other: "A book about every %{count} weeks" }
+    rhythm_pages: { one: "About 1 page a day", other: "About %{count} pages a day" }
+    summary_heading: "%{club} in %{year}"
+    summary_labels:
+      meetups: { one: "meetup", other: "meetups" }
+      books: { one: "book", other: "books" }
+      pages: { one: "page", other: "pages" }
+      countries: { one: "country", other: "countries" }
+      polls: { one: "poll", other: "polls" }
+    save_image: "Save image"
+    share: "Share"
+    share_text: "%{club}'s %{year} on LitLoop"
+    image_failed: "Couldn't make the image. Please try again."
+    image_saved: "Image saved"
+    link_copied: "Link copied"
+    replay: "Watch again"
+  book_timeline:
+    heading: "Through time"
+    span: { one: "The club's books span 1 year", other: "The club's books span %{count} years" }
+    select_hint: "Tap a book to see what it is."
+    oldest: "Oldest:"
+    newest: "Newest:"
+    book: "%{title} (%{year})"
+    decade: "%{decade}s"
+    decade_bc: "%{decade}s BC"
+    year_bc: "%{year} BC"
+    gap: { one: "1 year", other: "%{count} years" }
+    undated: { one: "1 book has no first-published year yet.", other: "%{count} books have no first-published year yet." }
+  wrapped_email:
+    subject: "Your %{year} with %{club}"
+    greeting: "Hi %{name},"
+    intro: "Another year of reading together. Here's what %{club} got up to in %{year}:"
+    cta: "Watch your Wrapped"
+    why: "You're getting this because you're a member of %{club}."
+    unsubscribe: "Unsubscribe from yearly recaps"
+  email_preferences:
+    title: "Yearly recap emails"
+    subscribed: "You get an email with your clubs' Wrapped once a year."
+    unsubscribed: "You won't get yearly recap emails anymore."
+    unsubscribe: "Unsubscribe"
+    resubscribe: "Send them again"
+    invalid: "That link is no longer valid."
+  club_insights:
+    tab: "Insights"
+    countries_heading: "Countries explored"
+    countries_count:
+      one: "1 country"
+      other: "%{count} countries"
+    continents_count:
+      one: "1 continent"
+      other: "%{count} continents"
+    headline_html: "Explored %{countries} across %{continents}"
+    map_label: "World map of the countries the club has read from"
+    select_hint: "Tap a country to see the club's books from there."
+    books_count:
+      one: "1 book"
+      other: "%{count} books"
+    unmapped:
+      one: "1 book the club read doesn't have its author's country yet."
+      other: "%{count} books the club read don't have their author's country yet."
+    no_books_title: "No books read so far"
+    no_books_body: "Insights show up here after the club's first meetup."
+    no_books_in_year: "No books read in %{year}"
+    empty_title: "No countries yet"
+    empty_body: "Once the club reads books with a known author's country, those countries light up here."
+    zoom_in: "Zoom in"
+    zoom_out: "Zoom out"
+    reset_zoom: "Show the whole map"
+    zoom_hint_ctrl: "Use Ctrl + scroll to zoom the map"
+    zoom_hint_cmd: "Use ⌘ + scroll to zoom the map"
+    stats_member: "Member"
+    stats:
+      period_all: "All time"
+      period_label: "Period"
+      reading_heading: "Reading"
+      tile_sessions: { one: "meetup", other: "meetups" }
+      tile_books: { one: "book", other: "books" }
+      tile_pages: { one: "page", other: "pages" }
+      tile_rereads: { one: "re-read", other: "re-reads" }
+      pages_unknown: { one: "1 book has no page count yet.", other: "%{count} books have no page count yet." }
+      lengths_heading: "Thick and thin"
+      lengths_thickest: "Thickest"
+      lengths_average: "Average"
+      lengths_thinnest: "Thinnest"
+      page_count: { one: "1 page", other: "%{formatted} pages" }
+      new_countries_html: "New this year: %{countries}"
+      months_heading: "Meetups by month"
+      languages_heading: "Languages"
+      genres_heading: "Genres"
+      genre_books: { one: "1 book", other: "%{count} books" }
+      genres_other: "Other"
+      genres_split: "A book with several genres is split evenly between them."
+      genres_unknown: { one: "1 book has no genre yet.", other: "%{count} books have no genre yet." }
+      authors_heading: "Authors"
+      authors_count: { one: "1 author", other: "%{count} authors" }
+      genders:
+        woman: "Women"
+        man: "Men"
+        nonbinary: "Non-binary"
+        unknown: "Not set yet"
+      gender_chart_label: "Authors by gender"
+      most_read_author: { one: "Most read: %{author} (1 book)", other: "Most read: %{author} (%{count} books)" }
+      polls_heading: "Polls"
+      tile_polls: { one: "poll", other: "polls" }
+      tile_votes: { one: "vote", other: "votes" }
+      tile_ties: { one: "tie", other: "ties" }
+      tile_draws: { one: "random draw", other: "random draws" }
+      near_misses_heading: "Near misses"
+      near_miss_html: "%{runner_up} almost beat %{picked}"
+      near_miss_draw: "lost a random draw"
+      near_miss_tie: "tied"
+      near_miss_vote: "1 vote short"
+      people_heading: "People"
+      average_going: { one: "%{count} RSVP per meetup on average", other: "%{count} RSVPs per meetup on average" }
+      busiest: { one: "Busiest meetup: %{title}, 1 RSVP", other: "Busiest meetup: %{title}, %{count} RSVPs" }
+      top_rsvpers: "Most RSVPs"
+      top_askers: "Most discussion questions"
+      top_suggesters: "Suggested the books that got picked"
+      rhythm_heading: "Rhythm"
+      pace:
+        days: { one: "Discusses a book about every day", other: "Discusses a book about every %{count} days" }
+        weeks: { one: "Discusses a book about every week", other: "Discusses a book about every %{count} weeks" }
+      pages_per_day: { one: "Reads about 1 page a day between meetups", other: "Reads about %{count} pages a day between meetups" }
+      favorite_weekday: "Usually meets on %{day}"
+      favorite_location: { one: "Favorite spot: %{place} (1 meetup)", other: "Favorite spot: %{place} (%{count} meetups)" }
+      most_loved: "Members' favorite: %{title} (%{score}★)"
+    regions:
+      world: "World"
+      africa: "Africa"
+      europe: "Europe"
+      asia: "Asia"
+      north_america: "North America"
+      south_america: "South America"
+      oceania: "Oceania"
   books:
     show:
       og_title: "%{title} by %{author}"
@@ -427,6 +639,7 @@ en:
       publisher: "Publisher"
       published: "Published"
       language: "Language"
+      country: "Author's country"
       isbn: "ISBN"
       cover_alt: "Cover of %{title}"
       about: "About this book"
@@ -457,6 +670,30 @@ en:
     create:
       posted: "Review posted successfully."
       failed: "Failed to post review: %{errors}"
+  # Names for Genres::ALL, by key.
+  genres:
+    science_fiction_fantasy: "Science Fiction & Fantasy"
+    historical_fiction: "Historical Fiction"
+    mystery_thriller: "Mystery & Thriller"
+    romance: "Romance"
+    short_stories: "Short Stories"
+    poetry: "Poetry"
+    drama: "Drama"
+    childrens: "Children's"
+    biography_memoir: "Biography & Memoir"
+    religion_spirituality: "Religion & Spirituality"
+    self_help: "Self-Help"
+    psychology: "Psychology"
+    philosophy: "Philosophy"
+    politics_society: "Politics & Society"
+    business: "Business"
+    health: "Health"
+    science_technology: "Science & Technology"
+    history: "History"
+    law: "Law"
+    language_education: "Language & Education"
+    food_travel: "Food & Travel"
+    fiction: "Fiction"
   languages:
     am: "Amharic"
     en: "English"

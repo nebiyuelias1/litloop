@@ -1,0 +1,7 @@
+<%# Confetti falling over the summary slide (decorative; see application.css) %>
+<% colors = [ "var(--color-accent)", "#e0a73a", "var(--color-primary)", "var(--color-background)", "#2b7bba" ] %>
+<div class="wrapped-confetti pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+  <% 40.times do |i| %>
+    <span style="--x: <%= (i * 37) % 100 %>%; --c: <%= colors[i % colors.size] %>; --d: <%= ((i % 9) * 0.12 + 0.2).round(2) %>s; --t: <%= (2.6 + (i % 5) * 0.4).round(1) %>s; --sway: <%= (i * 53) % 140 - 70 %>px; --r: <%= (i * 97) % 900 - 450 %>deg"></span>
+  <% end %>
+</div>

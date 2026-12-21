@@ -72,7 +72,7 @@ module BookLookup
 
         BookLookup::Result.new(
           title: volume["title"],
-          author: Array(volume["authors"]).join(", "),
+          author: AuthorNames.join(volume["authors"]),
           description: volume["description"],
           cover_image: normalize_image_url(image_url),
           isbn: extract_isbn(volume["industryIdentifiers"]),

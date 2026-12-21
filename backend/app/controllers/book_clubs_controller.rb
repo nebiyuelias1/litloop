@@ -33,6 +33,9 @@ class BookClubsController < ApplicationController
       .includes(:book, :book_swap, :host, :discussion_questions, book_read_rsvps: { user: { photo_attachment: :blob } })
       .where("meetup_time < ?", now)
       .order(meetup_time: :desc)
+    @insights_years = ClubStats.years_for(@club, now: now)
+    @insights_year = params[:period].to_s.to_i.presence_in(@insights_years)
+    @club_stats = ClubStats.new(@club, year: @insights_year, viewer: current_user, now: now)
   end
 
   def new

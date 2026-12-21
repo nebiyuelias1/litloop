@@ -7,6 +7,7 @@
 
 import HotwireNative
 import LineSDK
+import Sentry
 import TelegramLogin
 import UIKit
 
@@ -14,6 +15,16 @@ import UIKit
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        // Better Stack error tracking, via the Sentry SDK. First, so launch crashes are caught too.
+        SentrySDK.start { options in
+            options.dsn = "https://xxCBuW5pehwfthpcp6y3Vpp1@s2912181.us-west-2a.betterstackdata.com/2912181"
+            #if DEBUG
+            options.environment = "development"
+            #else
+            options.environment = "production"
+            #endif
+        }
+
         // Tells the server which native features this build supports, so it only
         // shows buttons this build can handle (e.g. Google sign-in). Keep in sync
         // with NATIVE_GOOGLE_SIGN_IN_MARKER in the Rails ApplicationController.
