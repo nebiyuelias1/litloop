@@ -1,7 +1,7 @@
 <div id="pagination_placeholder">
   <% if @has_next_page %>
     <%= turbo_frame_tag "book_clubs_page_#{@next_page}", src: book_clubs_path(filter: params[:filter], country: params[:country], city: params[:city], page: @next_page, format: :turbo_stream), loading: :lazy do %>
-      <div class="flex flex-col gap-6 mt-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
         <% 3.times do %>
           <%= render partial: "shared/book_club_skeleton" %>
         <% end %>

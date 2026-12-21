@@ -7,7 +7,7 @@
    end %>
 <% mine = current_user.present? && params[:filter] != "all" && !online && place.nil? %>
 
-<div id="book_clubs_empty" class="max-w-md mx-auto text-center py-16 sm:py-24">
+<div id="book_clubs_empty" class="col-span-full max-w-md mx-auto text-center py-16 sm:py-24">
   <svg
     class="mx-auto h-12 w-12 text-content-muted"
     xmlns="http://www.w3.org/2000/svg"
