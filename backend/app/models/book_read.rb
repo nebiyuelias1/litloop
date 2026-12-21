@@ -114,6 +114,9 @@ class BookRead < ApplicationRecord
   # The address and place ID describe the picked place, so they go together:
   # an address without a place ID is stale (the host retyped the location).
   def normalize_meetup_place
+    # A new location without a new pick (admin dashboard, the plain-text form,
+    # or the search field without JavaScript) is no longer the picked place.
+    self.meetup_place_id = nil if meetup_location_changed? && !meetup_place_id_changed?
     self.meetup_place_id = meetup_place_id.to_s.strip.presence
     self.meetup_address = meetup_place_id ? meetup_address.to_s.squish.presence : nil
   end

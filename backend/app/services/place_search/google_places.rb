@@ -30,9 +30,10 @@ module PlaceSearch
     def search(query, language: I18n.locale)
       query = query.to_s.squish.first(MAX_QUERY_LENGTH)
       return [] if @api_key.blank? || query.length < MIN_QUERY_LENGTH
-      return [] unless within_daily_limit?
-
       response = stoplight.run(method(:stoplight_fallback)) do
+        # Counted here so searches skipped by the open circuit don't use budget.
+        next unless within_daily_limit?
+
         uri = URI(AUTOCOMPLETE_URL)
         request = Net::HTTP::Post.new(uri)
         request["Content-Type"] = "application/json"

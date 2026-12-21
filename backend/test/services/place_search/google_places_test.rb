@@ -86,4 +86,19 @@ class PlaceSearch::GooglePlacesTest < ActiveSupport::TestCase
       end
     end
   end
+
+  test "searches skipped by the open circuit don't use the daily budget" do
+    open_circuit = Object.new
+    open_circuit.define_singleton_method(:run) { |fallback, &_block| fallback.call(nil) }
+    cache = ActiveSupport::Cache::MemoryStore.new
+
+    Rails.stub(:cache, cache) do
+      service = PlaceSearch::GooglePlaces.new(api_key: "test-key", daily_limit: 2)
+      service.stub(:stoplight, open_circuit) do
+        3.times { assert_equal [], service.search("Tomoca") }
+      end
+
+      assert_nil cache.read("place_search/google_places/requests/#{Time.now.utc.to_date.iso8601}")
+    end
+  end
 end

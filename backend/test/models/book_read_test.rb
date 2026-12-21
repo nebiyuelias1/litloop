@@ -245,6 +245,23 @@ class BookReadTest < ActiveSupport::TestCase
     assert @book_read.meetup_map_url
   end
 
+  test "changing the location without a new pick drops the old place" do
+    @book_read.update!(meetup_place_id: "ChIJabc123", meetup_address: "Wawel St")
+    @book_read.update!(meetup_location: "Zoom")
+
+    assert_nil @book_read.meetup_place_id
+    assert_nil @book_read.meetup_address
+    assert_equal "Zoom", @book_read.meetup_location_with_address
+  end
+
+  test "picking a new place keeps it" do
+    @book_read.update!(meetup_place_id: "ChIJabc123", meetup_address: "Wawel St")
+    @book_read.update!(meetup_location: "Kaldi's", meetup_place_id: "ChIJxyz789", meetup_address: "Bole Rd")
+
+    assert_equal "ChIJxyz789", @book_read.meetup_place_id
+    assert_equal "Bole Rd", @book_read.meetup_address
+  end
+
   test "drops the address when no place is picked" do
     @book_read.assign_attributes(meetup_place_id: " ", meetup_address: "Bole Rd")
     @book_read.validate
