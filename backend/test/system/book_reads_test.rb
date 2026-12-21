@@ -8,39 +8,43 @@ class BookReadsTest < ApplicationSystemTestCase
     login_as @user
   end
 
-  test "toggling between book and poll selection in book read form" do
+  test "the schedule wizard goes from type to details to meetup" do
     visit new_book_club_book_read_path(@book_club)
 
     assert_selector "h1", text: "Schedule a Book Read"
+    assert_selector "legend", text: "What are we reading?"
+    assert_selector "[aria-current='step']", text: "Type"
+    assert_no_button "Schedule Read"
 
-    # Default state (Book Selection)
-    assert_selector "#book_selection_field", visible: true
-    assert_no_selector "#poll_fields", visible: true
-
-    # Toggle to Poll
-    find("[data-book-read-form-target='selectionBtn']", text: "Poll").click
-    assert_no_selector "#book_selection_field", visible: true
+    choose_type "poll"
+    click_on "Continue"
+    assert_selector "[aria-current='step']", text: "Details"
     assert_selector "#poll_fields", visible: true
-    # Check for simplified event fields
-    assert_selector "label", text: "Meetup Time"
-    assert_selector "label", text: "Meetup Location"
+    assert_no_selector "#book_selection_field", visible: true
 
-    # Toggle back to Book
-    find("[data-book-read-form-target='selectionBtn']", text: "Specific Book").click
-
+    click_on "Back"
+    choose_type "book"
+    click_on "Continue"
     assert_selector "#book_selection_field", visible: true
     assert_no_selector "#poll_fields", visible: true
+
+    # A step won't continue until its required fields are filled
+    click_on "Continue"
+    assert_text "Pick a book from the search results."
+    assert_selector "[aria-current='step']", text: "Details"
   end
 
   test "creating a book read with a specific book" do
     book = books(:one)
     visit new_book_club_book_read_path(@book_club)
 
-    # Search for and select a book
-    fill_in "book_search_input", with: book.title
-    # Wait for autocomplete and click the first matching result
-    assert_selector "[data-book-autocomplete-target='results'] button", text: book.title, wait: 5
-    find("[data-book-autocomplete-target='results'] button", text: book.title, match: :first).click
+    click_on "Continue"
+    pick_book book
+    click_on "Continue"
+
+    assert_selector "h2", text: "When and where do we meet?"
+    click_on "Schedule Read"
+    assert_text "Choose when you'll meet."
 
     pick_datetime "Meetup Time", 1.week.from_now, hour: 15, minute: 30
     fill_in "Meetup Location", with: "Starbucks"
@@ -61,8 +65,9 @@ class BookReadsTest < ApplicationSystemTestCase
       PlaceSearch::GooglePlaces.stub(:new, fake_search) do
         visit new_book_club_book_read_path(@book_club)
 
-        fill_in "book_search_input", with: book.title
-        find("[data-book-autocomplete-target='results'] button", text: book.title, match: :first, wait: 5).click
+        click_on "Continue"
+        pick_book book
+        click_on "Continue"
         pick_datetime "Meetup Time", 1.week.from_now, hour: 15, minute: 30
 
         fill_in "Meetup Location", with: "Tomo"
@@ -90,6 +95,9 @@ class BookReadsTest < ApplicationSystemTestCase
     PlaceSearch::GooglePlaces.stub(:configured?, true) do
       PlaceSearch::GooglePlaces.stub(:new, fake_search) do
         visit new_book_club_book_read_path(@book_club)
+        click_on "Continue"
+        pick_book books(:one)
+        click_on "Continue"
 
         fill_in "Meetup Location", with: "Tomo"
         find("[data-place-autocomplete-target='results'] button", text: "Tomoca Coffee", wait: 5).click
@@ -103,46 +111,33 @@ class BookReadsTest < ApplicationSystemTestCase
     end
   end
 
-  test "showing errors when creating a book read without a book or poll" do
-    visit new_book_club_book_read_path(@book_club)
-
-    pick_datetime "Meetup Time", 1.week.from_now, hour: 15, minute: 30
-    fill_in "Meetup Location", with: "Starbucks"
-
-    click_on "Schedule Read"
-
-    assert_text "You must select a specific book, create a poll, or set up a book swap for this session"
-  end
-
   test "creating a book read via a poll with options" do
     visit new_book_club_book_read_path(@book_club)
 
-    # Toggle to Poll
-    find("[data-book-read-form-target='selectionBtn']", text: "Poll").click
+    choose_type "poll"
+    click_on "Continue"
 
     fill_in "Poll Question", with: "What should we read next?"
     pick_datetime "Voting Ends On", 3.days.from_now, hour: 23, minute: 55
 
     # Add Poll Options
     within "#poll_options" do
-      # Enter first option
       within ".poll-option-field:nth-child(1)" do
         type_poll_option "The Great Gatsby"
       end
 
-      # Enter second option
       within ".poll-option-field:nth-child(2)" do
         type_poll_option "1984"
       end
 
       click_button "Add Another Option"
 
-      # Enter third option
       within ".poll-option-field:nth-child(3)" do
         type_poll_option "Brave New World"
       end
     end
 
+    click_on "Continue"
     pick_datetime "Meetup Time", 1.week.from_now, hour: 15, minute: 30
     fill_in "Meetup Location", with: "Public Library"
 
@@ -157,28 +152,26 @@ class BookReadsTest < ApplicationSystemTestCase
     assert_text "Voting ends on"
   end
 
-  test "selection type persists after validation error" do
+  test "a failed save reopens the step with the error and keeps the type" do
     visit new_book_club_book_read_path(@book_club)
 
-    # Toggle to Poll
-    find("[data-book-read-form-target='selectionBtn']", text: "Poll").click
-    assert_selector "#poll_fields", visible: true
+    choose_type "swap"
+    click_on "Continue"
+    fill_in "Swap Name", with: "Winter Swap"
+    click_on "Continue"
 
-    # Fill some fields but miss a required one (meetup_time)
-    fill_in "Poll Question", with: "Incomplete Poll"
-    fill_in "Meetup Location", with: "Nowhere"
-
+    pick_datetime "Meetup Time", 1.week.from_now, hour: 15, minute: 30
+    fill_in "Max Capacity", with: "1"
     click_on "Schedule Read"
 
-    # Should show error
     assert_text "Please fix the following before saving"
+    assert_selector "[aria-current='step']", text: "Meetup"
+    assert_field "Max Capacity", with: "1"
 
-    # Selection should still be Poll
-    assert_selector "#poll_fields", visible: true
-    assert_no_selector "#book_selection_field", visible: true
-
-    # The Poll radio should be checked
-    assert find("input[name='selection_type'][value='poll']", visible: false).checked?
+    click_on "Back"
+    assert_field "Swap Name", with: "Winter Swap"
+    click_on "Back"
+    assert find("input[name='selection_type'][value='swap']", visible: false).checked?
   end
 
   test "shows finalize poll button when poll expired and not finalized" do
@@ -196,24 +189,17 @@ class BookReadsTest < ApplicationSystemTestCase
     assert_selector "a", text: "Finalize Poll"
   end
 
-  test "showing errors when creating a poll without options" do
+  test "a poll needs a question, two options and an end date before continuing" do
     visit new_book_club_book_read_path(@book_club)
 
-    # Toggle to Poll
-    find("[data-book-read-form-target='selectionBtn']", text: "Poll").click
+    choose_type "poll"
+    click_on "Continue"
+    click_on "Continue"
 
-    fill_in "Poll Question", with: "Poll with no options"
-    pick_datetime "Voting Ends On", 3.days.from_now, hour: 23, minute: 55
-
-    pick_datetime "Meetup Time", 1.week.from_now, hour: 15, minute: 30
-    fill_in "Meetup Location", with: "Public Library"
-
-    # Ensure options are empty (they shouldn't be by default as we build 2, but let's assume we remove them or they are blank)
-    # Our form builds 2 empty ones by default, so if we leave them blank they should be rejected by reject_if: :all_blank
-
-    click_on "Schedule Read"
-
-    assert_text "must have at least two options"
+    assert_text "Add a poll question."
+    assert_text "Add at least two books to vote on."
+    assert_text "Choose when voting ends."
+    assert_selector "[aria-current='step']", text: "Details"
   end
 
   test "editing an existing book read with past poll end date allows submit" do
@@ -234,7 +220,44 @@ class BookReadsTest < ApplicationSystemTestCase
     assert_text "Updated Meetup Spot"
   end
 
+  test "creating a book swap shows it on the session and club pages" do
+    visit new_book_club_book_read_path(@book_club)
+
+    choose_type "swap"
+    click_on "Continue"
+    assert_selector "#book_swap_fields", visible: true
+    assert_no_selector "#book_selection_field", visible: true
+    assert_no_selector "#poll_fields", visible: true
+
+    fill_in "Swap Name", with: "December Book Swap"
+    fill_in "Swap Guidelines", with: "Bring 1–3 books in good condition."
+    click_on "Continue"
+    pick_datetime "Meetup Time", 1.week.from_now, hour: 15, minute: 30
+    fill_in "Meetup Location", with: "Tomoca Coffee"
+
+    click_on "Schedule Read"
+
+    assert_text "Book read scheduled successfully"
+    assert_selector "h1", text: "December Book Swap"
+    assert_text "Bring 1–3 books in good condition."
+    assert_no_selector "#discussion_section"
+
+    visit book_club_path(@book_club)
+    assert_text "December Book Swap"
+  end
+
   private
+
+  # The type cards hide their radios visually; people click the card.
+  def choose_type(type)
+    choose "selection_type_#{type}", allow_label_click: true
+  end
+
+  def pick_book(book)
+    fill_in "book_search_input", with: book.title
+    find("[data-book-autocomplete-target='results'] button", text: book.title, match: :first, wait: 5).click
+    assert_field "book_search_input", with: book.title
+  end
 
   # Typing searches books, and the results list then opens over what's below
   # (e.g. "Add Another Option"). Wait for it, then close it with a click
@@ -242,7 +265,7 @@ class BookReadsTest < ApplicationSystemTestCase
   def type_poll_option(title)
     fill_in "Enter book title or search...", with: title
     results = find("[data-book-autocomplete-target='results']", visible: :all)
-    results.assert_matches_selector(:css, ":not(.hidden)")
+    results.assert_matches_selector(:css, ":not(.hidden)", wait: 5)
     page.document.find("h1").click # page.document: outside the within block
     results.assert_matches_selector(:css, ".hidden", visible: :all)
   end
@@ -267,29 +290,5 @@ class BookReadsTest < ApplicationSystemTestCase
       page.document.find("h1").click
       fieldset.assert_no_selector("[data-date-picker-target='popover']", visible: true)
     end
-  end
-
-  test "creating a book swap shows it on the session and club pages" do
-    visit new_book_club_book_read_path(@book_club)
-
-    find("[data-book-read-form-target='selectionBtn']", text: "Book Swap").click
-    assert_selector "#book_swap_fields", visible: true
-    assert_no_selector "#book_selection_field", visible: true
-    assert_no_selector "#poll_fields", visible: true
-
-    fill_in "Swap Name", with: "December Book Swap"
-    fill_in "Swap Guidelines", with: "Bring 1–3 books in good condition."
-    pick_datetime "Meetup Time", 1.week.from_now, hour: 15, minute: 30
-    fill_in "Meetup Location", with: "Tomoca Coffee"
-
-    click_on "Schedule Read"
-
-    assert_text "Book read scheduled successfully"
-    assert_selector "h1", text: "December Book Swap"
-    assert_text "Bring 1–3 books in good condition."
-    assert_no_selector "#discussion_section"
-
-    visit book_club_path(@book_club)
-    assert_text "December Book Swap"
   end
 end

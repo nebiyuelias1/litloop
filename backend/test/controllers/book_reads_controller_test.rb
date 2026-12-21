@@ -17,6 +17,45 @@ class BookReadsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form"
   end
 
+  test "new opens the schedule wizard on the type step" do
+    sign_in @user
+    get new_book_club_book_read_url(@book_club.id)
+
+    assert_select "form[data-schedule-wizard-start-step-value=type]"
+    assert_select "section[data-step=type]:not([hidden])"
+    assert_select "section[data-step=details][hidden]"
+    assert_select "section[data-step=meetup][hidden]"
+  end
+
+  test "a failed create reopens the wizard on the step with the first error" do
+    sign_in @user
+
+    post book_club_book_reads_url(@book_club.id), params: {
+      selection_type: "book",
+      book_read: { book_id: @book.id, meetup_time: 1.week.from_now, max_capacity: 1 }
+    }
+    assert_response :unprocessable_content
+    assert_select "form[data-schedule-wizard-start-step-value=meetup]"
+    assert_select "section[data-step=meetup]:not([hidden])"
+
+    post book_club_book_reads_url(@book_club.id), params: {
+      selection_type: "swap",
+      book_read: { meetup_time: 1.week.from_now, book_swap_attributes: { guidelines: "Bring one" } }
+    }
+    assert_response :unprocessable_content
+    assert_select "form[data-schedule-wizard-start-step-value=details]"
+    assert_select "input[type=radio][name=selection_type][value=swap][checked]"
+  end
+
+  test "edit shows the read's details and meetup on one page" do
+    sign_in @user
+    get edit_book_club_book_read_url(@book_club, book_reads(:one))
+
+    assert_select "[data-controller=schedule-wizard]", count: 0
+    assert_select "section[hidden]", count: 0
+    assert_select "button", text: "Save Changes"
+  end
+
   test "should create book_read" do
     sign_in @user
     assert_difference("BookRead.count") do
