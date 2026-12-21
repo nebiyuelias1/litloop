@@ -3,8 +3,7 @@
     <div
       id="error_explanation"
       class="bg-red-50 text-red-700 p-4 rounded-lg mb-6 border border-red-100">
-      <h2 class="font-bold text-sm"><%= pluralize(@book_read.errors.count, "error") %>
-        prohibited this book read from being saved:</h2>
+      <h2 class="font-bold text-sm"><%= t("book_read_form.errors_heading") %></h2>
       <ul class="list-disc pl-5 mt-2 text-xs">
         <% @book_read.errors.full_messages.each do |message| %>
           <li><%= message %></li>
@@ -24,7 +23,7 @@
 
   <% if can_toggle_selection %>
     <div class="space-y-3">
-      <label class="block text-sm font-semibold text-content ml-1">What are we reading?</label>
+      <label class="block text-sm font-semibold text-content ml-1"><%= t("book_read_form.selection_legend") %></label>
       <div class="flex p-1 bg-background rounded-lg border border-border w-fit">
 
         <label
@@ -34,7 +33,7 @@
             relative flex items-center px-3 sm:px-4 py-2 rounded-md cursor-pointer transition-all
             bg-transparent
           ">
-          <span class="text-sm font-bold text-content whitespace-nowrap">Specific Book</span>
+          <span class="text-sm font-bold text-content whitespace-nowrap"><%= t("book_read_form.type_book") %></span>
           <%= radio_button_tag :selection_type,
           "book",
           current_selection == "book",
@@ -48,7 +47,7 @@
             relative flex items-center px-3 sm:px-4 py-2 rounded-md cursor-pointer transition-all
             bg-transparent
           ">
-          <span class="text-sm font-bold text-content whitespace-nowrap">Poll</span>
+          <span class="text-sm font-bold text-content whitespace-nowrap"><%= t("poll") %></span>
           <%= radio_button_tag :selection_type,
           "poll",
           current_selection == "poll",
@@ -88,7 +87,7 @@
         class="relative">
         <label
           for="book_search_input"
-          class="block text-sm font-medium text-content-subtle mb-2">Search for a book</label>
+          class="block text-sm font-medium text-content-subtle mb-2"><%= t("book_read_form.book_search_label") %></label>
 
         <div class="relative group">
           <input
@@ -134,16 +133,16 @@
         <%= form.fields_for :poll, (@book_read.poll || Poll.new) do |poll_form| %>
           <div class="space-y-1">
             <%= poll_form.label :text,
-                            "Poll Question",
+                            t("book_read_form.poll_question_label"),
                             class: "block text-sm font-medium text-content-subtle" %>
             <%= poll_form.text_field :text,
                                  class:
                                    "block w-full rounded-md border-border bg-background py-2 px-3 text-sm text-content placeholder:text-content-muted focus:bg-surface focus:border-primary transition-all outline-none",
-                                 placeholder: "e.g., Which book should we read next?" %>
+                                 placeholder: t("book_read_form.poll_question_placeholder") %>
           </div>
 
           <div class="pt-2 border-t border-border">
-            <label class="block text-sm font-medium text-content-subtle mb-3">Poll Options (Books)</label>
+            <label class="block text-sm font-medium text-content-subtle mb-3"><%= t("book_read_form.poll_options_label") %></label>
 
             <div data-controller="dynamic-nested-fields" id="poll_options">
               <template data-dynamic-nested-fields-target="template">
@@ -184,7 +183,7 @@
                     stroke-linejoin="round"
                     d="M12 4.5v15m7.5-7.5h-15" />
                 </svg>
-                Add Another Option
+                <%= t("book_read_form.add_option") %>
               </button>
             </div>
           </div>
@@ -193,7 +192,7 @@
           form: poll_form,
           field_type: :datetime_local,
           name: :end_date,
-          label: "Voting Ends On",
+          label: t("book_read_form.voting_ends_label"),
           min: (poll_form.object.new_record? ? Time.current : nil),
           error: poll_form.object.errors[:end_date] %>
         <% end %>
@@ -221,15 +220,15 @@
     form: form,
     field_type: :number,
     name: :max_capacity,
-    label: "Max Capacity",
-    placeholder: "e.g., 12",
+    label: t("book_read_form.capacity_label"),
+    placeholder: t("book_read_form.capacity_placeholder"),
     error: @book_read.errors[:max_capacity] %>
 
     <%= render "components/date_picker",
     form: form,
     field_type: :datetime_local,
     name: :meetup_time,
-    label: "Meetup Time",
+    label: t("book_read_form.meetup_time_label"),
     min: (@book_read.new_record? ? Time.current : nil),
     error: @book_read.errors[:meetup_time] %>
 
@@ -242,7 +241,7 @@
         <%= render "components/input",
         form: form,
         name: :meetup_location,
-        label: "Meetup Location",
+        label: t("book_read_form.meetup_location_label"),
         placeholder: t("place_search_placeholder"),
         autocomplete: "off",
         hint: t("meetup_location_hint"),
@@ -274,8 +273,8 @@
       <%= render "components/input",
       form: form,
       name: :meetup_location,
-      label: "Meetup Location",
-      placeholder: "e.g., Starbucks",
+      label: t("book_read_form.meetup_location_label"),
+      placeholder: t("book_read_form.location_placeholder"),
       hint: t("meetup_location_hint"),
       classes: "sm:col-span-2",
       error: @book_read.errors[:meetup_location] %>
@@ -288,13 +287,13 @@
       border-border
     ">
     <%= render "components/button",
-    label: "Cancel",
+    label: t("cancel"),
     type: "link",
     url: book_club_path(@book_club),
     variant: "ghost",
     classes: "w-full sm:w-auto text-content-subtle hover:text-content" %>
     <%= render "components/button",
-    label: "Schedule Read",
+    label: t("book_read_form.submit_new"),
     type: "submit",
     variant: "primary",
     classes: "w-full sm:w-auto" %>

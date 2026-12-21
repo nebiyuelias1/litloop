@@ -171,7 +171,7 @@ class BookReadsTest < ApplicationSystemTestCase
     click_on "Schedule Read"
 
     # Should show error
-    assert_text "prohibited this book read from being saved"
+    assert_text "Please fix the following before saving"
 
     # Selection should still be Poll
     assert_selector "#poll_fields", visible: true
