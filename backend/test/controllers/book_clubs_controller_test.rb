@@ -530,12 +530,81 @@ class BookClubsControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "id=\"book_club_#{theirs_here.id}\""
   end
 
-  test "index page keeps the chosen city selected and passes it to the lazy-loaded pages" do
-    get book_clubs_url(city: "taipei")
+  test "index filters clubs by country" do
+    addis = BookClub.create!(name: "Addis Readers", owner: users(:one), city: "addis_ababa")
+    taipei = BookClub.create!(name: "Taipei Readers", owner: users(:one), city: "taipei")
+    unplaced = BookClub.create!(name: "Unplaced Readers", owner: users(:one))
+
+    get book_clubs_url(country: "TW", format: :turbo_stream), headers: { "Turbo-Frame" => "book_clubs_page1" }
+
+    assert_includes response.body, "id=\"book_club_#{taipei.id}\""
+    assert_not_includes response.body, "id=\"book_club_#{addis.id}\""
+    assert_not_includes response.body, "id=\"book_club_#{unplaced.id}\""
+  end
+
+  test "index ignores an unknown country" do
+    club = BookClub.create!(name: "Addis Readers", owner: users(:one), city: "addis_ababa")
+
+    get book_clubs_url(country: "XX", format: :turbo_stream), headers: { "Turbo-Frame" => "book_clubs_page1" }
+
+    assert_includes response.body, "id=\"book_club_#{club.id}\""
+  end
+
+  test "index shows one pill row with only the chosen pill active" do
+    get book_clubs_url(country: "TW")
 
     assert_response :success
-    assert_select "select[name='city'] optgroup[label='Taiwan'] option[value='taipei'][selected]"
-    assert_select "turbo-frame[src*='city=taipei']"
+    assert_select "a[aria-current='page']", count: 1
+    assert_select "a[aria-current='page']", text: "Taiwan"
+    assert_select "a", text: "Taipei", count: 0
+    assert_select "turbo-frame[src*='country=TW']"
+  end
+
+  test "signed-out visitors start on All Clubs" do
+    get book_clubs_url
+
+    assert_select "a[aria-current='page']", text: "All Clubs"
+    assert_select "a", text: "My Clubs", count: 0
+    assert_select "a[href='#{book_clubs_path(country: "ET")}']", text: "Ethiopia"
+    assert_select "a[href='#{book_clubs_path(city: "online")}']", text: "Online"
+  end
+
+  test "signed-in users start on My Clubs, and place pills search all clubs" do
+    sign_in @user
+
+    get book_clubs_url
+
+    assert_select "a[aria-current='page']", text: "My Clubs"
+    assert_select "a[href='#{book_clubs_path(filter: "all", country: "ET")}']", text: "Ethiopia"
+    assert_select "a[href='#{book_clubs_path(filter: "all", city: "online")}']", text: "Online"
+  end
+
+  test "index shows an empty state with a way out when no club is in the chosen place" do
+    BookClub.create!(name: "Addis Readers", owner: users(:one), city: "addis_ababa")
+
+    get book_clubs_url(country: "TW", format: :turbo_stream), headers: { "Turbo-Frame" => "book_clubs_page1" }
+
+    assert_includes response.body, "book_clubs_empty"
+    assert_includes response.body, "No clubs in Taiwan yet"
+    assert_includes response.body, "Browse all clubs"
+  end
+
+  test "index tells a signed-in user with no clubs to browse all clubs" do
+    user = User.create!(name: "Clubless", email: "clubless@example.com", password: "password123", confirmed_at: Time.current)
+    sign_in user
+
+    get book_clubs_url(format: :turbo_stream), headers: { "Turbo-Frame" => "book_clubs_page1" }
+
+    assert_includes response.body, "You haven&#39;t joined a club yet"
+    assert_includes response.body, "filter=all"
+  end
+
+  test "index shows no empty state when clubs match" do
+    BookClub.create!(name: "Taipei Readers", owner: users(:one), city: "taipei")
+
+    get book_clubs_url(country: "TW", format: :turbo_stream), headers: { "Turbo-Frame" => "book_clubs_page1" }
+
+    assert_not_includes response.body, "book_clubs_empty"
   end
 
   test "club card and page show the city and online marker" do

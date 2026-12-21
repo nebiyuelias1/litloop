@@ -251,7 +251,7 @@ Borders are hairlines in Deckle Edge, never black or high-contrast. Images are c
 ### Chips / Tabs
 - **Status badge:** `8px` radius, `4px 8px` padding, `12px` medium text. Neutral badges use Vellum with Faded Ink text; club privacy badges use an Oxblood tint at 15% with a 40% oxblood border.
 - **Section tabs:** Underline tabs with a `2px` active border in Ink, `14px` medium labels, and a quiet Oxblood count pill. They are not boxed.
-- **Filter tabs:** DaisyUI `tabs-box` for My Clubs / All Clubs, using the theme's selector radius and a clear active state.
+- **Filter pills:** Full pills, `14px` medium labels, `6px 12px` padding, in a row that scrolls sideways on narrow screens. The active pill is Oxblood with its contrast text and `aria-current`; the rest are Faded Ink text with no fill. Used for the library's genres and the clubs page's single row (My Clubs, All Clubs, a country, or Online). One pill is active per row.
 
 ### Navigation
 - **Desktop header:** Vellum, sticky, `64px`, `1px` Deep Spruce bottom border. The logo is the primary brand element; links use `14px` medium text, Deep Spruce default, Oxblood hover, and solid icons when active.

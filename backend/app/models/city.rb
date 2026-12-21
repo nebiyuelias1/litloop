@@ -39,6 +39,19 @@ class City
       I18n.t("cities.#{key}") if valid?(key)
     end
 
+    def countries
+      BY_COUNTRY.keys
+    end
+
+    # The city keys of a country code, or nil for an unknown code.
+    def keys_in(code)
+      BY_COUNTRY[code]
+    end
+
+    def country_of(key)
+      BY_COUNTRY.find { |_code, keys| keys.include?(key) }&.first
+    end
+
     # [[country name, [[city name, key], ...]], ...] for a grouped <select>.
     # Order is the curated order above, not alphabetical, so the biggest city
     # in each country leads.

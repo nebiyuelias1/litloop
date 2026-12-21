@@ -35,7 +35,10 @@ module Admin
       params.require(:book_club).permit(
         :name,
         :description,
+        :city,
+        :online,
         :is_private,
+        :application_form_url,
         :owner_id,
         :photo,
         :cover_photo

@@ -30,4 +30,12 @@ class CityTest < ActiveSupport::TestCase
     assert_equal [ "Taipei", "taipei" ], groups.last.last.first
     assert_equal City::KEYS, groups.flat_map { |_, cities| cities.map(&:last) }
   end
+
+  test "maps countries to their cities and back" do
+    assert_equal %w[ET TW], City.countries
+    assert_includes City.keys_in("TW"), "tainan"
+    assert_nil City.keys_in("XX")
+    assert_equal "ET", City.country_of("hawassa")
+    assert_nil City.country_of("atlantis")
+  end
 end

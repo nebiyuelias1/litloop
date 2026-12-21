@@ -41,6 +41,13 @@ class BookClub < ApplicationRecord
     end
   }
 
+  # The clubs index country filter: a code from City.countries. Anything else
+  # (including blank) leaves the list unfiltered.
+  scope :in_country, ->(code) {
+    keys = City.keys_in(code)
+    keys ? where(city: keys) : all
+  }
+
   scope :by_relevance, -> {
     now = connection.quote(Time.current)
     recent_window_start = connection.quote(90.days.ago)

@@ -10,7 +10,7 @@ class BookClubsController < ApplicationController
       if is_my_clubs_filter_active
         @clubs = @clubs.where(id: @joined_club_ids).or(BookClub.where(owner_id: current_user.id))
       end
-      @clubs = @clubs.located_in(params[:city])
+      @clubs = @clubs.in_country(params[:country]).located_in(params[:city])
       set_page_and_extract_portion_from @clubs
 
       @next_page = @page.next_param

@@ -252,4 +252,14 @@ class BookClubTest < ActiveSupport::TestCase
     assert_equal everything, BookClub.located_in("").count
     assert_equal everything, BookClub.located_in("atlantis").count
   end
+
+  test "in_country filters to clubs in that country's cities" do
+    addis = BookClub.create!(name: "Addis", owner: users(:one), city: "addis_ababa")
+    taipei = BookClub.create!(name: "Taipei", owner: users(:one), city: "taipei")
+
+    assert_includes BookClub.in_country("ET"), addis
+    assert_not_includes BookClub.in_country("ET"), taipei
+    assert_equal BookClub.count, BookClub.in_country("XX").count
+    assert_equal BookClub.count, BookClub.in_country(nil).count
+  end
 end
