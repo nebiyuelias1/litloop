@@ -1,0 +1,68 @@
+<%#
+  The club's books piled up by the decade they first came out, inside Insights.
+  Tapping a spine names the book. Tall decades continue in a second pile.
+  Locals:
+    - timeline: BookTimeline
+%>
+<% piles_of = 6 %>
+<section aria-labelledby="stats_timeline" id="stats_timeline_section" data-controller="book-timeline">
+  <h2 id="stats_timeline" class="text-base font-bold text-content"><%= t("book_timeline.heading") %></h2>
+  <p class="mt-1 text-sm text-content-subtle"><%= t("book_timeline.span", count: timeline.span) %></p>
+
+  <%# p-1 keeps focus rings from being cut off by the scrolling box %>
+  <div class="-mx-1 mt-3 overflow-x-auto p-1">
+    <ol class="flex min-w-max items-end">
+      <% timeline.slots.each do |slot| %>
+        <% if slot.gap.positive? %>
+          <li class="flex w-16 shrink-0 flex-col items-center text-center text-[10px] leading-tight text-content-muted">
+            <span><%= t("book_timeline.gap", count: slot.gap) %></span>
+            <span class="mt-1 w-full border-b-2 border-dotted border-border" aria-hidden="true"></span>
+            <span class="mt-1.5 text-xs" aria-hidden="true">&nbsp;</span>
+          </li>
+        <% end %>
+        <li class="shrink-0">
+          <div class="flex items-end gap-1 border-b-2 border-content-muted px-1.5">
+            <% slot.books.each_slice(piles_of) do |pile| %>
+              <span class="flex w-14 flex-col gap-0.5 pb-0.5">
+                <% pile.reverse_each do |book| %>
+                  <% year = timeline_year(book.first_published_year) %>
+                  <% about = t("book_timeline.book", title: book.title, year: year) %>
+                  <button
+                    type="button"
+                    data-action="book-timeline#select"
+                    data-book-timeline-target="book"
+                    data-title="<%= about %>"
+                    data-author="<%= book.author_unknown? ? t("unknown_author") : book.author %>"
+                    aria-pressed="false"
+                    aria-label="<%= about %>"
+                    title="<%= about %>"
+                    style="height: <%= timeline_spine_height(book, min: 24, max: 34) %>px"
+                    class="block w-full cursor-pointer rounded-[3px] bg-accent shadow-[inset_5px_0_0_rgb(0_0_0/0.18)] hover:opacity-80 aria-pressed:bg-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-content"></button>
+                <% end %>
+              </span>
+            <% end %>
+          </div>
+          <p class="mt-1.5 text-center text-xs tabular-nums text-content-subtle"><%= timeline_decade(slot) %></p>
+        </li>
+      <% end %>
+    </ol>
+  </div>
+
+  <div class="mt-2 min-h-10 text-sm" aria-live="polite">
+    <p data-book-timeline-target="hint" class="text-content-muted"><%= t("book_timeline.select_hint") %></p>
+    <p data-book-timeline-target="title" class="font-semibold text-content" hidden></p>
+    <p data-book-timeline-target="author" class="text-content-subtle" hidden></p>
+  </div>
+
+  <ul class="mt-2 space-y-1 text-sm text-content-subtle">
+    <% { oldest: timeline.oldest, newest: timeline.newest }.each do |key, book| %>
+      <li>
+        <%= t("book_timeline.#{key}") %>
+        <span class="text-content"><%= t("book_timeline.book", title: book.title, year: timeline_year(book.first_published_year)) %></span>
+      </li>
+    <% end %>
+  </ul>
+  <% if timeline.undated_count.positive? %>
+    <p class="mt-2 text-xs text-content-muted"><%= t("book_timeline.undated", count: timeline.undated_count) %></p>
+  <% end %>
+</section>

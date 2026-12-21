@@ -9,4 +9,9 @@ class UserMailerPreview < ActionMailer::Preview
     rsvp = BookReadRsvp.going.last || BookReadRsvp.last
     UserMailer.with(rsvp: rsvp).book_read_reminder_email
   end
+
+  def club_wrapped
+    club = BookClub.find { |c| ClubWrapped.available?(c, Date.current.year) }
+    UserMailer.with(user: club.owner || User.first, book_club: club, year: Date.current.year).club_wrapped
+  end
 end

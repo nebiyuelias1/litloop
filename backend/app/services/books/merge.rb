@@ -3,9 +3,9 @@ module Books
   # every review, rating, club read, poll option and tag over, records a
   # BookMerge (audit + redirect), then deletes the duplicate. All or nothing.
   class Merge
-    FIELDS = %w[title author description cover_image published_at publisher isbn
+    FIELDS = %w[title author description cover_image published_at first_published_year publisher isbn
                 language page_count title_en title_romanized author_romanized
-                source source_url].freeze
+                source source_url country_of_origin].freeze
 
     # The book to keep by default: the one more people already point at, then the older one.
     def self.default_survivor(a, b)
@@ -68,12 +68,15 @@ module Books
         BookMerge.create!(
           survivor_id: survivor.id,
           merged_book_id: duplicate.id,
-          merged_book_snapshot: duplicate.attributes,
-          survivor_before: survivor.attributes,
+          merged_book_snapshot: snapshot(duplicate),
+          survivor_before: snapshot(survivor),
           merged_by: @user
         )
 
-        survivor.assign_attributes(chosen_attributes)
+        combine_authors
+        # Before saving the categories, which derives the survivor's genres.
+        combine_tags
+        survivor.source_categories = combined_categories
         survivor.save!
 
         move_associations
@@ -88,16 +91,50 @@ module Books
 
     private
 
+    def snapshot(book)
+      book.attributes.merge("author_ids" => book.author_ids)
+    end
+
     def chosen_attributes
-      defaults = self.class.default_picks(survivor, duplicate)
-      FIELDS.to_h do |field|
-        source = case @picks[field].to_s
-        when duplicate.id.to_s then duplicate
-        when survivor.id.to_s then survivor
-        else defaults[field]
-        end
-        [ field, source.public_send(field) ]
+      FIELDS.to_h { |field| [ field, source_for(field).public_send(field) ] }
+    end
+
+    def source_for(field)
+      case @picks[field].to_s
+      when duplicate.id.to_s then duplicate
+      when survivor.id.to_s then survivor
+      else self.class.default_pick(field, survivor, duplicate)
       end
+    end
+
+    # Applies the chosen fields and links the authors of the book whose author
+    # was chosen. When those authors have no country, the other book's is kept
+    # on the survivor, so the merge doesn't take it off the club maps.
+    def combine_authors
+      authors_from = author_links_source
+      authors = authors_from.authors.to_a
+      other_countries = (authors_from == survivor ? duplicate : survivor).country_codes
+
+      survivor.assign_attributes(chosen_attributes)
+      survivor.country_of_origin ||= other_countries.first if other_countries.one? && authors.none?(&:country_code)
+      # Chosen here, so a new author string mustn't clear it.
+      survivor.country_of_origin_will_change!
+      survivor.link_authors(authors) if authors.any?
+    end
+
+    # With the same author text on both, links an admin corrected by hand beat
+    # the ones derived from the text.
+    def author_links_source
+      chosen = source_for("author")
+      other = chosen == survivor ? duplicate : survivor
+      return chosen unless Author.normalize(chosen.author) == Author.normalize(other.author)
+
+      hand_linked?(other) && !hand_linked?(chosen) ? other : chosen
+    end
+
+    def hand_linked?(book)
+      book.authors.any? &&
+        book.authors.map(&:normalized_name).sort != AuthorNames.parse(book.author).map { |name| Author.normalize(name) }.sort
     end
 
     # update_all skips callbacks on purpose: re-pointing a club read must not
@@ -118,11 +155,30 @@ module Books
           rating.delete
         end
       end
+    end
+
+    # Genres picked by hand on either book win over automatic ones. When nobody
+    # picked any, they are derived again from both books' categories.
+    def combine_tags
+      picked, automatic = [ survivor, duplicate ].partition(&:genres_picked?)
+      survivor.genres_curated = true if picked.any?
+      automatic.delete(survivor) if picked.empty?
+      BookTag.auto.where(book_id: automatic.map(&:id)).delete_all
+
+      duplicate_tags = BookTag.where(book_id: duplicate.id)
+      BookTag.where(book_id: survivor.id, tag_id: duplicate_tags.manual.select(:tag_id)).update_all(source: "manual")
 
       # book_tags is unique per (book, tag), so only move tags the survivor lacks.
       survivor_tag_ids = BookTag.where(book_id: survivor.id).select(:tag_id)
-      BookTag.where(book_id: duplicate.id).where.not(tag_id: survivor_tag_ids).update_all(book_id: survivor.id)
-      BookTag.where(book_id: duplicate.id).delete_all
+      duplicate_tags.where.not(tag_id: survivor_tag_ids).update_all(book_id: survivor.id)
+      duplicate_tags.delete_all
+    end
+
+    # Alternates between the books, so the cap on categories cuts both alike.
+    def combined_categories
+      mine, theirs = survivor.source_categories, duplicate.source_categories
+      longest = [ mine.size, theirs.size ].max
+      Array.new(longest) { |index| [ mine[index], theirs[index] ] }.flatten.compact.uniq
     end
 
     # Pairs that involved the duplicate now involve the survivor, so a three-way

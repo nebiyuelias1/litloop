@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   namespace :admin do
     resources :books
+    resources :authors
     resources :book_duplicate_candidates, only: [ :index, :show ] do
       collection { post :scan }
       member do
@@ -9,7 +10,11 @@ Rails.application.routes.draw do
       end
     end
     resources :book_clubs
+    resource :wrapped_emails, only: [ :show, :update ] do
+      post :test
+    end
     resources :book_club_members
+    resources :club_genres, only: :index
     resources :book_reads
     resources :polls
     resources :book_swaps
@@ -69,6 +74,7 @@ Rails.application.routes.draw do
   get "onboarding", to: "onboarding#show", as: :onboarding
 
   get "/books/search", to: "books#search", as: :books_search
+  get "/places/search", to: "places#search", as: :places_search
 
   # Book resources (public)
   resources :books do
@@ -85,6 +91,8 @@ Rails.application.routes.draw do
     collection do
       get :discover
     end
+
+    get "wrapped/:year", to: "club_wrapped#show", as: :wrapped, constraints: { year: /\d{4}/ }
 
     resource :membership, controller: "book_club_members", only: [ :create, :destroy ]
     resources :members, controller: "book_club_members", only: [ :update, :destroy ]
@@ -103,6 +111,7 @@ Rails.application.routes.draw do
       member do
         get :finalize
         patch :select_book
+        post :draw
       end
     end
   end
@@ -141,8 +150,14 @@ Rails.application.routes.draw do
   # Apps: after a sign-in or sign-out, rebuild the tabs, then open `to`.
   get "session_changed", to: "session_changed#show", as: :session_changed
 
+  # Unsubscribe link in emails; POST is also mail apps' one-click unsubscribe.
+  get "email_preferences/:token", to: "email_preferences#show", as: :email_preferences
+  post "email_preferences/:token", to: "email_preferences#create"
+  delete "email_preferences/:token", to: "email_preferences#destroy"
+
   get "privacy", to: "pages#privacy", as: :privacy
   get "terms", to: "pages#terms", as: :terms
+  get "support", to: "pages#support", as: :support
 
   # Deep linking & app association endpoints
   get ".well-known/apple-app-site-association", to: "well_known#apple_app_site_association"

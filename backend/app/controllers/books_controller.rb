@@ -2,7 +2,7 @@ class BooksController < ApplicationController
   before_action :set_book, only: %i[show cover]
 
   def index
-    @tags = Tag.all.limit(10).order(:name)
+    @tags = Tag.where(id: BookTag.select(:tag_id)).order(:name).limit(10)
     @active_tag = params[:tag]
 
     books = Book.order(created_at: :desc)
@@ -53,8 +53,11 @@ class BooksController < ApplicationController
       end
     end
 
+    saved = @book.save
+    FindBookGenresJob.perform_later(@book.id) if saved
+
     respond_to do |format|
-      if @book.save
+      if saved
         format.html { redirect_to @book }
         format.json { render json: @book, status: :created }
       else

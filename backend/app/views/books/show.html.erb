@@ -15,6 +15,7 @@
     [t(".publisher"), @book.publisher.presence],
     [t(".published"), (l(@book.published_at, format: :month_year) if @book.published_at)],
     [t(".language"), book_language_name(@book)],
+    [t(".country"), safe_join(@book.country_codes.filter_map { |code| country_label(code) }, ", ").presence],
     [t("page_count"), (number_with_delimiter(@book.page_count) if @book.page_count.present?)],
     [t(".isbn"), @book.isbn.presence]
   ].select { |_, value| value.present? }
@@ -94,7 +95,7 @@
       <% if @book.tags.any? %>
         <ul class="mt-4 sm:mt-5 hidden sm:flex flex-wrap gap-2" aria-label="<%= t(".tags") %>">
           <% @book.tags.each do |tag| %>
-            <li class="rounded-lg border border-border bg-surface px-2 py-1 text-xs font-medium text-content-subtle"><%= tag.name %></li>
+            <li class="rounded-lg border border-border bg-surface px-2 py-1 text-xs font-medium text-content-subtle"><%= tag_label(tag.name) %></li>
           <% end %>
         </ul>
       <% end %>
@@ -106,7 +107,7 @@
       <% if @book.tags.any? %>
         <ul class="flex sm:hidden flex-wrap gap-2 -mt-2" aria-label="<%= t(".tags") %>">
           <% @book.tags.each do |tag| %>
-            <li class="rounded-lg border border-border bg-surface px-2 py-1 text-xs font-medium text-content-subtle"><%= tag.name %></li>
+            <li class="rounded-lg border border-border bg-surface px-2 py-1 text-xs font-medium text-content-subtle"><%= tag_label(tag.name) %></li>
           <% end %>
         </ul>
       <% end %>

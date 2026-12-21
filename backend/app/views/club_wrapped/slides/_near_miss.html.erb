@@ -1,0 +1,21 @@
+<% outcome = data %>
+<% runner = outcome.runner_ups.first %>
+<% picked = outcome.picked %>
+<% key = if outcome.settled_by == :draw then :near_miss_draw elsif outcome.margin.zero? then :near_miss_tie else :near_miss_vote end %>
+<% most = [ picked.votes, runner.votes, 1 ].max %>
+<p data-reveal style="--i: 0" class="text-sm font-semibold uppercase tracking-[0.2em] opacity-80"><%= t("club_wrapped.near_miss_heading") %></p>
+<h2 data-reveal style="--i: 1" class="mt-6 text-4xl font-black leading-tight"><%= runner.label %></h2>
+<%# The photo finish: both books' votes as racing bars %>
+<div class="mt-8 space-y-4" aria-hidden="true">
+  <% [ [ picked, "bg-background", 0 ], [ runner, "bg-accent", 1 ] ].each do |entry, color, i| %>
+    <div>
+      <p class="mb-1 flex justify-between gap-3 text-sm opacity-90">
+        <span class="truncate"><%= entry.label %></span>
+        <span class="tabular-nums"><%= t("votes_count", count: entry.votes) %></span>
+      </p>
+      <div data-grow style="--i: <%= i %>; width: <%= [ (entry.votes * 100.0 / most).round, 6 ].max %>%" class="h-5 rounded-r-full <%= color %>"></div>
+    </div>
+  <% end %>
+</div>
+<p data-reveal style="--i: 5" class="mt-8 text-xl leading-snug opacity-90"><%= t("club_wrapped.#{key}", book: runner.label, picked: picked.label) %></p>
+<p data-reveal style="--i: 7" class="mt-8 text-2xl font-bold"><%= t("club_wrapped.near_miss_cta") %></p>

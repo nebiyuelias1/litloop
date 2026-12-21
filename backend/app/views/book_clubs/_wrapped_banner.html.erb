@@ -1,0 +1,22 @@
+<%#
+  In December and January, invites members to the club's Wrapped for the
+  year (see ClubWrapped.season_year). Hidden when the year has too few
+  meetups or the viewer can't see the club's members.
+  Locals:
+    - club: BookClub
+%>
+<% year = ClubWrapped.season_year %>
+<% if year && club.private_info_visible_to?(current_user) %>
+  <% if ClubWrapped.available?(club, year) %>
+    <%= link_to book_club_wrapped_path(club, year),
+    id: "club_wrapped_banner",
+    class: "mt-5 flex items-center gap-4 rounded-3xl bg-primary p-4 text-primary-contrast shadow-card transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" do %>
+      <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-2xl" aria-hidden="true">✨</span>
+      <span class="min-w-0 flex-1">
+        <span class="block font-bold"><%= t("club_wrapped.banner_title", year: year) %></span>
+        <span class="block text-sm opacity-85"><%= t("club_wrapped.banner_body", club: club.name) %></span>
+      </span>
+      <span class="shrink-0 rounded-full bg-background px-3 py-1.5 text-xs font-bold text-content"><%= t("club_wrapped.banner_cta") %></span>
+    <% end %>
+  <% end %>
+<% end %>

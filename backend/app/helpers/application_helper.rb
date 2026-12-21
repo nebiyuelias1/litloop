@@ -3,6 +3,10 @@ module ApplicationHelper
     Rails.configuration.x.app_name
   end
 
+  def support_email
+    Rails.configuration.x.support_email
+  end
+
   LINK_HTML = { target: "_blank", rel: "noopener noreferrer", class: "text-primary hover:text-accent underline decoration-accent/40 underline-offset-2" }.freeze
 
   def formatted_text(text)

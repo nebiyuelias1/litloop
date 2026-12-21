@@ -16,11 +16,18 @@ class BookDashboard < Administrate::BaseDashboard
     book_clubs: Field::HasMany,
     book_reads: Field::HasMany,
     book_tags: Field::HasMany,
+    authors: Field::HasMany,
+    country_of_origin: Field::Select.with_options(
+      collection: -> { CountryCodes.select_options },
+      include_blank: true,
+      searchable: false
+    ),
     cover_image: Field::String,
     description: Field::Text,
     isbn: Field::String,
     language: Field::String,
     page_count: Field::Number,
+    first_published_year: Field::Number,
     published_at: Field::Date,
     publisher: Field::String,
     ratings: Field::HasMany,
@@ -28,7 +35,7 @@ class BookDashboard < Administrate::BaseDashboard
     reviews_count: Field::Number,
     source: Field::String,
     source_url: Field::String,
-    tags: Field::HasMany,
+    tags: TagsField,
     telegram_post_id: Field::String,
     title_en: Field::String,
     title_romanized: Field::String,
@@ -63,7 +70,10 @@ class BookDashboard < Administrate::BaseDashboard
     cover_image
     isbn
     language
+    authors
+    country_of_origin
     page_count
+    first_published_year
     published_at
     publisher
     tags
@@ -83,7 +93,10 @@ class BookDashboard < Administrate::BaseDashboard
     cover_image
     isbn
     language
+    authors
+    country_of_origin
     page_count
+    first_published_year
     published_at
     publisher
     tags

@@ -37,6 +37,66 @@ class Books::MergeTest < ActiveSupport::TestCase
     assert_equal 5, old.reload.score
   end
 
+  test "derives genres from both books' categories, keeping the ones picked by hand" do
+    BookTag.delete_all
+    @survivor.update!(source_categories: [ "History" ])
+    @duplicate.update!(source_categories: [ "Law" ])
+
+    merge
+
+    assert_equal %w[History Law], @survivor.reload.source_categories
+    assert_equal %w[History Law], @survivor.tags.pluck(:name).sort
+  end
+
+  test "a genre picked by hand on either book stays picked by hand" do
+    BookTag.delete_all
+    @survivor.update!(source_categories: [ "History" ])
+    BookTag.create!(book: @duplicate, tag: Tag.find_by!(name: "History"))
+
+    merge
+
+    assert_equal [ [ "History", "manual" ] ], @survivor.book_tags.joins(:tag).pluck("tags.name", "book_tags.source")
+  end
+
+  test "genres picked by hand on one book replace the other's automatic ones" do
+    { @survivor => @duplicate, @duplicate => @survivor }.each do |picked, automatic|
+      Book.transaction do
+        BookTag.delete_all
+        automatic.update!(source_categories: [ "Business" ])
+        picked.update!(source_categories: [ "Law" ])
+        picked.book_tags.reload.sole.update!(tag: Tag.find_or_create_by!(name: "Poetry"))
+
+        merge
+
+        @survivor.update!(source_categories: [ "History" ])
+        assert_equal [ [ "Poetry", "manual" ] ], @survivor.book_tags.reload.joins(:tag).pluck("tags.name", "book_tags.source")
+        raise ActiveRecord::Rollback
+      end
+      [ @survivor, @duplicate ].each(&:reload)
+    end
+  end
+
+  test "a genre removed by hand from the duplicate stays removed" do
+    BookTag.delete_all
+    @duplicate.update!(source_categories: [ "Law" ])
+    @duplicate.update!(tag_ids: [])
+
+    merge
+
+    assert_empty @survivor.reload.tags
+  end
+
+  test "the cap on categories leaves room for the duplicate's" do
+    BookTag.delete_all
+    @survivor.update!(source_categories: Array.new(150) { |i| "Place #{i}" })
+    @duplicate.update!(source_categories: [ "Law", "Criminal law" ])
+
+    merge
+
+    assert_equal 150, @survivor.reload.source_categories.size
+    assert_equal [ "Law" ], @survivor.tags.pluck(:name)
+  end
+
   test "keeps the same tag only once" do
     BookTag.create!(book: @duplicate, tag: tags(:one))
     assert_nothing_raised { merge }
@@ -51,6 +111,12 @@ class Books::MergeTest < ActiveSupport::TestCase
     assert_equal "A much longer description that should win by default.", @survivor.description
     assert_equal 210, @survivor.page_count # blank on the survivor, so the filled value is kept
     assert_equal "Author One", @survivor.author
+  end
+
+  test "keeps the author's country when only the duplicate has one" do
+    @duplicate.update!(country_of_origin: "NG")
+    merge
+    assert_equal "NG", @survivor.reload.country_of_origin
   end
 
   test "records the merge so old links can redirect" do
@@ -111,5 +177,40 @@ class Books::MergeTest < ActiveSupport::TestCase
     @survivor.update!(author: Book::UNKNOWN_AUTHOR)
     merge
     assert_equal "Author Two", @survivor.reload.author
+  end
+
+  test "keeps the duplicate's country when the kept author has none" do
+    @survivor.update!(author: "ሐዲስ አለማየሁ")
+    @duplicate.update!(author: "Haddis Alemayehu")
+    @duplicate.authors.sole.update!(country_code: "ET")
+
+    merge
+
+    assert_equal [ "ሐዲስ አለማየሁ" ], @survivor.reload.authors.map(&:name)
+    assert_equal [ "ET" ], @survivor.country_codes
+  end
+
+  test "picking the duplicate's author keeps its links, hand-made ones too" do
+    @survivor.update!(author: "Someone")
+    @duplicate.update!(author: "al-Ṭayyib Ṣāliḥ, Tayeb Salih", country_of_origin: "SD")
+    tayeb = Author.create!(name: "Tayeb Salih")
+    @duplicate.update!(author_ids: [ tayeb.id ])
+
+    merge(picks: { "author" => @duplicate.id.to_s })
+
+    assert_equal "al-Ṭayyib Ṣāliḥ, Tayeb Salih", @survivor.reload.author
+    assert_equal [ tayeb ], @survivor.authors.to_a
+    assert_equal [ "SD" ], @survivor.country_codes
+    assert_equal [ tayeb.id ], BookMerge.find_by!(merged_book_id: @duplicate.id).merged_book_snapshot["author_ids"]
+  end
+
+  test "hand-made links beat links derived from the same author text" do
+    [ @survivor, @duplicate ].each { |book| book.update!(author: "al-Ṭayyib Ṣāliḥ, Tayeb Salih") }
+    tayeb = Author.create!(name: "Tayeb Salih")
+    @duplicate.update!(author_ids: [ tayeb.id ])
+
+    merge
+
+    assert_equal [ tayeb ], @survivor.reload.authors.to_a
   end
 end

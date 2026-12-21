@@ -10,7 +10,7 @@ class BookTagDashboard < Administrate::BaseDashboard
   ATTRIBUTE_TYPES = {
     id: Field::Number,
     book: Field::BelongsTo,
-    tag: Field::BelongsTo,
+    tag: Field::BelongsTo.with_options(order: :name),
     created_at: Field::DateTime,
     updated_at: Field::DateTime
   }.freeze
@@ -60,7 +60,8 @@ class BookTagDashboard < Administrate::BaseDashboard
   # Overwrite this method to customize how book tags are displayed
   # across all pages of the admin dashboard.
   #
-  # def display_resource(book_tag)
-  #   "BookTag ##{book_tag.id}"
-  # end
+  def display_resource(book_tag)
+    # Either can be blank while the form shows its errors.
+    "#{book_tag.tag&.name || "No tag"} on #{book_tag.book&.title || "no book"}"
+  end
 end

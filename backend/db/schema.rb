@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_10_092020) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_18_130000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -39,6 +39,44 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_092020) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "app_settings", force: :cascade do |t|
+    t.string "key", null: false
+    t.boolean "enabled", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_app_settings_on_key", unique: true
+  end
+
+  create_table "author_aliases", force: :cascade do |t|
+    t.integer "author_id", null: false
+    t.string "normalized_name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_author_aliases_on_author_id"
+    t.index ["normalized_name"], name: "index_author_aliases_on_normalized_name", unique: true
+  end
+
+  create_table "authors", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "normalized_name", null: false
+    t.integer "gender", default: 0, null: false
+    t.string "country_code"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["normalized_name"], name: "index_authors_on_normalized_name", unique: true
+  end
+
+  create_table "book_authors", force: :cascade do |t|
+    t.integer "book_id", null: false
+    t.integer "author_id", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_book_authors_on_author_id"
+    t.index ["book_id", "author_id"], name: "index_book_authors_on_book_id_and_author_id", unique: true
+    t.index ["book_id"], name: "index_book_authors_on_book_id"
+  end
+
   create_table "book_club_members", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "book_club_id", null: false
@@ -59,6 +97,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_092020) do
     t.datetime "updated_at", null: false
     t.integer "book_club_members_count", default: 0, null: false
     t.string "application_form_url"
+    t.json "literature_dna"
+    t.datetime "dna_generated_at"
     t.string "city"
     t.boolean "online", default: false, null: false
     t.index ["city"], name: "index_book_clubs_on_city"
@@ -118,6 +158,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_092020) do
     t.integer "max_capacity"
     t.integer "host_id", null: false
     t.integer "calendar_sequence", default: 0, null: false
+    t.string "meetup_place_id"
+    t.string "meetup_address"
     t.index ["book_club_id"], name: "index_book_reads_on_book_club_id"
     t.index ["book_id"], name: "index_book_reads_on_book_id"
     t.index ["host_id"], name: "index_book_reads_on_host_id"
@@ -138,6 +180,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_092020) do
     t.integer "tag_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "source", default: "manual", null: false
     t.index ["book_id", "tag_id"], name: "index_book_tags_on_book_id_and_tag_id", unique: true
     t.index ["book_id"], name: "index_book_tags_on_book_id"
     t.index ["tag_id"], name: "index_book_tags_on_tag_id"
@@ -163,6 +206,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_092020) do
     t.string "title_romanized"
     t.string "author_romanized"
     t.integer "page_count"
+    t.string "country_of_origin"
+    t.datetime "enriched_at"
+    t.json "enrichment"
+    t.integer "first_published_year"
+    t.json "source_categories", default: [], null: false
+    t.boolean "genres_curated", default: false, null: false
   end
 
   create_table "discussion_questions", force: :cascade do |t|
@@ -188,6 +237,22 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_092020) do
     t.index ["book_club_id"], name: "index_membership_requests_on_book_club_id"
     t.index ["user_id", "book_club_id"], name: "index_membership_requests_on_user_id_and_book_club_id", unique: true
     t.index ["user_id"], name: "index_membership_requests_on_user_id"
+  end
+
+  create_table "otari_usages", force: :cascade do |t|
+    t.integer "user_id"
+    t.integer "book_club_id"
+    t.string "feature", null: false
+    t.string "model"
+    t.integer "cost", default: 1, null: false
+    t.integer "input_tokens", default: 0, null: false
+    t.integer "output_tokens", default: 0, null: false
+    t.integer "total_tokens", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.index ["book_club_id"], name: "index_otari_usages_on_book_club_id"
+    t.index ["created_at"], name: "index_otari_usages_on_created_at"
+    t.index ["feature"], name: "index_otari_usages_on_feature"
+    t.index ["user_id"], name: "index_otari_usages_on_user_id"
   end
 
   create_table "poll_options", force: :cascade do |t|
@@ -221,6 +286,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_092020) do
     t.datetime "updated_at", null: false
     t.datetime "finalized_at"
     t.integer "selected_poll_option_id"
+    t.integer "selection_method"
+    t.json "results"
     t.index ["book_read_id"], name: "index_polls_on_book_read_id"
     t.index ["selected_poll_option_id"], name: "index_polls_on_selected_poll_option_id"
   end
@@ -300,10 +367,13 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_092020) do
     t.datetime "confirmed_at"
     t.datetime "confirmation_sent_at"
     t.string "unconfirmed_email"
+    t.integer "otari_monthly_quota"
     t.string "google_uid"
     t.text "bio"
     t.string "locale"
     t.datetime "password_set_at"
+    t.json "photo_crop"
+    t.boolean "wrapped_emails", default: true, null: false
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["google_uid"], name: "index_users_on_google_uid", unique: true
@@ -311,8 +381,24 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_092020) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  create_table "wrapped_deliveries", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "book_club_id", null: false
+    t.integer "year", null: false
+    t.datetime "claimed_at"
+    t.datetime "sent_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_club_id"], name: "index_wrapped_deliveries_on_book_club_id"
+    t.index ["user_id", "book_club_id", "year"], name: "index_wrapped_deliveries_on_user_id_and_book_club_id_and_year", unique: true
+    t.index ["user_id"], name: "index_wrapped_deliveries_on_user_id"
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "author_aliases", "authors"
+  add_foreign_key "book_authors", "authors"
+  add_foreign_key "book_authors", "books"
   add_foreign_key "book_club_members", "book_clubs"
   add_foreign_key "book_club_members", "users"
   add_foreign_key "book_clubs", "users", column: "owner_id"
@@ -332,6 +418,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_092020) do
   add_foreign_key "discussion_questions", "users"
   add_foreign_key "membership_requests", "book_clubs"
   add_foreign_key "membership_requests", "users"
+  add_foreign_key "otari_usages", "book_clubs"
+  add_foreign_key "otari_usages", "users"
   add_foreign_key "poll_options", "books"
   add_foreign_key "poll_options", "polls"
   add_foreign_key "poll_options", "users", column: "suggested_by_id"
@@ -347,6 +435,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_092020) do
   add_foreign_key "reviews", "books"
   add_foreign_key "reviews", "reviews", column: "parent_id"
   add_foreign_key "reviews", "users"
+  add_foreign_key "wrapped_deliveries", "book_clubs"
+  add_foreign_key "wrapped_deliveries", "users"
 
   # Virtual tables defined in this database.
   # Note that virtual tables may not work with other database engines. Be careful if changing database.

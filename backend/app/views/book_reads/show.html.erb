@@ -379,6 +379,7 @@
             <div class="min-w-0">
               <span class="text-xs font-bold uppercase tracking-wider text-accent"><%= t("poll_chosen_stamp", default: "Chosen by poll") %></span>
               <h3 class="title title-sm text-content font-bold mt-1 leading-snug"><%= winner_label %></h3>
+              <%= render "polls/outcome_line", poll: poll %>
               <% if winner_book&.author.present? %>
                 <p class="text-sm text-content-subtle mt-0.5"><%= winner_book.author %></p>
               <% end %>

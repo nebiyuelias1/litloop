@@ -70,6 +70,7 @@ zh-TW:
       about: "關於"
       privacy: "隱私權政策"
       terms: "服務條款"
+      support: "說明與支援"
       sign_out: "登出"
       save_profile: "儲存資料"
       saving: "正在儲存…"
@@ -185,6 +186,7 @@ zh-TW:
   library_footer: "圖書館"
   privacy_footer: "隱私"
   terms_footer: "條款"
+  support_footer: "支援"
   welcome_message: "歡迎，%{user}"
   no_books_found: "未找到書籍"
 
@@ -212,6 +214,10 @@ zh-TW:
   meetup_details: "活動詳情"
   time_label: "時間"
   location_label: "地點"
+  place_search_placeholder: "搜尋咖啡廳、圖書館或地址"
+  place_search_no_results: "找不到地點。你仍然可以直接輸入地點。"
+  open_in_maps: "在地圖中開啟"
+  meetup_location_hint: "如果地點還沒定，可以留空。新增後會透過電子郵件通知成員。"
   host_label: "主持人"
   going_label: "參加"
   waitlist_label: "候補"
@@ -405,6 +411,216 @@ zh-TW:
   swap_no_discussion: "換書會沒有討論問題。"
   schedule_another_session: "安排新的活動"
 
+  poll_finalize:
+    intro: "選出本次聚會要讀的書。領先的選項已醒目標示。"
+    no_votes: "沒有人投票，因此沒有領先的書。請選出本次聚會要讀的書。"
+    tie:
+      one: "%{options} 各得 1 票，打成平手。"
+      other: "%{options} 各得 %{count} 票，打成平手。"
+    draw_title: "交給運氣"
+    draw_body: "從平票的書中隨機抽出一本。只抽一次，結果會被記錄，並直接選定這本書。"
+    draw_button: "隨機抽出"
+    draw_confirm: "只能抽一次，無法重抽。現在抽出嗎？"
+    or_choose: "或者自己選擇"
+    leading: "領先"
+    finalize_button: "確定"
+  poll_drawn: "抽中了 %{option}。"
+  poll_no_tie: "沒有平票，無需抽出。"
+  poll_already_finalized: "此投票已確定。"
+  poll_still_open: "投票仍在進行中，結束後才能確定結果。"
+  poll_outcome:
+    draw: "隨機抽出中勝過 %{others}"
+    tie: "與 %{others} 平票"
+    organizer_choice: "由組織者選定"
+    runner_up:
+      one: "第二名：%{option}，少 1 票"
+      other: "第二名：%{option}，少 %{count} 票"
+  club_wrapped:
+    title: "%{club} — %{year} 年度回顧"
+    members_only: "只有成員可以查看此讀書會的年度回顧。"
+    not_available: "%{year} 年沒有年度回顧：至少需要兩次聚會。"
+    banner_title: "你們的 %{year} 年度回顧來了"
+    banner_body: "回顧 %{club} 一起讀書的這一年。"
+    banner_cta: "觀看"
+    insights_link: "觀看 %{year} 年度回顧"
+    close: "關閉"
+    sound: "聲音"
+    previous: "上一頁"
+    next: "下一頁"
+    slide_label: "第 %{index} 頁，共 %{count} 頁"
+    intro_kicker: "%{year} 年度回顧"
+    intro_body: "這是 %{club} 一起讀書的一年。"
+    tap_hint: "點一下繼續"
+    totals_meetups: { one: "你們相聚了 1 次", other: "你們相聚了 %{count} 次" }
+    totals_books: { one: "讀了 1 本書", other: "讀了 %{count} 本書" }
+    totals_pages: "一共 %{pages} 頁。"
+    lengths_heading: "有厚有薄"
+    lengths_average: "頁，是你們讀的書的平均厚度"
+    countries_heading: "你們去過"
+    countries_count: { one: "1 個國家", other: "%{count} 個國家" }
+    countries_regions: { one: "遍及 1 個大洲", other: "遍及 %{count} 個大洲" }
+    countries_new_html: "今年新增：%{countries}"
+    timeline_heading: "還穿越了時間"
+    timeline_span: { one: "你們的書跨越了 1 年", other: "你們的書跨越了 %{count} 年" }
+    genres_heading: "你們愛讀的類型"
+    genres_mix: "什麼都讀一點"
+    authors_heading: "你們讀的是誰的文字"
+    authors_top: "還有你們愛不釋手的 %{author}。"
+    loved_heading: "成員最愛"
+    loved_score: "%{score} / 5"
+    polls_heading: { one: "你們完成了 1 次投票", other: "你們完成了 %{count} 次投票" }
+    polls_votes: { one: "共投出 1 票", other: "共投出 %{count} 票" }
+    polls_ties: { one: "1 次打成平手", other: "%{count} 次打成平手" }
+    polls_draw: "運氣選中了 %{picked}，而不是 %{others}。"
+    near_miss_heading: "就差一點"
+    near_miss_vote: "%{book} 以一票之差輸給了 %{picked}。"
+    near_miss_tie: "%{book} 與 %{picked} 平票。"
+    near_miss_draw: "%{book} 在隨機抽出中輸給了 %{picked}。"
+    near_miss_cta: "明年讀它嗎？"
+    busiest_heading: "最熱鬧的聚會"
+    busiest_body: { one: "%{title}：1 人報名", other: "%{title}：%{count} 人報名" }
+    people_heading: "常客"
+    people_rsvps: "每次都在"
+    people_askers: "總有問題"
+    rhythm_heading: "你們的節奏"
+    rhythm_weekday: "你們的日子：%{day}"
+    rhythm_spot: "你們的地點：%{place}"
+    rhythm_pace:
+      days: { one: "大約每天一本書", other: "大約每 %{count} 天一本書" }
+      weeks: { one: "大約每週一本書", other: "大約每 %{count} 週一本書" }
+    rhythm_pages: { one: "每天約 1 頁", other: "每天約 %{count} 頁" }
+    summary_heading: "%{club} 的 %{year}"
+    summary_labels:
+      meetups: { one: "次聚會", other: "次聚會" }
+      books: { one: "本書", other: "本書" }
+      pages: { one: "頁", other: "頁" }
+      countries: { one: "個國家", other: "個國家" }
+      polls: { one: "次投票", other: "次投票" }
+    save_image: "儲存圖片"
+    share: "分享"
+    share_text: "%{club} 在 LitLoop 上的 %{year}"
+    image_failed: "無法產生圖片，請再試一次。"
+    image_saved: "圖片已儲存"
+    link_copied: "連結已複製"
+    replay: "再看一次"
+  book_timeline:
+    heading: "穿越時間"
+    span: { one: "讀書會的書跨越了 1 年", other: "讀書會的書跨越了 %{count} 年" }
+    select_hint: "點一本書，查看它是哪一本。"
+    oldest: "最早："
+    newest: "最新："
+    book: "%{title}（%{year}）"
+    decade: "%{decade}年代"
+    decade_bc: "西元前%{decade}年代"
+    year_bc: "西元前%{year}年"
+    gap: { one: "1 年", other: "%{count} 年" }
+    undated: { one: "有 1 本書還沒有首次出版年份。", other: "有 %{count} 本書還沒有首次出版年份。" }
+  wrapped_email:
+    subject: "你與 %{club} 的 %{year}"
+    greeting: "%{name}，你好："
+    intro: "又一年一起讀書的時光。%{club} 在 %{year} 年的成績單："
+    cta: "觀看年度回顧"
+    why: "你收到這封郵件，是因為你是 %{club} 的成員。"
+    unsubscribe: "取消訂閱年度回顧"
+  email_preferences:
+    title: "年度回顧郵件"
+    subscribed: "你每年會收到一封讀書會年度回顧郵件。"
+    unsubscribed: "你不會再收到年度回顧郵件。"
+    unsubscribe: "取消訂閱"
+    resubscribe: "重新接收"
+    invalid: "此連結已失效。"
+  club_insights:
+    tab: "洞察"
+    countries_heading: "已探索的國家"
+    countries_count:
+      one: "1 個國家"
+      other: "%{count} 個國家"
+    continents_count:
+      one: "1 個大洲"
+      other: "%{count} 個大洲"
+    headline_html: "已探索 %{countries}，橫跨 %{continents}"
+    map_label: "顯示讀書會所讀書籍作者國籍的世界地圖"
+    select_hint: "點選一個國家，查看讀書會讀過的來自那裡的書。"
+    books_count:
+      one: "1 本書"
+      other: "%{count} 本書"
+    unmapped:
+      one: "讀書會讀過的書中有 1 本尚未設定作者國籍。"
+      other: "讀書會讀過的書中有 %{count} 本尚未設定作者國籍。"
+    no_books_title: "還沒有讀過的書"
+    no_books_body: "讀書會第一次聚會後，這裡會顯示洞察。"
+    no_books_in_year: "%{year} 年沒有讀過書"
+    empty_title: "還沒有國家"
+    empty_body: "讀書會讀過作者國籍已知的書後，這些國家會在這裡亮起。"
+    zoom_in: "放大"
+    zoom_out: "縮小"
+    reset_zoom: "顯示整張地圖"
+    zoom_hint_ctrl: "按住 Ctrl 並捲動以縮放地圖"
+    zoom_hint_cmd: "按住 ⌘ 並捲動以縮放地圖"
+    stats_member: "成員"
+    stats:
+      period_all: "全部時間"
+      period_label: "時間範圍"
+      reading_heading: "閱讀"
+      tile_sessions: { one: "次聚會", other: "次聚會" }
+      tile_books: { one: "本書", other: "本書" }
+      tile_pages: { one: "頁", other: "頁" }
+      tile_rereads: { one: "次重讀", other: "次重讀" }
+      pages_unknown: { one: "有 1 本書還沒有頁數。", other: "有 %{count} 本書還沒有頁數。" }
+      lengths_heading: "有厚有薄"
+      lengths_thickest: "最厚"
+      lengths_average: "平均"
+      lengths_thinnest: "最薄"
+      page_count: { one: "1 頁", other: "%{formatted} 頁" }
+      new_countries_html: "今年新增：%{countries}"
+      months_heading: "每月聚會次數"
+      languages_heading: "語言"
+      genres_heading: "類型"
+      genre_books: { one: "1 本", other: "%{count} 本" }
+      genres_other: "其他"
+      genres_split: "屬於多個類型的書會平均計入各類型。"
+      genres_unknown: { one: "有 1 本書還沒有類型。", other: "有 %{count} 本書還沒有類型。" }
+      authors_heading: "作者"
+      authors_count: { one: "1 位作者", other: "%{count} 位作者" }
+      genders:
+        woman: "女性"
+        man: "男性"
+        nonbinary: "非二元性別"
+        unknown: "尚未設定"
+      gender_chart_label: "作者性別分布"
+      most_read_author: { one: "讀得最多：%{author}（1 本）", other: "讀得最多：%{author}（%{count} 本）" }
+      polls_heading: "投票"
+      tile_polls: { one: "次投票", other: "次投票" }
+      tile_votes: { one: "張票", other: "張票" }
+      tile_ties: { one: "次平票", other: "次平票" }
+      tile_draws: { one: "次隨機抽出", other: "次隨機抽出" }
+      near_misses_heading: "差一點入選"
+      near_miss_html: "%{runner_up} 差點勝過 %{picked}"
+      near_miss_draw: "在隨機抽出中落選"
+      near_miss_tie: "平票"
+      near_miss_vote: "只差 1 票"
+      people_heading: "成員"
+      average_going: { one: "平均每次聚會 %{count} 人報名", other: "平均每次聚會 %{count} 人報名" }
+      busiest: { one: "最熱鬧的聚會：%{title}，1 人報名", other: "最熱鬧的聚會：%{title}，%{count} 人報名" }
+      top_rsvpers: "報名最多"
+      top_askers: "討論問題最多"
+      top_suggesters: "推薦的書被選中"
+      rhythm_heading: "聚會節奏"
+      pace:
+        days: { one: "大約每天討論一本書", other: "大約每 %{count} 天討論一本書" }
+        weeks: { one: "大約每週討論一本書", other: "大約每 %{count} 週討論一本書" }
+      pages_per_day: { one: "兩次聚會之間每天約讀 1 頁", other: "兩次聚會之間每天約讀 %{count} 頁" }
+      favorite_weekday: "通常在%{day}聚會"
+      favorite_location: { one: "最常去的地點：%{place}（1 次）", other: "最常去的地點：%{place}（%{count} 次）" }
+      most_loved: "成員最愛：%{title}（%{score}★）"
+    regions:
+      world: "世界"
+      africa: "非洲"
+      europe: "歐洲"
+      asia: "亞洲"
+      north_america: "北美洲"
+      south_america: "南美洲"
+      oceania: "大洋洲"
   books:
     show:
       og_title: "%{title}，作者：%{author}"
@@ -418,6 +634,7 @@ zh-TW:
       publisher: "出版社"
       published: "出版時間"
       language: "語言"
+      country: "作者國籍"
       isbn: "ISBN"
       cover_alt: "《%{title}》封面"
       about: "關於本書"
@@ -448,6 +665,30 @@ zh-TW:
     create:
       posted: "書評已發布。"
       failed: "書評發布失敗：%{errors}"
+  # Names for Genres::ALL, by key.
+  genres:
+    science_fiction_fantasy: "科幻與奇幻"
+    historical_fiction: "歷史小說"
+    mystery_thriller: "懸疑與驚悚"
+    romance: "愛情"
+    short_stories: "短篇小說"
+    poetry: "詩歌"
+    drama: "戲劇"
+    childrens: "兒童讀物"
+    biography_memoir: "傳記與回憶錄"
+    religion_spirituality: "宗教與靈性"
+    self_help: "自我提升"
+    psychology: "心理學"
+    philosophy: "哲學"
+    politics_society: "政治與社會"
+    business: "商業與經濟"
+    health: "健康"
+    science_technology: "科學與技術"
+    history: "歷史"
+    law: "法律"
+    language_education: "語言與教育"
+    food_travel: "美食與旅行"
+    fiction: "小說"
   languages:
     am: "阿姆哈拉語"
     en: "英語"

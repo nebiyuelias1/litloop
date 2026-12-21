@@ -57,7 +57,12 @@
           <% differs = values.uniq.size > 1 && values.all?(&:present?) %>
           <% one_blank = values.uniq.size > 1 && !differs %>
           <tr class="<%= "is-differs" if differs %>">
-            <th scope="row"><%= field.humanize %></th>
+            <th scope="row">
+              <%= field.humanize %>
+              <% if field == "country_of_origin" %>
+                <br><span class="dedupe-muted">Only used when no linked author has a country</span>
+              <% end %>
+            </th>
             <% books.each_with_index do |book, index| %>
               <% value = values[index] %>
               <td class="<%= "is-same" unless differs %> <%= "dedupe-keep" if book == @survivor %>">
@@ -92,6 +97,22 @@
               </td>
             <% end %>
           </tr>
+          <% if field == "author" %>
+            <tr id="linked-authors">
+              <th scope="row">Linked authors<br><span class="dedupe-muted">Follow the author you keep</span></th>
+              <% books.each do |book| %>
+                <td class="is-same <%= "dedupe-keep" if book == @survivor %>">
+                  <% book.authors.each do |author| %>
+                    <div>
+                      <%= link_to author.name, admin_author_path(author), target: "_blank", rel: "noopener" %>
+                      <span class="dedupe-muted"><%= CountryCodes.name_for(author.country_code) || "no country" %></span>
+                    </div>
+                  <% end %>
+                  <% if book.authors.empty? %><span class="dedupe-blank">none</span><% end %>
+                </td>
+              <% end %>
+            </tr>
+          <% end %>
         <% end %>
       </tbody>
     </table>

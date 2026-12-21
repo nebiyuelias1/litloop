@@ -106,6 +106,7 @@
       </div>
 
       <div class="footer">
+        <%= yield :footer %>
         &copy; <%= Time.now.year %> <%= Rails.configuration.x.app_name %>. All rights reserved.
       </div>
     </div>
