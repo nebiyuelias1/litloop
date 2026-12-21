@@ -458,6 +458,15 @@ en:
     voting_end_required: "Choose when voting ends."
     meetup_time_required: "Choose when you'll meet."
     swap_title_required: "Give the swap a name."
+  book_read_scheduled:
+    title: "It's on the calendar"
+    stamp: "Booked"
+    place_tbd: "Place to be decided"
+    next_book: "Members can RSVP now and add discussion questions before you meet."
+    next_poll: "Voting is open until %{date}. Share the flyer so members cast their votes."
+    next_swap: "Members can RSVP now. Share the flyer so everyone knows what to bring."
+    share_flyer: "Share the flyer"
+    done: "Done"
 
   poll_finalize:
     intro: "Pick the book this session will read. The leading option is highlighted."

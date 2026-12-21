@@ -433,6 +433,15 @@ am:
     voting_end_required: "ድምፅ መስጠት የሚያበቃበትን ጊዜ ይምረጡ።"
     meetup_time_required: "የምትገናኙበትን ጊዜ ይምረጡ።"
     swap_title_required: "ለልውውጡ ስም ይስጡ።"
+  book_read_scheduled:
+    title: "በቀን መቁጠሪያው ላይ ተይዟል"
+    stamp: "ተይዟል"
+    place_tbd: "ቦታው ገና አልተወሰነም"
+    next_book: "አባላት አሁን መመዝገብና ከስብሰባው በፊት የውይይት ጥያቄዎችን ማከል ይችላሉ።"
+    next_poll: "ድምፅ መስጠት እስከ %{date} ክፍት ነው። አባላት ድምፅ እንዲሰጡ ማስታወቂያውን ያጋሩ።"
+    next_swap: "አባላት አሁን መመዝገብ ይችላሉ። ሁሉም ምን እንደሚያመጣ እንዲያውቅ ማስታወቂያውን ያጋሩ።"
+    share_flyer: "ማስታወቂያውን ያጋሩ"
+    done: "ጨርሻለሁ"
 
   support:
     array:

@@ -424,6 +424,15 @@ zh-CN:
     voting_end_required: "请选择投票截止时间。"
     meetup_time_required: "请选择见面时间。"
     swap_title_required: "请为换书会起个名字。"
+  book_read_scheduled:
+    title: "已加入日程"
+    stamp: "已排定"
+    place_tbd: "地点待定"
+    next_book: "成员现在可以报名，并在见面前添加讨论问题。"
+    next_poll: "投票开放至 %{date}。分享海报，让成员来投票。"
+    next_swap: "成员现在可以报名。分享海报，让大家知道要带什么。"
+    share_flyer: "分享海报"
+    done: "完成"
 
   poll_finalize:
     intro: "选出本次聚会要读的书。领先的选项已高亮显示。"

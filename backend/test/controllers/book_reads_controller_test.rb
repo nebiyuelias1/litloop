@@ -56,6 +56,21 @@ class BookReadsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button", text: "Save Changes"
   end
 
+  test "a new read greets the host with the scheduled sheet once" do
+    sign_in @user
+    post book_club_book_reads_url(@book_club.id), params: {
+      selection_type: "book",
+      book_read: { book_id: @book.id, meetup_time: 1.week.from_now, meetup_location: "Tomoca" }
+    }
+    follow_redirect!
+
+    assert_select "dialog#scheduled_dialog", text: /It's on the calendar/
+    assert_select "dialog#scheduled_dialog", text: /Tomoca/
+
+    get book_club_book_read_url(@book_club, BookRead.last)
+    assert_select "dialog#scheduled_dialog", count: 0
+  end
+
   test "should create book_read" do
     sign_in @user
     assert_difference("BookRead.count") do
