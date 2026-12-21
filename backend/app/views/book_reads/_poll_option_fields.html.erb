@@ -1,34 +1,54 @@
-<div class="poll-option-field flex items-center gap-3 mb-3"
-     data-dynamic-nested-fields-wrapper
-     data-new-record="<%= form.object.new_record? %>">
-
-  <div class="flex-1 relative"
-       data-controller="book-autocomplete"
-       data-book-autocomplete-url-value="<%= books_search_path(format: :json) %>">
-
-    <%= form.text_field :content,
-        placeholder: t("enter_book_title_or_search"),
-        data: {
-          book_autocomplete_target: "input",
-          action: "keyup->book-autocomplete#performSearch click->book-autocomplete#performSearch focus->book-autocomplete#performSearch"
-        },
-        autocomplete: "off",
-        class: "block w-full rounded-md border-border bg-background py-2 px-3 text-sm text-content placeholder:text-content-muted focus:bg-surface focus:border-primary outline-none" %>
+<%# One poll option row: a book search with a remove button. Locals: form (PollOption fields builder) %>
+<div
+  class="poll-option-field flex items-start gap-2"
+  data-dynamic-nested-fields-wrapper
+  data-new-record="<%= form.object.new_record? %>">
+  <div
+    class="flex-1 relative"
+    data-controller="book-autocomplete"
+    data-book-autocomplete-url-value="<%= books_search_path(format: :json) %>"
+    data-book-autocomplete-empty-text-value="<%= t("book_read_form.no_books_found") %>">
+    <%= render "components/input",
+    form: form,
+    name: :content,
+    label: false,
+    placeholder: t("enter_book_title_or_search"),
+    autocomplete: "off",
+    data: {
+      book_autocomplete_target: "input",
+      action:
+        "keyup->book-autocomplete#performSearch click->book-autocomplete#performSearch focus->book-autocomplete#performSearch keydown->book-autocomplete#keydown",
+    } %>
 
     <%= form.hidden_field :book_id, data: { book_autocomplete_target: "hidden" } %>
 
-    <div data-book-autocomplete-target="results"
-         class="hidden absolute z-50 mt-1 w-full bg-surface shadow-xl max-h-48 rounded-md overflow-y-auto border border-border">
-    </div>
+    <div
+      data-book-autocomplete-target="results"
+      class="
+        hidden absolute z-50 mt-1 w-full bg-surface shadow-xl max-h-64 rounded-xl
+        overflow-y-auto border border-border
+      "></div>
   </div>
 
   <%= form.hidden_field :_destroy %>
 
-  <button type="button"
-          data-action="click->dynamic-nested-fields#remove"
-          class="p-2 text-content-muted hover:text-red-500 transition-colors"
-          title="<%= t("remove_option") %>">
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+  <button
+    type="button"
+    data-action="click->dynamic-nested-fields#remove"
+    class="
+      btn btn-ghost btn-square mt-1 text-content-muted hover:text-error
+      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
+    "
+    aria-label="<%= t("remove_option") %>"
+    title="<%= t("remove_option") %>">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke-width="2"
+      stroke="currentColor"
+      class="w-4 h-4"
+      aria-hidden="true">
       <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
     </svg>
   </button>

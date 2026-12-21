@@ -435,6 +435,9 @@ en:
     meetup_location_label: "Meetup Location"
     location_placeholder: "e.g., Starbucks"
     submit_new: "Schedule Read"
+    capacity_hint: "Leave empty for no limit. At least 2."
+    submit_edit: "Save Changes"
+    no_books_found: "No books found. Try another title."
 
   poll_finalize:
     intro: "Pick the book this session will read. The leading option is highlighted."

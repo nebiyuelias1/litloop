@@ -401,6 +401,9 @@ zh-CN:
     meetup_location_label: "活动地点"
     location_placeholder: "例如：星巴克"
     submit_new: "安排活动"
+    capacity_hint: "不限人数请留空。至少 2 人。"
+    submit_edit: "保存更改"
+    no_books_found: "未找到书籍。试试其他书名。"
 
   poll_finalize:
     intro: "选出本次聚会要读的书。领先的选项已高亮显示。"
