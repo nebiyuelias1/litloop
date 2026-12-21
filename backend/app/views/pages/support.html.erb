@@ -1,0 +1,37 @@
+<% content_for :title, "Support - #{app_name}" %>
+<% email_link = mail_to(support_email, support_email, subject: "#{app_name} support") %>
+
+<%= render layout: "pages/document", locals: {
+      title: "Support",
+      updated_on: Date.new(2026, 12, 21),
+      related: [ "Privacy Policy", privacy_path ]
+    } do %>
+  <section>
+    <h2 id="contact">Contact us</h2>
+    <p>Need help with <%= app_name %>, found a bug, or have a question about your account or data? Email us at <%= email_link %>. We usually reply within a few days.</p>
+    <p>It helps to tell us which device you use (iPhone, Android or web) and, for a bug, what you did just before it happened.</p>
+  </section>
+
+  <section>
+    <h2 id="signing-in">Signing in</h2>
+    <p>You can sign in with your email and password, or with Google, LINE or Telegram. Use the same method each time: a different method may create a separate account.</p>
+    <p>Forgot your password? Choose "Forgot your password?" on the sign-in screen and we'll email you a link to set a new one. If the email doesn't arrive, check your spam folder.</p>
+  </section>
+
+  <section>
+    <h2 id="clubs">Joining and leaving clubs</h2>
+    <p>Open a club and tap Join. For a private club, ask to join and the organizer will approve your request. To leave, open the club and tap Leave Club.</p>
+    <p>Questions about a club's books, meetups or members are best sent to that club's organizer.</p>
+  </section>
+
+  <section>
+    <h2 id="delete-account">Deleting your account</h2>
+    <p>Go to Settings and choose "Delete account" at the bottom. This removes your profile, photo, reviews, ratings, likes, RSVPs and poll votes, and you leave every club. It can't be undone.</p>
+    <p>If you can't sign in, email <%= email_link %> from the address on your account and we'll delete it for you.</p>
+  </section>
+
+  <section>
+    <h2 id="policies">Policies</h2>
+    <p>Read our <%= link_to "Privacy Policy", privacy_path %> and <%= link_to "Terms and Conditions", terms_path %>.</p>
+  </section>
+<% end %>

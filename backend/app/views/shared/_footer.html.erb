@@ -1,4 +1,4 @@
-<%# Apps: the tab bar covers Library and Profile, and Settings holds Privacy and Terms %>
+<%# Apps: the tab bar covers Library and Profile, and Settings holds Privacy, Terms and Support %>
 <footer class="bg-background border-t border-primary mt-auto hotwire-native:hidden">
   <div class="container mx-auto px-4 py-8 sm:px-6 lg:px-8">
     <div class="flex flex-col md:flex-row items-center justify-between gap-6">
@@ -16,6 +16,7 @@
         <% end %>
         <%= link_to t("privacy_footer"), privacy_path, class: "text-sm text-primary hover:text-accent" %>
         <%= link_to t("terms_footer"), terms_path, class: "text-sm text-primary hover:text-accent" %>
+        <%= link_to t("support_footer"), support_path, class: "text-sm text-primary hover:text-accent" %>
       </div>
 
       <p class="text-sm text-primary">

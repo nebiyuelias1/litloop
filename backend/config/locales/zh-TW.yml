@@ -42,6 +42,7 @@ zh-TW:
       about: "關於"
       privacy: "隱私權政策"
       terms: "服務條款"
+      support: "說明與支援"
       sign_out: "登出"
       save_profile: "儲存資料"
       saving: "正在儲存…"
@@ -157,6 +158,7 @@ zh-TW:
   library_footer: "圖書館"
   privacy_footer: "隱私"
   terms_footer: "條款"
+  support_footer: "支援"
   welcome_message: "歡迎，%{user}"
   no_books_found: "未找到書籍"
 
