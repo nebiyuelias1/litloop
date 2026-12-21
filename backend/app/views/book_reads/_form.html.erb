@@ -2,9 +2,10 @@
   <% if @book_read.errors.any? %>
     <div
       id="error_explanation"
-      class="bg-red-50 text-red-700 p-4 rounded-lg mb-6 border border-red-100">
-      <h2 class="font-bold text-sm"><%= t("book_read_form.errors_heading") %></h2>
-      <ul class="list-disc pl-5 mt-2 text-xs">
+      role="alert"
+      class="bg-error/10 text-error p-4 rounded-xl border border-error/30">
+      <h2 class="font-semibold text-sm"><%= t("book_read_form.errors_heading") %></h2>
+      <ul class="list-disc ps-5 mt-2 text-sm">
         <% @book_read.errors.full_messages.each do |message| %>
           <li><%= message %></li>
         <% end %>
@@ -73,85 +74,62 @@
     <%= hidden_field_tag :selection_type, current_selection %>
   <% end %>
 
-  <%# Dynamic Sections %>
+  <%# Dynamic Sections: plain groups on the sheet, not cards inside a card %>
   <div class="relative">
     <% if show_book_fields %>
-    <%# Book Selection Section %>
-    <div
-      id="book_selection_field"
-      data-book-read-form-target="bookSection"
-      class="p-4 rounded-lg border border-border bg-surface shadow-sm">
-      <div
-        data-controller="book-autocomplete"
-        data-book-autocomplete-url-value="<%= books_search_path(format: :json) %>"
-        class="relative">
-        <label
-          for="book_search_input"
-          class="block text-sm font-medium text-content-subtle mb-2"><%= t("book_read_form.book_search_label") %></label>
-
-        <div class="relative group">
-          <input
-            id="book_search_input"
-            type="text"
-            data-book-autocomplete-target="input"
-            data-action="
-              keyup->book-autocomplete#performSearch
-              click->book-autocomplete#performSearch
-              focus->book-autocomplete#performSearch
-            "
-            placeholder="<%= t("type_title") %>"
-            value="<%= @book_read.book&.title %>"
-            autocomplete="off"
-            class="
-              block w-full rounded-md border-border bg-background py-2 px-3 text-sm
-              text-content placeholder:text-content-muted focus:bg-surface
-              focus:border-primary transition-all outline-none
-            ">
-        </div>
-
-        <%= form.hidden_field :book_id, data: { book_autocomplete_target: "hidden" } %>
-
+      <div id="book_selection_field" data-book-read-form-target="bookSection">
         <div
-          data-book-autocomplete-target="results"
-          class="
-            hidden absolute z-50 mt-1 w-full bg-surface shadow-xl max-h-60 rounded-md
-            overflow-y-auto border border-border
-          ">
+          data-controller="book-autocomplete"
+          data-book-autocomplete-url-value="<%= books_search_path(format: :json) %>"
+          data-book-autocomplete-empty-text-value="<%= t("book_read_form.no_books_found") %>"
+          class="relative">
+          <%= render "components/input",
+          name: :book_search,
+          id: "book_search_input",
+          label: t("book_read_form.book_search_label"),
+          placeholder: t("type_title"),
+          value: @book_read.book&.title,
+          autocomplete: "off",
+          error: @book_read.errors[:book],
+          data: {
+            book_autocomplete_target: "input",
+            action:
+              "keyup->book-autocomplete#performSearch click->book-autocomplete#performSearch focus->book-autocomplete#performSearch keydown->book-autocomplete#keydown",
+          } %>
+
+          <%= form.hidden_field :book_id, data: { book_autocomplete_target: "hidden" } %>
+
+          <div
+            data-book-autocomplete-target="results"
+            class="
+              hidden absolute z-50 mt-1 w-full bg-surface shadow-xl max-h-64 rounded-xl
+              overflow-y-auto border border-border
+            "></div>
         </div>
       </div>
-    </div>
     <% end %>
 
-    <%# Poll Selection Section %>
     <% if show_poll_fields %>
-      <div
-        id="poll_fields"
-        data-book-read-form-target="pollSection"
-        class="
-          hidden p-4 rounded-lg border border-border bg-surface shadow-sm space-y-4
-        ">
+      <div id="poll_fields" data-book-read-form-target="pollSection" class="hidden space-y-4">
         <%= form.fields_for :poll, (@book_read.poll || Poll.new) do |poll_form| %>
-          <div class="space-y-1">
-            <%= poll_form.label :text,
-                            t("book_read_form.poll_question_label"),
-                            class: "block text-sm font-medium text-content-subtle" %>
-            <%= poll_form.text_field :text,
-                                 class:
-                                   "block w-full rounded-md border-border bg-background py-2 px-3 text-sm text-content placeholder:text-content-muted focus:bg-surface focus:border-primary transition-all outline-none",
-                                 placeholder: t("book_read_form.poll_question_placeholder") %>
-          </div>
+          <%= render "components/input",
+          form: poll_form,
+          name: :text,
+          label: t("book_read_form.poll_question_label"),
+          placeholder: t("book_read_form.poll_question_placeholder"),
+          error: poll_form.object.errors[:text] %>
 
-          <div class="pt-2 border-t border-border">
-            <label class="block text-sm font-medium text-content-subtle mb-3"><%= t("book_read_form.poll_options_label") %></label>
+          <fieldset class="space-y-2">
+            <legend class="text-sm font-medium text-content mb-2"><%= t("book_read_form.poll_options_label") %></legend>
 
-            <div data-controller="dynamic-nested-fields" id="poll_options">
+            <div data-controller="dynamic-nested-fields" id="poll_options" class="space-y-2">
               <template data-dynamic-nested-fields-target="template">
                 <%= poll_form.fields_for :poll_options, PollOption.new, child_index: "NEW_RECORD" do |po_form| %>
                   <%= render "poll_option_fields", form: po_form %>
                 <% end %>
               </template>
 
-              <div data-dynamic-nested-fields-target="container">
+              <div data-dynamic-nested-fields-target="container" class="space-y-2">
                 <%# If new poll, start with two empty options %>
                 <% if poll_form.object.new_record? && poll_form.object.poll_options.empty? %>
                   <% 2.times { poll_form.object.poll_options.build } %>
@@ -162,31 +140,19 @@
                 <% end %>
               </div>
 
-              <button
-                type="button"
-                data-action="click->dynamic-nested-fields#add"
-                class="
-                  mt-2 inline-flex items-center px-3 py-1.5 border border-border shadow-sm text-xs
-                  font-medium rounded text-content bg-surface hover:bg-background
-                  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary
-                  transition-all
-                ">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke-width="2"
-                  stroke="currentColor"
-                  class="w-3.5 h-3.5 mr-1.5">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M12 4.5v15m7.5-7.5h-15" />
-                </svg>
-                <%= t("book_read_form.add_option") %>
-              </button>
+              <%= render "components/button",
+              label: t("book_read_form.add_option"),
+              type: "button",
+              variant: "secondary",
+              size: "sm",
+              full_width: false,
+              data: {
+                action: "click->dynamic-nested-fields#add",
+              },
+              icon:
+                '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>' %>
             </div>
-          </div>
+          </fieldset>
 
           <%= render "components/date_picker",
           form: poll_form,
@@ -199,14 +165,8 @@
       </div>
     <% end %>
 
-    <%# Book Swap Section %>
     <% if show_swap_fields %>
-      <div
-        id="book_swap_fields"
-        data-book-read-form-target="swapSection"
-        class="
-          hidden p-4 rounded-lg border border-border bg-surface shadow-sm space-y-4
-        ">
+      <div id="book_swap_fields" data-book-read-form-target="swapSection" class="hidden space-y-4">
         <%= form.fields_for :book_swap, (@book_read.book_swap || BookSwap.new) do |swap_form| %>
           <%= render "book_swap_fields", form: swap_form %>
         <% end %>
@@ -214,16 +174,8 @@
     <% end %>
   </div>
 
-  <%# Shared Fields %>
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-    <%= render "components/input",
-    form: form,
-    field_type: :number,
-    name: :max_capacity,
-    label: t("book_read_form.capacity_label"),
-    placeholder: t("book_read_form.capacity_placeholder"),
-    error: @book_read.errors[:max_capacity] %>
-
+  <%# Meetup: when, then where, then how many %>
+  <div class="space-y-4 pt-6 border-t border-border">
     <%= render "components/date_picker",
     form: form,
     field_type: :datetime_local,
@@ -234,7 +186,7 @@
 
     <% if PlaceSearch::GooglePlaces.configured? %>
       <div
-        class="relative sm:col-span-2"
+        class="relative"
         data-controller="place-autocomplete"
         data-place-autocomplete-url-value="<%= places_search_path(format: :json) %>"
         data-place-autocomplete-empty-text-value="<%= t("place_search_no_results") %>">
@@ -265,7 +217,7 @@
         <div
           data-place-autocomplete-target="results"
           class="
-            hidden absolute z-50 mt-1 w-full bg-surface shadow-xl max-h-64 rounded-md
+            hidden absolute z-50 mt-1 w-full bg-surface shadow-xl max-h-64 rounded-xl
             overflow-y-auto border border-border
           "></div>
       </div>
@@ -276,9 +228,17 @@
       label: t("book_read_form.meetup_location_label"),
       placeholder: t("book_read_form.location_placeholder"),
       hint: t("meetup_location_hint"),
-      classes: "sm:col-span-2",
       error: @book_read.errors[:meetup_location] %>
     <% end %>
+
+    <%= render "components/input",
+    form: form,
+    field_type: :number,
+    name: :max_capacity,
+    label: t("book_read_form.capacity_label"),
+    placeholder: t("book_read_form.capacity_placeholder"),
+    hint: t("book_read_form.capacity_hint"),
+    error: @book_read.errors[:max_capacity] %>
   </div>
 
   <div
@@ -293,7 +253,14 @@
     variant: "ghost",
     classes: "w-full sm:w-auto text-content-subtle hover:text-content" %>
     <%= render "components/button",
-    label: t("book_read_form.submit_new"),
+    label:
+      (
+        if @book_read.new_record?
+          t("book_read_form.submit_new")
+        else
+          t("book_read_form.submit_edit")
+        end
+      ),
     type: "submit",
     variant: "primary",
     classes: "w-full sm:w-auto" %>

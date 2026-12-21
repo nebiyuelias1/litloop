@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
   static targets = ["input", "hidden", "results"];
-  static values = { url: String };
+  static values = { url: String, emptyText: { type: String, default: "No books found." } };
 
   connect() {
     this.timeout = null;
@@ -30,7 +30,9 @@ export default class extends Controller {
       this.lastSelectedTitle = "";
     }
 
-    if (query.length < 2) {
+    // The field already shows the picked book (e.g. focus coming back after a
+    // pick): nothing to search for until the host types something else.
+    if (query.length < 2 || (this.hiddenTarget.value && query === this.lastSelectedTitle)) {
       this.hideResults();
       return;
     }
@@ -54,43 +56,88 @@ export default class extends Controller {
       });
   }
 
+  // Built with textContent, never innerHTML: titles and authors come from
+  // Google Books and members, so they're untrusted text.
   renderResults(books) {
-    this.resultsTarget.innerHTML = "";
+    this.resultsTarget.replaceChildren();
 
     if (books.length === 0) {
-      this.resultsTarget.innerHTML = `<div class="p-3 text-sm text-gray-500 text-center">No books found.</div>`;
-    } else {
-      books.forEach((book) => {
-        const item = document.createElement("div");
-        item.className =
-          "flex items-center p-3 hover:bg-blue-50 cursor-pointer border-b border-gray-100 last:border-b-0 transition-colors";
-
-        let coverHtml = `<div class="w-8 h-12 bg-gray-200 rounded flex-shrink-0 flex items-center justify-center text-xs text-gray-400 mr-3">No Cover</div>`;
-        if (book.cover_url) {
-          coverHtml = `<img src="${book.cover_url}" class="w-8 h-12 object-cover rounded flex-shrink-0 mr-3 shadow-sm" alt="Cover">`;
-        }
-
-        item.innerHTML = `
-          ${coverHtml}
-          <div class="flex-1 min-w-0">
-            <div class="text-sm font-bold text-gray-900 truncate">${book.title}</div>
-            <div class="text-xs text-gray-500 truncate">by ${book.author}</div>
-          </div>
-        `;
-
-        item.addEventListener("click", () => {
-          if (book.persisted) {
-            this.selectBook(book.id, book.title);
-          } else {
-            this.saveAndSelectBook(book);
-          }
-        });
-
-        this.resultsTarget.appendChild(item);
-      });
+      const empty = document.createElement("p");
+      empty.className = "p-3 text-sm text-content-muted text-center";
+      empty.textContent = this.emptyTextValue;
+      this.resultsTarget.appendChild(empty);
     }
 
+    books.forEach((book) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className =
+        "flex w-full items-center gap-3 px-3 py-2.5 text-left border-b border-border last:border-b-0 hover:bg-background focus:bg-background focus:outline-none cursor-pointer";
+
+      if (book.cover_url) {
+        const cover = document.createElement("img");
+        cover.src = book.cover_url;
+        cover.alt = "";
+        cover.className = "w-8 h-12 object-cover rounded border border-border shrink-0";
+        button.appendChild(cover);
+      } else {
+        const blank = document.createElement("span");
+        blank.className = "w-8 h-12 rounded border border-border bg-background shrink-0";
+        blank.setAttribute("aria-hidden", "true");
+        button.appendChild(blank);
+      }
+
+      const text = document.createElement("span");
+      text.className = "flex-1 min-w-0";
+      const title = document.createElement("span");
+      title.className = "block truncate text-sm font-semibold text-content";
+      title.textContent = book.title;
+      text.appendChild(title);
+      if (book.author) {
+        const author = document.createElement("span");
+        author.className = "block truncate text-xs text-content-muted";
+        author.textContent = book.author;
+        text.appendChild(author);
+      }
+      button.appendChild(text);
+
+      button.addEventListener("click", () => {
+        if (book.persisted) {
+          this.selectBook(book.id, book.title);
+        } else {
+          this.saveAndSelectBook(book);
+        }
+      });
+      button.addEventListener("keydown", (event) => this.resultKeydown(event));
+      this.resultsTarget.appendChild(button);
+    });
+
     this.showResults();
+  }
+
+  keydown(event) {
+    if (event.key === "Escape") {
+      this.hideResults();
+    } else if (event.key === "ArrowDown" && !this.resultsTarget.classList.contains("hidden")) {
+      event.preventDefault();
+      this.resultsTarget.querySelector("button")?.focus();
+    }
+  }
+
+  resultKeydown(event) {
+    const buttons = [...this.resultsTarget.querySelectorAll("button")];
+    const index = buttons.indexOf(event.currentTarget);
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      buttons[index + 1]?.focus();
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      (buttons[index - 1] || this.inputTarget).focus();
+    } else if (event.key === "Escape") {
+      this.hideResults();
+      this.inputTarget.focus();
+    }
   }
 
   async saveAndSelectBook(bookData) {
@@ -129,18 +176,9 @@ export default class extends Controller {
     this.lastSelectedTitle = title;
     this.hideResults();
 
-    this.inputTarget.classList.add(
-      "ring-2",
-      "ring-green-500",
-      "border-green-500",
-    );
-    setTimeout(() => {
-      this.inputTarget.classList.remove(
-        "ring-2",
-        "ring-green-500",
-        "border-green-500",
-      );
-    }, 500);
+    // The picked title now fills the field; focus returns there so the
+    // keyboard path continues from where the search started.
+    this.inputTarget.focus();
   }
 
   showResults() {

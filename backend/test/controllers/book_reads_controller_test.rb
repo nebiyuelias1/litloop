@@ -49,7 +49,7 @@ class BookReadsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select "form"
-    assert_select "div.bg-red-50", text: /cannot be in the past/i
+    assert_select "#error_explanation[role=alert]", text: /cannot be in the past/i
   end
 
   test "should not create book_read with invalid params" do
@@ -66,7 +66,7 @@ class BookReadsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select "form"
-    assert_select "div.bg-red-50" # Error explanation div
+    assert_select "#error_explanation[role=alert]" # Error explanation div
   end
 
   test "should not get new if not owner" do

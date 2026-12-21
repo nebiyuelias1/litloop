@@ -410,6 +410,9 @@ am:
     meetup_location_label: "የስብሰባ ቦታ"
     location_placeholder: "ለምሳሌ፦ ቶሞካ ቡና"
     submit_new: "ንባቡን ያቅዱ"
+    capacity_hint: "ገደብ ከሌለ ባዶ ይተዉት። ቢያንስ 2።"
+    submit_edit: "ለውጦቹን ያስቀምጡ"
+    no_books_found: "ምንም መጽሐፍ አልተገኘም። ሌላ አርዕስት ይሞክሩ።"
 
   support:
     array:

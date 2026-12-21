@@ -39,8 +39,8 @@ class BookReadsTest < ApplicationSystemTestCase
     # Search for and select a book
     fill_in "book_search_input", with: book.title
     # Wait for autocomplete and click the first matching result
-    assert_selector "[data-book-autocomplete-target='results'] div", text: book.title, wait: 5
-    find("[data-book-autocomplete-target='results'] div", text: book.title, match: :first).click
+    assert_selector "[data-book-autocomplete-target='results'] button", text: book.title, wait: 5
+    find("[data-book-autocomplete-target='results'] button", text: book.title, match: :first).click
 
     pick_datetime "Meetup Time", 1.week.from_now, hour: 15, minute: 30
     fill_in "Meetup Location", with: "Starbucks"
@@ -62,7 +62,7 @@ class BookReadsTest < ApplicationSystemTestCase
         visit new_book_club_book_read_path(@book_club)
 
         fill_in "book_search_input", with: book.title
-        find("[data-book-autocomplete-target='results'] div", text: book.title, match: :first, wait: 5).click
+        find("[data-book-autocomplete-target='results'] button", text: book.title, match: :first, wait: 5).click
         pick_datetime "Meetup Time", 1.week.from_now, hour: 15, minute: 30
 
         fill_in "Meetup Location", with: "Tomo"
@@ -228,7 +228,7 @@ class BookReadsTest < ApplicationSystemTestCase
     visit edit_book_club_book_read_path(@book_club, book_read)
     fill_in "Meetup Location", with: "Updated Meetup Spot"
 
-    click_on "Schedule Read"
+    click_on "Save Changes"
 
     assert_text "Book read was successfully updated."
     assert_text "Updated Meetup Spot"
