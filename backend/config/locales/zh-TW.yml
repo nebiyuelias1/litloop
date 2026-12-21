@@ -424,6 +424,15 @@ zh-TW:
     voting_end_required: "請選擇投票截止時間。"
     meetup_time_required: "請選擇見面時間。"
     swap_title_required: "請為換書會取個名字。"
+  book_read_scheduled:
+    title: "已加入行事曆"
+    stamp: "已排定"
+    place_tbd: "地點待定"
+    next_book: "成員現在可以報名，並在見面前新增討論問題。"
+    next_poll: "投票開放至 %{date}。分享海報，讓成員來投票。"
+    next_swap: "成員現在可以報名。分享海報，讓大家知道要帶什麼。"
+    share_flyer: "分享海報"
+    done: "完成"
 
   poll_finalize:
     intro: "選出本次聚會要讀的書。領先的選項已醒目標示。"

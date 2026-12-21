@@ -51,8 +51,17 @@ class BookReadsTest < ApplicationSystemTestCase
 
     click_on "Schedule Read"
 
-    assert_text "Book read scheduled successfully"
+    assert_selector "dialog[open]", text: "It's on the calendar"
     assert_text book.title
+
+    # The flyer is the next step; the sheet hands off to it
+    within("#scheduled_dialog") { click_on "Share the flyer" }
+    assert_selector "#share_flyer_dialog[open]"
+    assert_no_selector "#scheduled_dialog[open]"
+
+    # Only once: a reload doesn't stamp it again
+    refresh
+    assert_no_selector "#scheduled_dialog"
   end
 
   test "picking a meetup place from search and opening it in maps" do
@@ -77,7 +86,7 @@ class BookReadsTest < ApplicationSystemTestCase
         assert_selector "[data-place-autocomplete-target='selected']", text: "Wawel St, Addis Ababa"
 
         click_on "Schedule Read"
-        assert_text "Book read scheduled successfully"
+        assert_selector "dialog[open]", text: "It's on the calendar"
       end
     end
 
@@ -143,7 +152,7 @@ class BookReadsTest < ApplicationSystemTestCase
 
     click_on "Schedule Read"
 
-    assert_text "Book read scheduled successfully"
+    assert_selector "dialog[open]", text: "It's on the calendar"
     assert_text "What should we read next?"
     assert_text "The Great Gatsby"
     assert_text "1984"
@@ -237,7 +246,7 @@ class BookReadsTest < ApplicationSystemTestCase
 
     click_on "Schedule Read"
 
-    assert_text "Book read scheduled successfully"
+    assert_selector "dialog[open]", text: "It's on the calendar"
     assert_selector "h1", text: "December Book Swap"
     assert_text "Bring 1–3 books in good condition."
     assert_no_selector "#discussion_section"

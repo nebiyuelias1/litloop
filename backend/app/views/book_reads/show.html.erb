@@ -92,6 +92,12 @@
       <%= render "book_reads/share_flyer_dialog",
       book_club: @book_club,
       book_read: @book_read %>
+
+      <% if flash[:scheduled] %>
+        <%= render "book_reads/scheduled_dialog",
+        book_read: @book_read,
+        book_club: @book_club %>
+      <% end %>
     <% end %>
 
     <div class="w-full md:w-2/3 flex flex-col">

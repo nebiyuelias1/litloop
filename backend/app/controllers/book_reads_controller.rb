@@ -74,7 +74,8 @@ class BookReadsController < ApplicationController
 
     if @book_read.save
       @rsvp = BookReadRsvp.rsvp!(book_read: @book_read, user: current_user, status: :going)
-      redirect_to book_club_book_read_path(@book_club, @book_read), notice: t("book_read_created")
+      # The show page greets the host with the stamped confirmation once.
+      redirect_to book_club_book_read_path(@book_club, @book_read), flash: { scheduled: true }
     else
       render :new, status: :unprocessable_content
     end

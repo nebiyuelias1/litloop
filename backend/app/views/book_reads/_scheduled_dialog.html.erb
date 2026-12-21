@@ -1,0 +1,71 @@
+<%#
+  Shown once after a read is scheduled (flash[:scheduled]): the read's date
+  stamped onto a confirmation card, what happens next, and the flyer as the
+  natural next step. Locals: book_read, book_club
+%>
+<% meetup_time = book_read.meetup_time %>
+<% next_hint =
+  case book_read.selection_type
+  when "poll"
+    t("book_read_scheduled.next_poll",
+      date: l(book_read.poll.end_date, format: :long))
+  when "swap"
+    t("book_read_scheduled.next_swap")
+  else
+    t("book_read_scheduled.next_book")
+  end %>
+<% footer = capture do %>
+  <div class="flex flex-col-reverse sm:flex-row gap-3 sm:justify-end">
+    <form method="dialog">
+      <%= render "components/button",
+      label: t("book_read_scheduled.done"),
+      variant: "ghost",
+      classes: "sm:w-auto" %>
+    </form>
+    <%= render "components/button",
+    label: t("book_read_scheduled.share_flyer"),
+    type: "button",
+    variant: "primary",
+    classes: "sm:w-auto px-6",
+    data: {
+      action: "scheduled-celebration#shareFlyer",
+    } %>
+  </div>
+<% end %>
+
+<div data-controller="scheduled-celebration" class="contents">
+  <%= render layout: "shared/dialog",
+  locals: {
+    id: "scheduled_dialog",
+    title: t("book_read_scheduled.title"),
+    box_class: "stamp-thud",
+    footer: footer,
+  } do %>
+    <div class="flex items-center gap-5 py-2">
+      <div
+        class="
+          stamp-land relative grid size-24 shrink-0 place-items-center rounded-full border-2
+          border-accent text-accent
+        "
+        aria-hidden="true">
+        <span class="absolute inset-1.5 rounded-full border border-dashed border-accent/60"></span>
+        <span class="stamp-ink absolute inset-0 rounded-full border-2 border-accent"></span>
+        <span class="flex flex-col items-center leading-none">
+          <span class="text-[0.625rem] font-semibold uppercase tracking-[0.2em]"><%= l(meetup_time, format: "%b") %></span>
+          <span class="title text-3xl font-bold my-0.5"><%= meetup_time.day %></span>
+          <span class="text-[0.5625rem] font-semibold uppercase tracking-[0.15em]"><%= t("book_read_scheduled.stamp") %></span>
+        </span>
+      </div>
+
+      <div class="stamp-rise min-w-0 space-y-1">
+        <p class="title text-lg font-bold text-content leading-snug"><%= book_read.display_title %></p>
+        <p class="text-sm text-content-subtle"><%= l(meetup_time, format: :long) %></p>
+        <p class="text-sm text-content-subtle truncate">
+          <%= book_read.meetup_location_with_address || t("book_read_scheduled.place_tbd") %>
+        </p>
+      </div>
+    </div>
+
+    <p class="stamp-rise mt-4 text-sm text-content" style="--rise-delay: 820ms"><%= next_hint %></p>
+  <% end %>
+</div>
