@@ -9,6 +9,9 @@ module PlaceSearch
     AUTOCOMPLETE_URL = "https://places.googleapis.com/v1/places:autocomplete"
     MIN_QUERY_LENGTH = 3
     MAX_QUERY_LENGTH = 200
+    # Google gives 10,000 free Autocomplete requests a month. 300 a day keeps
+    # even a 31-day month at 9,300, so one busy day can't use up the month.
+    DEFAULT_DAILY_LIMIT = 300
     ExternalServiceError = Class.new(StandardError)
 
     Result = Data.define(:place_id, :name, :address)
@@ -17,8 +20,9 @@ module PlaceSearch
       ENV["GOOGLE_MAPS_API_KEY"].present?
     end
 
-    def initialize(api_key: ENV["GOOGLE_MAPS_API_KEY"])
+    def initialize(api_key: ENV["GOOGLE_MAPS_API_KEY"], daily_limit: ENV.fetch("GOOGLE_PLACES_DAILY_LIMIT", DEFAULT_DAILY_LIMIT).to_i)
       @api_key = api_key
+      @daily_limit = daily_limit
     end
 
     # Returns an array of Results; empty when unconfigured, the query is too
@@ -26,6 +30,7 @@ module PlaceSearch
     def search(query, language: I18n.locale)
       query = query.to_s.squish.first(MAX_QUERY_LENGTH)
       return [] if @api_key.blank? || query.length < MIN_QUERY_LENGTH
+      return [] unless within_daily_limit?
 
       response = stoplight.run(method(:stoplight_fallback)) do
         uri = URI(AUTOCOMPLETE_URL)
@@ -53,6 +58,19 @@ module PlaceSearch
     end
 
     private
+
+    # Counts every call to Google, across all users, in a per-day (UTC) counter.
+    # Past the limit the field falls back to plain text until tomorrow.
+    # Fails open if the cache is unavailable: the daily quota set on the key in
+    # Google Cloud is the backstop.
+    def within_daily_limit?
+      key = "place_search/google_places/requests/#{Time.now.utc.to_date.iso8601}"
+      count = Rails.cache.increment(key, 1, expires_in: 2.days)
+      return true if count.nil? || count <= @daily_limit
+
+      Rails.logger.warn("GooglePlaces daily limit of #{@daily_limit} reached; skipping search") if count == @daily_limit + 1
+      false
+    end
 
     def build_result(suggestion)
       prediction = suggestion["placePrediction"]

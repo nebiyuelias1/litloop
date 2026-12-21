@@ -67,4 +67,23 @@ class PlaceSearch::GooglePlacesTest < ActiveSupport::TestCase
       assert_equal [], PlaceSearch::GooglePlaces.new(api_key: "test-key").search("Tomoca")
     end
   end
+
+  test "stops calling Google once the daily limit is reached" do
+    calls = 0
+    fake_http = Object.new
+    fake_http.define_singleton_method(:request) { |_req| calls += 1; FakeResponse.new({ "suggestions" => [] }.to_json) }
+
+    Rails.stub(:cache, ActiveSupport::Cache::MemoryStore.new) do
+      Net::HTTP.stub(:start, ->(*_args, **_kw, &blk) { blk.call(fake_http) }) do
+        service = PlaceSearch::GooglePlaces.new(api_key: "test-key", daily_limit: 2)
+        3.times { service.search("Tomoca") }
+        assert_equal 2, calls
+
+        travel 1.day do
+          service.search("Tomoca")
+          assert_equal 3, calls
+        end
+      end
+    end
+  end
 end
