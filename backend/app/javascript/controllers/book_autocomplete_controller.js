@@ -181,8 +181,11 @@ export default class extends Controller {
     this.inputTarget.focus();
   }
 
+  // Scroll just enough to show the list when it opens below the fold.
   showResults() {
     this.resultsTarget.classList.remove("hidden");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.resultsTarget.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
   }
 
   hideResults() {

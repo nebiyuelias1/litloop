@@ -86,7 +86,7 @@
 
   <%# Hidden actual input for form submission %>
   <% if form.present? %>
-    <%= form.send(field_method, name, value: val_str, id: input_id, min: min_str.presence, max: max_str.presence, required: required, data: { date_picker_target: "input" }, class: "hidden") %>
+    <%= form.send(field_method, name, value: val_str, id: input_id, min: min_str.presence, max: max_str.presence, required: required, data: data.merge(date_picker_target: "input"), class: "hidden") %>
   <% else %>
     <input type="<%= html_type %>" name="<%= name %>" value="<%= val_str %>" id="<%= input_id %>" <% if min_str.present? %> min="<%= min_str %>"<% end %> <% if max_str.present? %> max="<%= max_str %>"<% end %> <% if required %> required<% end %> data-date-picker-target="input" class="hidden">
   <% end %>

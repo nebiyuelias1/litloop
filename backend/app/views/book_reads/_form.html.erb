@@ -1,4 +1,41 @@
-<%= form_with(model: [book_club, book_read], class: "space-y-6", data: { controller: "book-read-form" }) do |form| %>
+<%#
+  Schedule / edit a read. A new read is a three-step wizard (type, details,
+  meetup) driven by the schedule-wizard controller; it's one form, so a failed
+  save re-renders every field and reopens the step holding the first error.
+  Editing shows the read's own details and meetup on one page: the type is
+  fixed once scheduled.
+%>
+<% wizard = @book_read.new_record? %>
+<% poll_finalized = @book_read.poll&.finalized_at.present? %>
+<% current_selection =
+  if wizard
+    params[:selection_type].presence_in(%w[book poll swap]) || "book"
+  else
+    @book_read.selection_type
+  end %>
+<% types = wizard ? %w[book poll swap] : [current_selection] %>
+<% types -= ["poll"] if poll_finalized %>
+<% start_step = wizard ? schedule_wizard_start_step(@book_read) : nil %>
+<% steps = %w[type details meetup] %>
+<% step_hidden = ->(name) { wizard && name != start_step } %>
+
+<%= form_with(
+  model: [book_club, book_read],
+  class: "space-y-6 scroll-mt-24",
+  data:
+    (
+      if wizard
+        {
+          controller: "schedule-wizard",
+          action: "submit->schedule-wizard#submit",
+          schedule_wizard_start_step_value: start_step,
+          schedule_wizard_status_template_value: t("book_read_form.step_status"),
+        }
+      else
+        {}
+      end
+    ),
+) do |form| %>
   <% if @book_read.errors.any? %>
     <div
       id="error_explanation"
@@ -13,175 +50,292 @@
     </div>
   <% end %>
 
-  <%# Selection Toggle: the type is picked when scheduling and can't change afterwards %>
-  <% poll_finalized = @book_read.poll&.finalized_at.present? %>
-  <% can_toggle_selection = @book_read.new_record? %>
-  <% current_selection =
-    can_toggle_selection ? (params[:selection_type].presence || "book") : @book_read.selection_type %>
-  <% show_book_fields = can_toggle_selection || current_selection == "book" %>
-  <% show_poll_fields = can_toggle_selection || (current_selection == "poll" && !poll_finalized) %>
-  <% show_swap_fields = can_toggle_selection || current_selection == "swap" %>
+  <% if wizard %>
+    <nav aria-label="<%= t("book_read_form.steps_label") %>">
+      <ol class="grid grid-cols-3 gap-2">
+        <% steps.each_with_index do |step, i| %>
+          <% start_index = steps.index(start_step) %>
+          <% state =
+            if i < start_index
+              "done"
+            elsif i == start_index
+              "current"
+            else
+              "upcoming"
+            end %>
+          <li>
+            <button
+              type="button"
+              class="group w-full text-start cursor-pointer disabled:cursor-default py-1"
+              data-schedule-wizard-target="indicator"
+              data-index="<%= i %>"
+              data-state="<%= state %>"
+              data-action="schedule-wizard#jump"
+              <%= "disabled" if i >= start_index %>
+              <%= 'aria-current="step"'.html_safe if state == "current" %>>
+              <span
+                class="
+                  block h-1 rounded-full bg-border transition-colors duration-200
+                  group-data-[state=current]:bg-primary group-data-[state=done]:bg-primary/50
+                "></span>
+              <span
+                class="
+                  mt-2 block text-xs font-medium text-content-muted
+                  group-data-[state=current]:text-content
+                  group-data-[state=done]:text-primary group-enabled:group-hover:underline
+                "><%= t("book_read_form.step_#{step}") %></span>
+            </button>
+          </li>
+        <% end %>
+      </ol>
+      <p class="sr-only" aria-live="polite" data-schedule-wizard-target="status"></p>
+    </nav>
 
-  <% if can_toggle_selection %>
-    <div class="space-y-3">
-      <label class="block text-sm font-semibold text-content ml-1"><%= t("book_read_form.selection_legend") %></label>
-      <div class="flex p-1 bg-background rounded-lg border border-border w-fit">
-
-        <label
-          data-book-read-form-target="selectionBtn"
-          data-action="click->book-read-form#toggle"
-          class="
-            relative flex items-center px-3 sm:px-4 py-2 rounded-md cursor-pointer transition-all
-            bg-transparent
-          ">
-          <span class="text-sm font-bold text-content whitespace-nowrap"><%= t("book_read_form.type_book") %></span>
-          <%= radio_button_tag :selection_type,
-          "book",
-          current_selection == "book",
-          class: "hidden" %>
-        </label>
-
-        <label
-          data-book-read-form-target="selectionBtn"
-          data-action="click->book-read-form#toggle"
-          class="
-            relative flex items-center px-3 sm:px-4 py-2 rounded-md cursor-pointer transition-all
-            bg-transparent
-          ">
-          <span class="text-sm font-bold text-content whitespace-nowrap"><%= t("poll") %></span>
-          <%= radio_button_tag :selection_type,
-          "poll",
-          current_selection == "poll",
-          class: "hidden" %>
-        </label>
-
-        <label
-          data-book-read-form-target="selectionBtn"
-          data-action="click->book-read-form#toggle"
-          class="
-            relative flex items-center px-3 sm:px-4 py-2 rounded-md cursor-pointer transition-all
-            bg-transparent
-          ">
-          <span class="text-sm font-bold text-content whitespace-nowrap"><%= t("book_swap") %></span>
-          <%= radio_button_tag :selection_type,
-          "swap",
-          current_selection == "swap",
-          class: "hidden" %>
-        </label>
-      </div>
-    </div>
+    <%# Step 1: what kind of read %>
+    <section
+      data-schedule-wizard-target="step"
+      data-step="type"
+      <%= "hidden" if step_hidden.call("type") %>>
+      <fieldset>
+        <legend
+          tabindex="-1"
+          data-step-heading
+          class="title text-content font-bold mb-4 focus:outline-none"><%= t("book_read_form.selection_legend") %></legend>
+        <div class="grid gap-3">
+          <% types.each do |type| %>
+            <label
+              class="
+                group flex items-center gap-4 p-4 rounded-2xl border border-border bg-surface
+                cursor-pointer transition-colors duration-150 hover:border-primary/40
+                has-[:checked]:border-primary has-[:checked]:bg-primary/5
+                has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/40
+              "
+              data-action="dblclick->schedule-wizard#next">
+              <%= radio_button_tag :selection_type,
+              type,
+              current_selection == type,
+              class: "sr-only",
+              data: {
+                action: "change->schedule-wizard#selectType",
+              } %>
+              <span
+                class="
+                  grid place-items-center size-11 shrink-0 rounded-xl bg-background text-primary
+                  transition-colors duration-150 group-has-[:checked]:bg-primary
+                  group-has-[:checked]:text-primary-contrast
+                ">
+                <%= render "type_icon", type: type, classes: "size-6" %>
+              </span>
+              <span class="flex-1 min-w-0">
+                <span class="block font-semibold text-content">
+                  <%= type == "book" ? t("book_read_form.type_book") : (type == "poll" ? t("poll") : t("book_swap")) %>
+                </span>
+                <span class="block mt-0.5 text-sm text-content-subtle"><%= t("book_read_form.type_#{type}_hint") %></span>
+              </span>
+              <span
+                class="
+                  grid place-items-center size-5 shrink-0 rounded-full border border-border
+                  group-has-[:checked]:border-primary group-has-[:checked]:bg-primary
+                "
+                aria-hidden="true">
+                <svg
+                  class="size-3 text-primary-contrast opacity-0 group-has-[:checked]:opacity-100"
+                  viewBox="0 0 20 20"
+                  fill="currentColor">
+                  <path
+                    fill-rule="evenodd"
+                    d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+                    clip-rule="evenodd" />
+                </svg>
+              </span>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+    </section>
   <% else %>
     <%= hidden_field_tag :selection_type, current_selection %>
   <% end %>
 
-  <%# Dynamic Sections: plain groups on the sheet, not cards inside a card %>
-  <div class="relative">
-    <% if show_book_fields %>
-      <div id="book_selection_field" data-book-read-form-target="bookSection">
+  <%# Step 2: the chosen type's details %>
+  <% if types.any? %>
+    <section
+      data-schedule-wizard-target="step"
+      data-step="details"
+      class="space-y-4"
+      <%= "hidden" if step_hidden.call("details") %>>
+      <% if wizard %>
         <div
-          data-controller="book-autocomplete"
-          data-book-autocomplete-url-value="<%= books_search_path(format: :json) %>"
-          data-book-autocomplete-empty-text-value="<%= t("book_read_form.no_books_found") %>"
-          class="relative">
-          <%= render "components/input",
-          name: :book_search,
-          id: "book_search_input",
-          label: t("book_read_form.book_search_label"),
-          placeholder: t("type_title"),
-          value: @book_read.book&.title,
-          autocomplete: "off",
-          error: @book_read.errors[:book],
-          data: {
-            book_autocomplete_target: "input",
-            action:
-              "keyup->book-autocomplete#performSearch click->book-autocomplete#performSearch focus->book-autocomplete#performSearch keydown->book-autocomplete#keydown",
-          } %>
+          data-schedule-wizard-target="stepError"
+          role="alert"
+          class="bg-error/10 text-error text-sm p-4 rounded-xl border border-error/30"
+          hidden></div>
+      <% end %>
 
-          <%= form.hidden_field :book_id, data: { book_autocomplete_target: "hidden" } %>
-
+      <% if types.include?("book") %>
+        <div
+          id="book_selection_field"
+          class="space-y-4"
+          data-schedule-wizard-target="typeSection"
+          data-type="book"
+          <%= "hidden" if current_selection != "book" %>>
+          <h2 tabindex="-1" data-step-heading class="title text-content font-bold focus:outline-none">
+            <%= t("book_read_form.details_book_heading") %>
+          </h2>
           <div
-            data-book-autocomplete-target="results"
-            class="
-              hidden absolute z-50 mt-1 w-full bg-surface shadow-xl max-h-64 rounded-xl
-              overflow-y-auto border border-border
-            "></div>
+            data-controller="book-autocomplete"
+            data-book-autocomplete-url-value="<%= books_search_path(format: :json) %>"
+            data-book-autocomplete-empty-text-value="<%= t("book_read_form.no_books_found") %>"
+            class="relative">
+            <%= render "components/input",
+            name: :book_search,
+            id: "book_search_input",
+            label: t("book_read_form.book_search_label"),
+            placeholder: t("type_title"),
+            value: @book_read.book&.title,
+            autocomplete: "off",
+            data: {
+              book_autocomplete_target: "input",
+              action:
+                "keyup->book-autocomplete#performSearch click->book-autocomplete#performSearch focus->book-autocomplete#performSearch keydown->book-autocomplete#keydown",
+            } %>
+
+            <%= form.hidden_field :book_id,
+            data: {
+              book_autocomplete_target: "hidden",
+              wizard_required: t("book_read_form.book_required"),
+              wizard_focus: "book_search_input",
+            } %>
+
+            <div
+              data-book-autocomplete-target="results"
+              class="
+                hidden absolute z-50 mt-1 w-full bg-surface shadow-xl max-h-64 rounded-xl
+                overflow-y-auto border border-border
+              "></div>
+          </div>
         </div>
-      </div>
-    <% end %>
+      <% end %>
 
-    <% if show_poll_fields %>
-      <div id="poll_fields" data-book-read-form-target="pollSection" class="hidden space-y-4">
-        <%= form.fields_for :poll, (@book_read.poll || Poll.new) do |poll_form| %>
-          <%= render "components/input",
-          form: poll_form,
-          name: :text,
-          label: t("book_read_form.poll_question_label"),
-          placeholder: t("book_read_form.poll_question_placeholder"),
-          error: poll_form.object.errors[:text] %>
+      <% if types.include?("poll") %>
+        <div
+          id="poll_fields"
+          class="space-y-4"
+          data-schedule-wizard-target="typeSection"
+          data-type="poll"
+          <%= "hidden" if current_selection != "poll" %>>
+          <h2 tabindex="-1" data-step-heading class="title text-content font-bold focus:outline-none">
+            <%= t("book_read_form.details_poll_heading") %>
+          </h2>
+          <%= form.fields_for :poll, (@book_read.poll || Poll.new) do |poll_form| %>
+            <%= render "components/input",
+            form: poll_form,
+            name: :text,
+            label: t("book_read_form.poll_question_label"),
+            placeholder: t("book_read_form.poll_question_placeholder"),
+            data: {
+              wizard_required: t("book_read_form.poll_question_required"),
+            },
+            error: poll_form.object.errors[:text] %>
 
-          <fieldset class="space-y-2">
-            <legend class="text-sm font-medium text-content mb-2"><%= t("book_read_form.poll_options_label") %></legend>
+            <fieldset class="space-y-2">
+              <legend class="text-sm font-medium text-content mb-2"><%= t("book_read_form.poll_options_label") %></legend>
 
-            <div data-controller="dynamic-nested-fields" id="poll_options" class="space-y-2">
-              <template data-dynamic-nested-fields-target="template">
-                <%= poll_form.fields_for :poll_options, PollOption.new, child_index: "NEW_RECORD" do |po_form| %>
-                  <%= render "poll_option_fields", form: po_form %>
-                <% end %>
-              </template>
+              <div
+                data-controller="dynamic-nested-fields"
+                id="poll_options"
+                class="space-y-2"
+                data-wizard-min-filled="2"
+                data-wizard-min-message="<%= t("book_read_form.poll_options_min") %>">
+                <template data-dynamic-nested-fields-target="template">
+                  <%= poll_form.fields_for :poll_options, PollOption.new, child_index: "NEW_RECORD" do |po_form| %>
+                    <%= render "poll_option_fields", form: po_form %>
+                  <% end %>
+                </template>
 
-              <div data-dynamic-nested-fields-target="container" class="space-y-2">
-                <%# If new poll, start with two empty options %>
-                <% if poll_form.object.new_record? && poll_form.object.poll_options.empty? %>
-                  <% 2.times { poll_form.object.poll_options.build } %>
-                <% end %>
+                <div data-dynamic-nested-fields-target="container" class="space-y-2">
+                  <%# If new poll, start with two empty options %>
+                  <% if poll_form.object.new_record? && poll_form.object.poll_options.empty? %>
+                    <% 2.times { poll_form.object.poll_options.build } %>
+                  <% end %>
 
-                <%= poll_form.fields_for :poll_options do |po_form| %>
-                  <%= render "poll_option_fields", form: po_form %>
-                <% end %>
+                  <%= poll_form.fields_for :poll_options do |po_form| %>
+                    <%= render "poll_option_fields", form: po_form %>
+                  <% end %>
+                </div>
+
+                <%= render "components/button",
+                label: t("book_read_form.add_option"),
+                type: "button",
+                variant: "secondary",
+                size: "sm",
+                full_width: false,
+                data: {
+                  action: "click->dynamic-nested-fields#add",
+                },
+                icon:
+                  '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>' %>
               </div>
+            </fieldset>
 
-              <%= render "components/button",
-              label: t("book_read_form.add_option"),
-              type: "button",
-              variant: "secondary",
-              size: "sm",
-              full_width: false,
-              data: {
-                action: "click->dynamic-nested-fields#add",
-              },
-              icon:
-                '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>' %>
-            </div>
-          </fieldset>
+            <%= render "components/date_picker",
+            form: poll_form,
+            field_type: :datetime_local,
+            name: :end_date,
+            label: t("book_read_form.voting_ends_label"),
+            min: (poll_form.object.new_record? ? Time.current : nil),
+            data: {
+              wizard_required: t("book_read_form.voting_end_required"),
+            },
+            error: poll_form.object.errors[:end_date] %>
+          <% end %>
+        </div>
+      <% end %>
 
-          <%= render "components/date_picker",
-          form: poll_form,
-          field_type: :datetime_local,
-          name: :end_date,
-          label: t("book_read_form.voting_ends_label"),
-          min: (poll_form.object.new_record? ? Time.current : nil),
-          error: poll_form.object.errors[:end_date] %>
-        <% end %>
-      </div>
+      <% if types.include?("swap") %>
+        <div
+          id="book_swap_fields"
+          class="space-y-4"
+          data-schedule-wizard-target="typeSection"
+          data-type="swap"
+          <%= "hidden" if current_selection != "swap" %>>
+          <h2 tabindex="-1" data-step-heading class="title text-content font-bold focus:outline-none">
+            <%= t("book_read_form.details_swap_heading") %>
+          </h2>
+          <%= form.fields_for :book_swap, (@book_read.book_swap || BookSwap.new) do |swap_form| %>
+            <%= render "book_swap_fields", form: swap_form %>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+
+  <%# Step 3: when, then where, then how many %>
+  <section
+    data-schedule-wizard-target="step"
+    data-step="meetup"
+    class="space-y-4 <%= "pt-6 border-t border-border" unless wizard %>"
+    <%= "hidden" if step_hidden.call("meetup") %>>
+    <h2 tabindex="-1" data-step-heading class="title text-content font-bold focus:outline-none">
+      <%= t("book_read_form.meetup_heading") %>
+    </h2>
+    <% if wizard %>
+      <div
+        data-schedule-wizard-target="stepError"
+        role="alert"
+        class="bg-error/10 text-error text-sm p-4 rounded-xl border border-error/30"
+        hidden></div>
     <% end %>
 
-    <% if show_swap_fields %>
-      <div id="book_swap_fields" data-book-read-form-target="swapSection" class="hidden space-y-4">
-        <%= form.fields_for :book_swap, (@book_read.book_swap || BookSwap.new) do |swap_form| %>
-          <%= render "book_swap_fields", form: swap_form %>
-        <% end %>
-      </div>
-    <% end %>
-  </div>
-
-  <%# Meetup: when, then where, then how many %>
-  <div class="space-y-4 pt-6 border-t border-border">
     <%= render "components/date_picker",
     form: form,
     field_type: :datetime_local,
     name: :meetup_time,
     label: t("book_read_form.meetup_time_label"),
     min: (@book_read.new_record? ? Time.current : nil),
+    data: {
+      wizard_required: t("book_read_form.meetup_time_required"),
+    },
     error: @book_read.errors[:meetup_time] %>
 
     <% if PlaceSearch::GooglePlaces.configured? %>
@@ -239,23 +393,60 @@
     placeholder: t("book_read_form.capacity_placeholder"),
     hint: t("book_read_form.capacity_hint"),
     error: @book_read.errors[:max_capacity] %>
-  </div>
+  </section>
 
-  <div
-    class="
-      flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-6 border-t
-      border-border
-    ">
+  <div class="flex items-center gap-3 pt-6 border-t border-border">
     <%= render "components/button",
     label: t("cancel"),
     type: "link",
     url: book_club_path(@book_club),
     variant: "ghost",
-    classes: "w-full sm:w-auto text-content-subtle hover:text-content" %>
+    full_width: false,
+    classes: "me-auto text-content-subtle hover:text-content" %>
+
+    <% if wizard %>
+      <button
+        type="button"
+        class="btn btn-ghost font-medium"
+        data-schedule-wizard-target="back"
+        data-action="schedule-wizard#back"
+        <%= "hidden" if start_step == "type" %>>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="2"
+          stroke="currentColor"
+          class="size-4 rtl:-scale-x-100"
+          aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+        </svg>
+        <%= t("book_read_form.back") %>
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary font-medium px-6"
+        data-schedule-wizard-target="next"
+        data-action="schedule-wizard#next"
+        <%= "hidden" if start_step == "meetup" %>>
+        <%= t("book_read_form.continue") %>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="2"
+          stroke="currentColor"
+          class="size-4 rtl:-scale-x-100"
+          aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+        </svg>
+      </button>
+    <% end %>
+
     <%= render "components/button",
     label:
       (
-        if @book_read.new_record?
+        if wizard
           t("book_read_form.submit_new")
         else
           t("book_read_form.submit_edit")
@@ -263,6 +454,8 @@
       ),
     type: "submit",
     variant: "primary",
-    classes: "w-full sm:w-auto" %>
+    full_width: false,
+    classes: "px-6",
+    data: (wizard ? { schedule_wizard_target: "submit" } : {}) %>
   </div>
 <% end %>

@@ -121,6 +121,7 @@ export default class extends Controller {
     });
 
     this.resultsTarget.classList.remove("hidden");
+    revealBelowFold(this.resultsTarget);
   }
 
   select(place) {
@@ -153,4 +154,11 @@ export default class extends Controller {
   hideResults() {
     this.resultsTarget.classList.add("hidden");
   }
+}
+
+// The list opens under the field; near the bottom of the screen (or above a
+// phone keyboard) it would open out of sight. Scroll just enough to show it.
+function revealBelowFold(element) {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  element.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
 }

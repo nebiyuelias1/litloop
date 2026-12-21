@@ -4,6 +4,9 @@ form: form,
 name: :title,
 label: t("swap_title_label"),
 placeholder: t("swap_title_placeholder"),
+data: {
+  wizard_required: t("book_read_form.swap_title_required"),
+},
 error: form.object.errors[:title] %>
 
 <%= render "components/textarea",
