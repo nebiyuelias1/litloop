@@ -155,6 +155,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_18_130000) do
     t.integer "max_capacity"
     t.integer "host_id", null: false
     t.integer "calendar_sequence", default: 0, null: false
+    t.string "meetup_place_id"
+    t.string "meetup_address"
     t.index ["book_club_id"], name: "index_book_reads_on_book_club_id"
     t.index ["book_id"], name: "index_book_reads_on_book_id"
     t.index ["host_id"], name: "index_book_reads_on_host_id"

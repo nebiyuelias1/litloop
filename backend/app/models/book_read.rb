@@ -13,7 +13,12 @@ class BookRead < ApplicationRecord
   accepts_nested_attributes_for :book_swap, reject_if: :all_blank
 
   validates :meetup_time, presence: true
-  validates :meetup_location, presence: true
+  # Optional: a host can schedule a read before the venue is decided.
+  # Google place IDs are URL-safe base64-like strings.
+  validates :meetup_place_id, length: { maximum: 255 }, format: { with: /\A[\w-]+\z/ }, allow_blank: true
+  validates :meetup_address, length: { maximum: 500 }
+
+  before_validation :normalize_meetup_place
   validates :max_capacity, numericality: { only_integer: true, greater_than_or_equal_to: 2 }, allow_nil: true
   validates :host, presence: true
 
@@ -45,6 +50,39 @@ class BookRead < ApplicationRecord
     book_swap&.guidelines.to_s.squish.presence || I18n.t("swap_subtitle")
   end
 
+  # "Name, address" when a place was picked from search, else just what the host typed.
+  def meetup_location_with_address
+    [ meetup_location, meetup_address ].compact_blank.uniq.join(", ").presence
+  end
+
+  # Placeholders hosts type while the venue isn't decided yet.
+  TBD_LOCATION_PATTERN = /\A\s*(tbd|tba|tbc|to be (decided|determined|announced|confirmed))\W*\z/i
+
+  # True when there's no real place to point people to: left empty, or a
+  # placeholder like "TBD" typed by hand (a place picked from search is real).
+  def meetup_location_tbd?
+    return false if meetup_place_id.present?
+
+    meetup_location.blank? || TBD_LOCATION_PATTERN.match?(meetup_location)
+  end
+
+  # For emails: the location, or "TBD" until the host sets one.
+  def meetup_location_label
+    meetup_location_with_address || I18n.t("tbd")
+  end
+
+  # Opens the meetup spot in Google Maps (the app when installed, else the website).
+  # With a place ID it opens the exact place; without one it searches the typed text.
+  def meetup_map_url
+    return if meetup_location_tbd?
+
+    query = meetup_location_with_address
+
+    params = { api: 1, query: query }
+    params[:query_place_id] = meetup_place_id if meetup_place_id.present?
+    "https://www.google.com/maps/search/?#{params.to_query}"
+  end
+
   def can_post_discussion_question?(user)
     return false if user.blank? || swap?
 
@@ -66,12 +104,22 @@ class BookRead < ApplicationRecord
     end
   end
 
-  CALENDAR_UPDATE_TRIGGER_ATTRIBUTES = %w[meetup_location meetup_time].freeze
+  CALENDAR_UPDATE_TRIGGER_ATTRIBUTES = %w[meetup_location meetup_address meetup_time].freeze
 
   before_save :increment_calendar_sequence, if: :schedule_changed?
   after_commit :queue_schedule_update_invite, on: :update, if: :saved_change_to_schedule?
 
   private
+
+  # The address and place ID describe the picked place, so they go together:
+  # an address without a place ID is stale (the host retyped the location).
+  def normalize_meetup_place
+    # A new location without a new pick (admin dashboard, the plain-text form,
+    # or the search field without JavaScript) is no longer the picked place.
+    self.meetup_place_id = nil if meetup_location_changed? && !meetup_place_id_changed?
+    self.meetup_place_id = meetup_place_id.to_s.strip.presence
+    self.meetup_address = meetup_place_id ? meetup_address.to_s.squish.presence : nil
+  end
 
   def schedule_changed?
     persisted? && CALENDAR_UPDATE_TRIGGER_ATTRIBUTES.any? { |attr| attribute_changed?(attr) }

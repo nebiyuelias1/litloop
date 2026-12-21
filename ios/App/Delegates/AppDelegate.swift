@@ -42,6 +42,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             SessionChangedRouteDecisionHandler(),
             InlineUriRouteDecisionHandler(),
             AppNavigationRouteDecisionHandler(),
+            MapsRouteDecisionHandler(),
             SafariViewControllerRouteDecisionHandler(),
             SystemNavigationRouteDecisionHandler()
         ])
