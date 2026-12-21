@@ -42,6 +42,7 @@ zh-CN:
       about: "关于"
       privacy: "隐私政策"
       terms: "服务条款"
+      support: "帮助与支持"
       sign_out: "退出登录"
       save_profile: "保存资料"
       saving: "正在保存…"
@@ -157,6 +158,7 @@ zh-CN:
   library_footer: "图书馆"
   privacy_footer: "隐私"
   terms_footer: "条款"
+  support_footer: "支持"
   welcome_message: "欢迎，%{user}"
   no_books_found: "未找到书籍"
 

@@ -71,6 +71,7 @@ en:
       about: "About"
       privacy: "Privacy policy"
       terms: "Terms of service"
+      support: "Help and support"
       sign_out: "Sign out"
       save_profile: "Save profile"
       saving: "Saving…"
@@ -186,6 +187,7 @@ en:
   library_footer: "Library"
   privacy_footer: "Privacy"
   terms_footer: "Terms"
+  support_footer: "Support"
   welcome_message: "Welcome, %{user}"
   no_books_found: "No books found"
 

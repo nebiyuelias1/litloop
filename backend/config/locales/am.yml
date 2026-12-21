@@ -42,6 +42,7 @@ am:
       about: "ስለ"
       privacy: "የግላዊነት መመሪያ"
       terms: "የአገልግሎት ውሎች"
+      support: "እገዛ እና ድጋፍ"
       sign_out: "ውጣ"
       save_profile: "መገለጫ አስቀምጥ"
       saving: "በማስቀመጥ ላይ…"
@@ -157,6 +158,7 @@ am:
   library_footer: "ቤተ መፃህፍት"
   privacy_footer: "የግላዊነት ፖሊሲ"
   terms_footer: "ውሎች"
+  support_footer: "ድጋፍ"
   welcome_message: "እንኳን ደህና መጡ፣ %{user}"
   no_books_found: "ምንም መጽሐፍ አልተገኘም"
 
