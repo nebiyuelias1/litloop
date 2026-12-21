@@ -1,5 +1,6 @@
 <% if @page.first? %>
   <%= turbo_stream.update "book_clubs_list" do %>
+    <%= render "book_clubs/empty_state" if @page.records.empty? %>
     <% @page.records.each do |club| %>
       <%= render "book_clubs/card", club: club, joined_club_ids: @joined_club_ids %>
     <% end %>

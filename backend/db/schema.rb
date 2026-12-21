@@ -99,6 +99,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_18_130000) do
     t.string "application_form_url"
     t.json "literature_dna"
     t.datetime "dna_generated_at"
+    t.string "city"
+    t.boolean "online", default: false, null: false
+    t.index ["city"], name: "index_book_clubs_on_city"
     t.index ["owner_id"], name: "index_book_clubs_on_owner_id"
   end
 

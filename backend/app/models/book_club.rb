@@ -28,6 +28,32 @@ class BookClub < ApplicationRecord
     clubs.or(where(owner: user)).or(where(id: BookClubMember.where(user: user).select(:book_club_id)))
   }
 
+  # The clubs index filter: a City key, or ONLINE_FILTER for online clubs.
+  # Anything else (including blank) leaves the list unfiltered.
+  ONLINE_FILTER = "online".freeze
+  scope :located_in, ->(location) {
+    if location == ONLINE_FILTER
+      where(online: true)
+    elsif City.valid?(location)
+      where(city: location)
+    else
+      all
+    end
+  }
+
+  # Whether the clubs index params pick a place (a country, a city or online).
+  # A place filter always searches all clubs, never just the viewer's.
+  def self.place_filter?(country:, city:)
+    city == ONLINE_FILTER || City.valid?(city) || City.keys_in(country).present?
+  end
+
+  # The clubs index country filter: a code from City.countries. Anything else
+  # (including blank) leaves the list unfiltered.
+  scope :in_country, ->(code) {
+    keys = City.keys_in(code)
+    keys ? where(city: keys) : all
+  }
+
   scope :by_relevance, -> {
     now = connection.quote(Time.current)
     recent_window_start = connection.quote(90.days.ago)
@@ -54,7 +80,10 @@ class BookClub < ApplicationRecord
   MAX_PHOTO_SIZE = 5.megabytes
   ALLOWED_PHOTO_TYPES = %w[image/jpeg image/jpg image/png image/webp image/gif].freeze
 
+  normalizes :city, with: ->(city) { city.strip.presence }
+
   validates :name, presence: true
+  validates :city, inclusion: { in: City::KEYS }, allow_nil: true
   validates :application_form_url, presence: true, if: :is_private?
   validate :application_form_url_is_valid
   validate :acceptable_photo

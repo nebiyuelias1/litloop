@@ -1,4 +1,14 @@
 module ClubHelper
+  FILTER_PILL_CLASSES = "inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium transition-colors " \
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary".freeze
+
+  # A filter pill on the clubs index, styled like the library's genre pills.
+  def club_filter_pill(label, url, active:)
+    link_to label, url,
+      class: [ FILTER_PILL_CLASSES, active ? "bg-primary text-primary-contrast" : "text-content-subtle hover:text-accent" ],
+      aria: { current: (active ? "page" : nil) }
+  end
+
   # "about every 4 weeks" from ClubStats#usual_gap: in weeks from two weeks on.
   # scope holds the texts for days and weeks.
   def club_pace(days, scope:)

@@ -4,23 +4,32 @@
     <h1 class="title title-lg text-content font-bold">Book Clubs</h1>
   </div>
 
-  <% if current_user %>
-    <div role="tablist" class="tabs tabs-box mb-3">
-      <%= link_to "My Clubs",
-      book_clubs_path(filter: "my"),
-      class: "grow tab #{"tab-active" if params[:filter] != "all"}" %>
-      <%= link_to "All Clubs",
-      book_clubs_path(filter: "all"),
-      class: "grow tab #{"tab-active" if params[:filter] == "all"}" %>
-    </div>
-  <% end %>
+  <%# One choice at a time: your clubs, all clubs, or all clubs in one place. %>
+  <% online = params[:city] == BookClub::ONLINE_FILTER %>
+  <% country = params[:country].presence_in(City.countries) || City.country_of(params[:city]) %>
+  <% located = BookClub.place_filter?(country: params[:country], city: params[:city]) %>
+  <% mine = current_user.present? && params[:filter] != "all" && !located %>
+  <% everyone = ("all" if current_user) %>
 
-  <div id="book_clubs_list" class="flex flex-col gap-6">
+  <nav aria-label="<%= t("club_filters_label") %>" class="-mx-4 px-4 sm:mx-0 sm:px-0 mb-4 overflow-x-auto">
+    <ul class="flex gap-2 whitespace-nowrap">
+      <% if current_user %>
+        <li><%= club_filter_pill "My Clubs", book_clubs_path(filter: "my"), active: mine %></li>
+      <% end %>
+      <li><%= club_filter_pill "All Clubs", book_clubs_path(filter: everyone), active: !mine && !located %></li>
+      <% City.countries.each do |code| %>
+        <li><%= club_filter_pill t("countries.#{code}"), book_clubs_path(filter: everyone, country: code), active: country == code %></li>
+      <% end %>
+      <li><%= club_filter_pill t("club_city_filter_online"), book_clubs_path(filter: everyone, city: BookClub::ONLINE_FILTER), active: online %></li>
+    </ul>
+  </nav>
+
+  <div id="book_clubs_list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
   </div>
 
   <div id="pagination_placeholder">
     <% if @has_next_page %>
-      <%= turbo_frame_tag "book_clubs_page#{@next_page}", src: book_clubs_path(filter: params[:filter], format: :turbo_stream, page: @next_page), loading: :lazy do %>
+      <%= turbo_frame_tag "book_clubs_page#{@next_page}", src: book_clubs_path(filter: params[:filter], country: params[:country], city: params[:city], format: :turbo_stream, page: @next_page), loading: :lazy do %>
         <%= render partial: "book_clubs/pagination_placeholder" %>
       <% end %>
     <% end %>

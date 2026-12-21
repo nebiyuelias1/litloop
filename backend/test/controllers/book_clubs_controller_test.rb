@@ -452,4 +452,166 @@ class BookClubsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "a#schedule_another_session", count: 0
   end
+
+  test "creates a club with a city and the online flag" do
+    sign_in @user
+    @club_params[:book_club].merge!(city: "taipei", online: "1")
+
+    post book_clubs_url, params: @club_params
+
+    club = BookClub.last
+    assert_equal "taipei", club.city
+    assert club.online?
+  end
+
+  test "rejects a city outside the curated list" do
+    sign_in @user
+    @club_params[:book_club][:city] = "atlantis"
+
+    assert_no_difference("BookClub.count") do
+      post book_clubs_url, params: @club_params
+    end
+
+    assert_response :unprocessable_entity
+  end
+
+  test "owner can clear a club's city by choosing the blank option" do
+    club = book_clubs(:one)
+    club.update!(city: "addis_ababa")
+    sign_in users(:one)
+
+    patch book_club_url(club), params: { book_club: { city: "" } }
+
+    assert_nil club.reload.city
+  end
+
+  test "edit form preselects the saved city and groups cities by country" do
+    club = book_clubs(:one)
+    club.update!(city: "tainan")
+    sign_in users(:one)
+
+    get edit_book_club_url(club)
+
+    assert_select "select[name='book_club[city]'] optgroup[label='Taiwan'] option[value='tainan'][selected]"
+    assert_select "select[name='book_club[city]'] optgroup[label='Ethiopia'] option[value='addis_ababa']"
+    # A blank option stays so the owner can clear a saved city.
+    assert_select "select[name='book_club[city]'] > option[value='']:not([disabled])", text: "Select a city"
+  end
+
+  test "index filters clubs by city across pages of the turbo stream" do
+    addis = BookClub.create!(name: "Addis Readers", owner: users(:one), city: "addis_ababa")
+    taipei = BookClub.create!(name: "Taipei Readers", owner: users(:one), city: "taipei")
+
+    get book_clubs_url(city: "addis_ababa", format: :turbo_stream), headers: { "Turbo-Frame" => "book_clubs_page1" }
+
+    assert_response :success
+    assert_includes response.body, "id=\"book_club_#{addis.id}\""
+    assert_not_includes response.body, "id=\"book_club_#{taipei.id}\""
+  end
+
+  test "index can filter to online clubs" do
+    online = BookClub.create!(name: "Remote Readers", owner: users(:one), online: true)
+    local = BookClub.create!(name: "Local Readers", owner: users(:one), city: "addis_ababa")
+
+    get book_clubs_url(city: "online", format: :turbo_stream), headers: { "Turbo-Frame" => "book_clubs_page1" }
+
+    assert_includes response.body, "id=\"book_club_#{online.id}\""
+    assert_not_includes response.body, "id=\"book_club_#{local.id}\""
+  end
+
+  test "index filters clubs by country" do
+    addis = BookClub.create!(name: "Addis Readers", owner: users(:one), city: "addis_ababa")
+    taipei = BookClub.create!(name: "Taipei Readers", owner: users(:one), city: "taipei")
+    unplaced = BookClub.create!(name: "Unplaced Readers", owner: users(:one))
+
+    get book_clubs_url(country: "TW", format: :turbo_stream), headers: { "Turbo-Frame" => "book_clubs_page1" }
+
+    assert_includes response.body, "id=\"book_club_#{taipei.id}\""
+    assert_not_includes response.body, "id=\"book_club_#{addis.id}\""
+    assert_not_includes response.body, "id=\"book_club_#{unplaced.id}\""
+  end
+
+  test "index ignores an unknown country" do
+    club = BookClub.create!(name: "Addis Readers", owner: users(:one), city: "addis_ababa")
+
+    get book_clubs_url(country: "XX", format: :turbo_stream), headers: { "Turbo-Frame" => "book_clubs_page1" }
+
+    assert_includes response.body, "id=\"book_club_#{club.id}\""
+  end
+
+  test "index shows one pill row with only the chosen pill active" do
+    get book_clubs_url(country: "TW")
+
+    assert_response :success
+    assert_select "a[aria-current='page']", count: 1
+    assert_select "a[aria-current='page']", text: "Taiwan"
+    assert_select "a", text: "Taipei", count: 0
+    assert_select "turbo-frame[src*='country=TW']"
+  end
+
+  test "signed-out visitors start on All Clubs" do
+    get book_clubs_url
+
+    assert_select "a[aria-current='page']", text: "All Clubs"
+    assert_select "a", text: "My Clubs", count: 0
+    assert_select "a[href='#{book_clubs_path(country: "ET")}']", text: "Ethiopia"
+    assert_select "a[href='#{book_clubs_path(city: "online")}']", text: "Online"
+  end
+
+  test "signed-in users start on My Clubs, and place pills search all clubs" do
+    sign_in @user
+
+    get book_clubs_url
+
+    assert_select "a[aria-current='page']", text: "My Clubs"
+    assert_select "a[href='#{book_clubs_path(filter: "all", country: "ET")}']", text: "Ethiopia"
+    assert_select "a[href='#{book_clubs_path(filter: "all", city: "online")}']", text: "Online"
+  end
+
+  test "index shows an empty state with a way out when no club is in the chosen place" do
+    BookClub.create!(name: "Addis Readers", owner: users(:one), city: "addis_ababa")
+
+    get book_clubs_url(country: "TW", format: :turbo_stream), headers: { "Turbo-Frame" => "book_clubs_page1" }
+
+    assert_includes response.body, "book_clubs_empty"
+    assert_includes response.body, "No clubs in Taiwan yet"
+    assert_includes response.body, "Browse all clubs"
+  end
+
+  test "index tells a signed-in user with no clubs to browse all clubs" do
+    user = User.create!(name: "Clubless", email: "clubless@example.com", password: "password123", confirmed_at: Time.current)
+    sign_in user
+
+    get book_clubs_url(format: :turbo_stream), headers: { "Turbo-Frame" => "book_clubs_page1" }
+
+    assert_includes response.body, "You haven&#39;t joined a club yet"
+    assert_includes response.body, "filter=all"
+  end
+
+  test "a place filter lists all clubs there even without filter=all" do
+    theirs = BookClub.create!(name: "Theirs", owner: users(:two), city: "taipei")
+    sign_in @user
+
+    get book_clubs_url(country: "TW", format: :turbo_stream), headers: { "Turbo-Frame" => "book_clubs_page1" }
+
+    assert_includes response.body, "id=\"book_club_#{theirs.id}\""
+    assert_not_includes response.body, "book_clubs_empty"
+  end
+
+  test "index shows no empty state when clubs match" do
+    BookClub.create!(name: "Taipei Readers", owner: users(:one), city: "taipei")
+
+    get book_clubs_url(country: "TW", format: :turbo_stream), headers: { "Turbo-Frame" => "book_clubs_page1" }
+
+    assert_not_includes response.body, "book_clubs_empty"
+  end
+
+  test "club card and page show the city and online marker" do
+    club = BookClub.create!(name: "Hybrid Readers", owner: users(:one), city: "taipei", online: true)
+
+    get book_club_url(club)
+
+    assert_response :success
+    assert_select "span", text: "Taipei · Online"
+  end
 end

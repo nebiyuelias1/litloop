@@ -7,7 +7,8 @@
     - label: String (label text) or nil / false
     - options: Array / Enumerable (options for select)
     - selected: Object
-    - prompt: String / Boolean (e.g. "Select option")
+    - prompt: String / Boolean (e.g. "Select option"), shown only while nothing is selected
+    - include_blank: String / Boolean, a blank option that is always there, so a saved value can be cleared
     - required: Boolean
     - hint: String (help text)
     - error: String / Array (error message)
@@ -25,6 +26,7 @@
   options ||= []
   selected ||= nil
   prompt ||= nil
+  include_blank ||= nil
   required = !!local_assigns[:required]
   hint ||= nil
   error ||= nil
@@ -72,7 +74,7 @@
   <% end %>
 
   <% if form.present? %>
-    <%= form.select name, options, { prompt: prompt, selected: selected }, select_options.merge(class: box_classes) %>
+    <%= form.select name, options, { prompt: prompt, include_blank: include_blank, selected: selected }.compact, select_options.merge(class: box_classes) %>
   <% else %>
     <select name="<%= name %>" <%= raw_attr_str.html_safe %> class="<%= box_classes %>">
       <% if prompt.present? %>

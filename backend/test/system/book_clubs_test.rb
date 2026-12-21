@@ -177,4 +177,19 @@ class BookClubsTest < ApplicationSystemTestCase
     assert_selector "#book_club_show_join_button.btn"
     assert_selector "button[onclick*='members_dialog'] .-space-x-2 .w-6.h-6", visible: :all
   end
+
+  test "choosing a country pill narrows the list" do
+    BookClub.create!(name: "Addis Page Turners", owner: users(:two), city: "addis_ababa")
+    BookClub.create!(name: "Taipei Page Turners", owner: users(:two), city: "taipei")
+
+    visit book_clubs_path(filter: "all")
+    assert_text "Addis Page Turners"
+    assert_text "Taipei Page Turners"
+
+    click_link "Taiwan"
+
+    assert_text "Taipei Page Turners"
+    assert_no_text "Addis Page Turners"
+    assert_equal "TW", Rack::Utils.parse_query(URI.parse(current_url).query)["country"]
+  end
 end

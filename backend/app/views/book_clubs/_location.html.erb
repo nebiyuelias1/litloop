@@ -1,0 +1,10 @@
+<%#
+  Where a club meets: its city and/or an "Online" marker. Renders nothing for
+  clubs whose organizer hasn't set either.
+  Locals:
+    - club: BookClub
+%>
+<% place = [ City.name_for(club.city), (t("club_online_badge") if club.online?) ].compact_blank.join(" · ") %>
+<% if place.present? %>
+  <span class="text-xs text-content-subtle"><%= place %></span>
+<% end %>

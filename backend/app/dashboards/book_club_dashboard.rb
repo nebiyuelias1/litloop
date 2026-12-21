@@ -14,6 +14,8 @@ class BookClubDashboard < Administrate::BaseDashboard
     book_reads: Field::HasMany,
     books: Field::HasMany,
     description: Field::Text,
+    city: Field::Select.with_options(searchable: false, collection: City::KEYS, include_blank: true),
+    online: Field::Boolean,
     application_form_url: Field::Url,
     is_private: Field::Boolean,
     members: Field::HasMany,
@@ -31,6 +33,7 @@ class BookClubDashboard < Administrate::BaseDashboard
   COLLECTION_ATTRIBUTES = %i[
     id
     name
+    city
     owner
     book_club_members_count
   ].freeze
@@ -41,6 +44,8 @@ class BookClubDashboard < Administrate::BaseDashboard
     id
     name
     description
+    city
+    online
     is_private
     application_form_url
     owner
@@ -59,6 +64,8 @@ class BookClubDashboard < Administrate::BaseDashboard
     book_reads
     books
     description
+    city
+    online
     is_private
     application_form_url
     members

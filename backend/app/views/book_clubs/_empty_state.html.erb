@@ -1,0 +1,48 @@
+<%# Shown in place of the list when the chosen pill matches no clubs. %>
+<% online = params[:city] == BookClub::ONLINE_FILTER %>
+<% place = if City.valid?(params[:city])
+     City.name_for(params[:city])
+   elsif params[:country].in?(City.countries)
+     t("countries.#{params[:country]}")
+   end %>
+<% mine = current_user.present? && params[:filter] != "all" &&
+     !BookClub.place_filter?(country: params[:country], city: params[:city]) %>
+
+<div id="book_clubs_empty" class="col-span-full max-w-md mx-auto text-center py-16 sm:py-24">
+  <svg
+    class="mx-auto h-12 w-12 text-content-muted"
+    xmlns="http://www.w3.org/2000/svg"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke-width="1.25"
+    stroke="currentColor"
+    aria-hidden="true">
+    <path
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
+  </svg>
+
+  <h3 class="title title-sm font-bold text-content mt-4">
+    <% if place %>
+      <%= t("club_empty.place_title", place: place) %>
+    <% elsif online %>
+      <%= t("club_empty.online_title") %>
+    <% elsif mine %>
+      <%= t("club_empty.mine_title") %>
+    <% else %>
+      <%= t("club_empty.title") %>
+    <% end %>
+  </h3>
+  <p class="mt-2 text-sm text-content-subtle text-pretty">
+    <%= t(mine ? "club_empty.mine_hint" : "club_empty.hint") %>
+  </p>
+
+  <div class="mt-6 flex flex-wrap justify-center gap-3">
+    <% if mine || online || place %>
+      <%= link_to t("club_empty.browse_all"), book_clubs_path(filter: ("all" if current_user)), class: "btn btn-primary" %>
+    <% elsif current_user %>
+      <%= link_to t("club_empty.create"), new_book_club_path, class: "btn btn-primary" %>
+    <% end %>
+  </div>
+</div>
