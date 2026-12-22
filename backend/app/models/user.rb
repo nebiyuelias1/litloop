@@ -1,4 +1,6 @@
 class User < ApplicationRecord
+  include CompressedImageAttachment
+
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
@@ -32,6 +34,9 @@ class User < ApplicationRecord
 
   MAX_PHOTO_SIZE = 5.megabytes
   ALLOWED_PHOTO_TYPES = %w[image/jpeg image/png image/webp image/gif].freeze
+
+  # Shown at 256px at most, so a 512px copy covers high-density screens.
+  compresses_image_attachment :photo, max_dimension: 512, max_input_size: MAX_PHOTO_SIZE
 
   # Telegram and LINE accounts get a stand-in address nobody can receive mail at.
   PLACEHOLDER_EMAIL_DOMAINS = { "telegram.com" => :telegram, "line.com" => :line }.freeze
@@ -213,6 +218,7 @@ class User < ApplicationRecord
   private
 
   def acceptable_photo
+    return errors.add(:photo, :invalid_type) if unreadable_image?(:photo)
     return unless photo.attached? && attachment_changes["photo"]
 
     if ALLOWED_PHOTO_TYPES.exclude?(photo.content_type)
