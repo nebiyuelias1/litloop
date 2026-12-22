@@ -1,6 +1,8 @@
 require "uri"
 
 class BookClub < ApplicationRecord
+  include CompressedImageAttachment
+
   belongs_to :owner, class_name: "User", optional: true
 
   has_one_attached :cover_photo
@@ -80,13 +82,18 @@ class BookClub < ApplicationRecord
   MAX_PHOTO_SIZE = 5.megabytes
   ALLOWED_PHOTO_TYPES = %w[image/jpeg image/jpg image/png image/webp image/gif].freeze
 
+  # The avatar shows at 56px at most; the cover spans the club page's header.
+  compresses_image_attachment :photo, max_dimension: 512, max_input_size: MAX_PHOTO_SIZE
+  compresses_image_attachment :cover_photo, max_dimension: 1600, max_input_size: MAX_PHOTO_SIZE
+
   normalizes :city, with: ->(city) { city.strip.presence }
 
   validates :name, presence: true
   validates :city, inclusion: { in: City::KEYS }, allow_nil: true
   validates :application_form_url, presence: true, if: :is_private?
   validate :application_form_url_is_valid
-  validate :acceptable_photo
+  validate { acceptable_image(:photo) }
+  validate { acceptable_image(:cover_photo) }
 
   after_create :add_owner_as_admin
 
@@ -127,21 +134,25 @@ class BookClub < ApplicationRecord
     end
   end
 
-  def acceptable_photo
-    return unless photo.attached?
+  def acceptable_image(name)
+    return errors.add(name, "must be a JPEG, PNG, WEBP, or GIF image") if unreadable_image?(name)
 
-    if photo.content_type == "image/svg+xml" || photo.filename.to_s.downcase.end_with?(".svg")
-      errors.add(:photo, "cannot be an SVG file for security reasons")
+    # Only a new upload: a club's existing pictures predate some of these rules.
+    image = public_send(name)
+    return unless image.attached? && attachment_changes[name.to_s]
+
+    if image.content_type == "image/svg+xml" || image.filename.to_s.downcase.end_with?(".svg")
+      errors.add(name, "cannot be an SVG file for security reasons")
       return
     end
 
-    unless ALLOWED_PHOTO_TYPES.include?(photo.content_type)
-      errors.add(:photo, "must be a JPEG, PNG, WEBP, or GIF image")
+    unless ALLOWED_PHOTO_TYPES.include?(image.content_type)
+      errors.add(name, "must be a JPEG, PNG, WEBP, or GIF image")
       return
     end
 
-    if photo.blob.byte_size > MAX_PHOTO_SIZE
-      errors.add(:photo, "is too large (maximum size is 5MB)")
+    if image.blob.byte_size > MAX_PHOTO_SIZE
+      errors.add(name, "is too large (maximum size is 5MB)")
     end
   end
 
