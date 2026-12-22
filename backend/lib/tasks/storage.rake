@@ -13,4 +13,16 @@ namespace :storage do
     puts "Done: #{result.moved} copied, #{result.already_there} were already on R2, " \
       "#{result.missing} missing from disk (left on local)"
   end
+
+  desc "Compress photos stored before uploads were compressed, deleting the originals. Safe to re-run."
+  task compress_images: :environment do
+    result = StoredImageCompressor.new.call do |attachment, outcome|
+      next if outcome == :skipped
+
+      puts "  #{outcome}: #{attachment.record_type} #{attachment.record_id} #{attachment.name} (blob #{attachment.blob_id})"
+    end
+
+    puts "Done: #{result.compressed} compressed, #{result.skipped} already small or not compressible, " \
+      "#{result.failed} missing or unreadable (left as they were)"
+  end
 end
