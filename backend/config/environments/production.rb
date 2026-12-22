@@ -21,8 +21,10 @@ Rails.application.configure do
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
-  # Store uploaded files on the local file system (see config/storage.yml for options).
-  config.active_storage.service = :local
+  # Store uploaded files on Cloudflare R2 when it's configured, else on the local
+  # file system (see config/storage.yml). Blobs remember their own service, so
+  # files uploaded before the switch keep loading until storage:migrate_to_r2.
+  config.active_storage.service = ENV["R2_UPLOADS_BUCKET"].present? ? :r2 : :local
 
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
   config.assume_ssl = true
