@@ -8,6 +8,14 @@ fi
 
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
+  # A server starting without a database (a new server, or an emptied volume)
+  # restores the latest copy from R2 first. An existing database is never
+  # touched, and with no backup in R2 yet db:prepare creates an empty one.
+  if [ -n "${R2_DB_BUCKET:-}" ]; then
+    bundle exec litestream restore -config config/litestream.yml \
+      -if-db-not-exists -if-replica-exists storage/production.sqlite3
+  fi
+
   ./bin/rails db:prepare
 fi
 

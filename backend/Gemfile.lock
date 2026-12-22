@@ -238,6 +238,34 @@ GEM
     language_server-protocol (3.17.0.6)
     lefthook (2.1.12)
     lint_roller (1.1.0)
+    litestream (0.17.0)
+      actionpack (>= 7.0)
+      actionview (>= 7.0)
+      activejob (>= 7.0)
+      activesupport (>= 7.0)
+      railties (>= 7.0)
+      sqlite3
+    litestream (0.17.0-aarch64-linux)
+      actionpack (>= 7.0)
+      actionview (>= 7.0)
+      activejob (>= 7.0)
+      activesupport (>= 7.0)
+      railties (>= 7.0)
+      sqlite3
+    litestream (0.17.0-arm64-darwin)
+      actionpack (>= 7.0)
+      actionview (>= 7.0)
+      activejob (>= 7.0)
+      activesupport (>= 7.0)
+      railties (>= 7.0)
+      sqlite3
+    litestream (0.17.0-x86_64-linux)
+      actionpack (>= 7.0)
+      actionview (>= 7.0)
+      activejob (>= 7.0)
+      activesupport (>= 7.0)
+      railties (>= 7.0)
+      sqlite3
     logger (1.7.0)
     logtail (0.1.17)
       msgpack (~> 1.0)
@@ -596,6 +624,7 @@ DEPENDENCIES
   jwt (~> 2.10)
   kamal
   lefthook
+  litestream (~> 0.17.0)
   logtail-rails (~> 0.2.12)
   minitest (~> 6.0)
   minitest-mock (~> 5.27)
