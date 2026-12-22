@@ -1,0 +1,26 @@
+# Litestream streams the primary production database to Cloudflare R2. It runs
+# inside Puma (see config/puma.rb) when R2_DB_BUCKET is set, and
+# bin/docker-entrypoint restores from it when a server starts without a
+# database, which is how a new server picks up the data.
+#
+# Only the primary database is replicated: db:prepare recreates the cache,
+# queue and cable databases.
+#
+# Reference: https://litestream.io/reference/config/
+
+# Keep a week of point-in-time restores, with a fresh snapshot each day.
+snapshot:
+  interval: 24h
+  retention: 168h
+
+dbs:
+  - path: storage/production.sqlite3
+    replica:
+      type: s3
+      bucket: $R2_DB_BUCKET
+      path: production.sqlite3
+      endpoint: $R2_ENDPOINT
+      region: auto
+      force-path-style: true
+      access-key-id: $R2_ACCESS_KEY_ID
+      secret-access-key: $R2_SECRET_ACCESS_KEY

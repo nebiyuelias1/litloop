@@ -118,3 +118,6 @@ gem "stoplight", "~> 5.8"
 gem "redis", "~> 5.0"
 gem "sinatra", "~> 4.0"
 gem "sinatra-contrib", "~> 4.0", require: false
+
+# Streams the production SQLite database to Cloudflare R2 (config/litestream.yml)
+gem "litestream", "~> 0.17.0"

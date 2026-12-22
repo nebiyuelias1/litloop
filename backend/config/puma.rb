@@ -36,6 +36,12 @@ plugin :tmp_restart
 # Run the Solid Queue supervisor inside of Puma for single-server deployments
 plugin :solid_queue if ENV["SOLID_QUEUE_IN_PUMA"]
 
+# Stream the production database to R2 (config/litestream.yml). Set
+# LITESTREAM_REPLICATE=false on a server that restores from R2 but mustn't
+# write back, such as a trial run next to the live server: two servers writing
+# to one replica would corrupt it.
+plugin :litestream if ENV["R2_DB_BUCKET"].to_s != "" && ENV["LITESTREAM_REPLICATE"] != "false"
+
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.
 pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
