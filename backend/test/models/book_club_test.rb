@@ -262,4 +262,32 @@ class BookClubTest < ActiveSupport::TestCase
     assert_equal BookClub.count, BookClub.in_country("XX").count
     assert_equal BookClub.count, BookClub.in_country(nil).count
   end
+  test "club photos are stored compressed, never as the original" do
+    club = BookClub.create!(name: "Photo Club", owner: users(:one),
+      photo: uploaded_image(1800, 1800), cover_photo: uploaded_image(4000, 2000))
+
+    assert_equal [ "image/webp", "image/webp" ], [ club.photo.content_type, club.cover_photo.content_type ]
+    assert_equal 2, ActiveStorage::Blob.count, "only the compressed copies are stored"
+    avatar = Vips::Image.new_from_buffer(club.photo.download, "")
+    cover = Vips::Image.new_from_buffer(club.cover_photo.download, "")
+    assert_equal [ 512, 512 ], [ avatar.width, avatar.height ]
+    assert_equal [ 1600, 800 ], [ cover.width, cover.height ]
+  end
+
+  test "the cover photo is checked like the avatar" do
+    club = BookClub.new(name: "Cover Club", owner: users(:one),
+      cover_photo: Rack::Test::UploadedFile.new(file_fixture("notes.txt"), "text/plain"))
+
+    assert_not club.valid?
+    assert_includes club.errors[:cover_photo], "must be a JPEG, PNG, WEBP, or GIF image"
+  end
+
+  test "an existing club with an old oversized cover can still be edited" do
+    club = BookClub.create!(name: "Old Cover Club", owner: users(:one))
+    oversized = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("x" * (5.megabytes + 1)),
+      filename: "old.jpg", content_type: "image/jpeg")
+    club.cover_photo.attachment = ActiveStorage::Attachment.create!(record: club, name: "cover_photo", blob: oversized)
+
+    assert BookClub.find(club.id).update(name: "Renamed")
+  end
 end
