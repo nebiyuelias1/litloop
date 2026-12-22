@@ -147,4 +147,37 @@ class UserTest < ActiveSupport::TestCase
     assert svg.start_with?("<svg")
     assert_equal ReaderAvatar.for(users(:one)).to_svg, svg
   end
+  test "an uploaded photo is stored compressed, never as the original" do
+    user = users(:one)
+    upload = uploaded_image(2000, 1500)
+
+    user.update!(photo: upload)
+
+    blob = user.reload.photo.blob
+    assert_equal "image/webp", blob.content_type
+    assert_operator blob.byte_size, :<, upload.size
+    assert_equal 1, ActiveStorage::Blob.count, "only the compressed copy is stored"
+    stored = Vips::Image.new_from_buffer(blob.download, "")
+    assert_equal 512, [ stored.width, stored.height ].max
+  end
+
+  test "attach compresses too" do
+    user = users(:one)
+    user.photo.attach(uploaded_image(1200, 1200))
+
+    assert_equal "image/webp", user.reload.photo.content_type
+  end
+
+  test "a photo that can't be decoded is turned away and nothing is stored" do
+    user = users(:one)
+    file = Tempfile.new([ "broken", ".png" ])
+    file.binmode
+    file.write("\x89PNG\r\n\x1A\nbroken".b * 20)
+    file.flush
+
+    assert_not user.update(photo: Rack::Test::UploadedFile.new(file.path, "image/png"))
+    assert_includes user.errors[:photo], "must be a JPEG, PNG, WEBP or GIF image"
+    assert_not user.reload.photo.attached?
+    assert_equal 0, ActiveStorage::Blob.count
+  end
 end
