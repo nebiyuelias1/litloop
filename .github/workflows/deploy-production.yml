@@ -1,0 +1,109 @@
+name: Deploy production
+
+# Production runs on Coolify. Pushing a backend-v* tag tests that commit on the
+# Mac mini, then has Coolify build and deploy exactly that commit:
+#
+#   git tag backend-v2026.12.22 && git push origin backend-v2026.12.22
+#
+# To redeploy a release, run this workflow from the Actions tab and pick the
+# tag under "Use workflow from". Staging (deploy-staging.yml) still follows main.
+on:
+  push:
+    tags: ["backend-v*"]
+  workflow_dispatch:
+
+# One production deploy at a time, and never cancel one halfway.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: self-hosted
+    env:
+      RAILS_ENV: test
+    defaults:
+      run:
+        working-directory: ./backend
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Ruby dependencies
+        run: bundle install
+
+      - name: Setup database
+        run: bin/rails db:test:prepare
+
+      - name: Run tests
+        run: bin/rails test
+
+  system-tests:
+    uses: ./.github/workflows/system-tests.yml
+    secrets: inherit
+
+  deploy:
+    needs: [test, system-tests]
+    # A run started from a branch tests it but never deploys it.
+    if: startsWith(github.ref, 'refs/tags/backend-v')
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    env:
+      COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+      COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+      COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+      APP_DOMAIN: ${{ vars.APP_DOMAIN }}
+      SHA: ${{ github.sha }}
+    steps:
+      - name: Deploy ${{ github.ref_name }} on Coolify
+        run: |
+          set -euo pipefail
+          api() {
+            curl -fsS --retry 3 --retry-all-errors -H "Authorization: Bearer $COOLIFY_TOKEN" \
+              -H "Accept: application/json" "$@"
+          }
+
+          # Coolify builds the commit set on the app, not the branch head.
+          api -X PATCH -H "Content-Type: application/json" \
+            -d "{\"git_commit_sha\": \"$SHA\"}" \
+            "$COOLIFY_URL/api/v1/applications/$COOLIFY_APP_UUID" >/dev/null
+
+          deployment=$(api -X POST "$COOLIFY_URL/api/v1/deploy?uuid=$COOLIFY_APP_UUID" |
+            jq -r '.deployments[0].deployment_uuid // empty')
+          if [ -z "$deployment" ]; then
+            echo "::error::Coolify didn't start a deployment"
+            exit 1
+          fi
+          echo "Deployment $deployment: $COOLIFY_URL"
+
+          # Wait up to 25 minutes for it to finish.
+          for _ in $(seq 150); do
+            info=$(api "$COOLIFY_URL/api/v1/deployments/$deployment")
+            status=$(jq -r '.status' <<<"$info")
+            case "$status" in
+              finished)
+                commit=$(jq -r '.commit // empty' <<<"$info")
+                if [ -n "$commit" ] && [ "$commit" != "HEAD" ] && [ "$commit" != "$SHA" ]; then
+                  echo "::error::Coolify built $commit, not $SHA"
+                  exit 1
+                fi
+                echo "Deployed $SHA"
+                exit 0
+                ;;
+              failed | cancelled-by-user | skipped)
+                jq -r '.logs // empty' <<<"$info" | tail -c 4000 || true
+                echo "::error::Coolify deployment $deployment ended as $status"
+                exit 1
+                ;;
+            esac
+            sleep 10
+          done
+          echo "::error::Coolify deployment $deployment didn't finish in 25 minutes"
+          exit 1
+
+      - name: Check the app is up
+        run: curl -fsS --retry 5 --retry-delay 10 --retry-all-errors "https://$APP_DOMAIN/up" >/dev/null

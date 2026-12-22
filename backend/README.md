@@ -13,7 +13,7 @@ This is the backend Rails application for the Turbo Rails + React Native starter
 - **Caching**: Solid Cache
 - **WebSockets**: Solid Cable (Action Cable)
 - **Asset Pipeline**: Propshaft
-- **Deployment**: Kamal
+- **Deployment**: Coolify (production), Kamal (staging)
 
 ## Prerequisites
 
@@ -188,16 +188,29 @@ rails routes
 
 ## Deployment
 
-This project uses Kamal for deployment. See `config/deploy.yml` for deployment configuration.
+**Production** runs on Coolify. To release, tag the commit and push the tag:
 
 ```bash
-# Setup deployment
-kamal setup
+git tag backend-v2026.12.22 && git push origin backend-v2026.12.22
+```
 
-# Deploy application
+`.github/workflows/deploy-production.yml` runs the tests and the system tests on
+that commit, then has Coolify build and deploy exactly that commit. To redeploy
+a release, run the workflow from the Actions tab with the tag picked under
+"Use workflow from". The workflow needs a `production` environment with the
+`COOLIFY_TOKEN` and `COOLIFY_APP_UUID` secrets and the `COOLIFY_URL` and
+`APP_DOMAIN` variables. The app's own settings live in Coolify, and its
+auto-deploy on push stays off.
+
+The production database streams to Cloudflare R2 with Litestream
+(`config/litestream.yml`), and uploads are stored in R2. A server that starts
+without a database restores the latest copy from R2 (`bin/docker-entrypoint`).
+
+**Staging** runs on the Mac mini through Kamal and follows `main`
+(`.github/workflows/deploy-staging.yml`, `config/deploy.yml`):
+
+```bash
 kamal deploy
-
-# Check app status
 kamal app status
 ```
 
