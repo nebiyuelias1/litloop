@@ -19,6 +19,16 @@ class ImageCompressor
 
   def self.call(...) = new(...).call
 
+  # The re-encoding itself, for a file on disk. Returns a Tempfile.
+  def self.compress(path, max_dimension:)
+    ImageProcessing::Vips
+      .source(path)
+      .resize_to_limit(max_dimension, max_dimension)
+      .convert("webp")
+      .saver(Q: QUALITY, strip: true)
+      .call
+  end
+
   def initialize(attachable, max_dimension:, max_input_size:)
     @attachable = attachable
     @max_dimension = max_dimension
@@ -30,7 +40,7 @@ class ImageCompressor
     return @attachable unless COMPRESSIBLE_TYPES.include?(detected_content_type)
 
     {
-      io: compress,
+      io: self.class.compress(@attachable.tempfile.path, max_dimension: @max_dimension),
       filename: "#{File.basename(@attachable.original_filename.to_s, ".*").presence || "photo"}.webp",
       content_type: "image/webp"
     }
@@ -49,14 +59,5 @@ class ImageCompressor
   # From the bytes, not the browser's claim.
   def detected_content_type
     Marcel::MimeType.for(@attachable.tempfile, name: @attachable.original_filename.to_s)
-  end
-
-  def compress
-    ImageProcessing::Vips
-      .source(@attachable.tempfile.path)
-      .resize_to_limit(@max_dimension, @max_dimension)
-      .convert("webp")
-      .saver(Q: QUALITY, strip: true)
-      .call
   end
 end

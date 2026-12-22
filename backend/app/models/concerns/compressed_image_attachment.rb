@@ -10,8 +10,15 @@
 module CompressedImageAttachment
   extend ActiveSupport::Concern
 
+  included do
+    # Attachment name => max_dimension, for StoredImageCompressor.
+    class_attribute :compressed_image_attachments, instance_accessor: false, default: {}
+  end
+
   class_methods do
     def compresses_image_attachment(name, max_dimension:, max_input_size:)
+      self.compressed_image_attachments = compressed_image_attachments.merge(name.to_s => max_dimension)
+
       define_method(:"#{name}=") do |attachable|
         compressed = ImageCompressor.call(attachable, max_dimension:, max_input_size:)
         unreadable_images.delete(name)
