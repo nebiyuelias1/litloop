@@ -62,7 +62,7 @@ jobs:
       COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
       COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
       COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-      APP_DOMAIN: ${{ secrets.APP_DOMAIN }}
+      APP_DOMAIN: ${{ vars.APP_DOMAIN }}
       SHA: ${{ github.sha }}
       TAG: ${{ github.ref_name }}
     steps:
