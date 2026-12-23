@@ -69,10 +69,13 @@ jobs:
       - name: Deploy ${{ github.ref_name }} on Coolify
         run: |
           set -euo pipefail
-          api() {
-            curl -fsS --retry 3 --retry-all-errors -H "Authorization: Bearer $COOLIFY_TOKEN" \
-              -H "Accept: application/json" "$@"
+          # Reads and the settings update are safe to repeat, so they retry.
+          # Starting the deploy isn't: a retry after Coolify queued it but the
+          # response was lost would queue a second deploy, so it runs once.
+          once() {
+            curl -fsS -H "Authorization: Bearer $COOLIFY_TOKEN" -H "Accept: application/json" "$@"
           }
+          api() { once --retry 3 --retry-all-errors "$@"; }
 
           app="$COOLIFY_URL/api/v1/applications/$COOLIFY_APP_UUID"
 
@@ -90,7 +93,7 @@ jobs:
             exit 1
           fi
 
-          deployment=$(api -X POST "$COOLIFY_URL/api/v1/deploy?uuid=$COOLIFY_APP_UUID" |
+          deployment=$(once -X POST "$COOLIFY_URL/api/v1/deploy?uuid=$COOLIFY_APP_UUID" |
             jq -r '.deployments[0].deployment_uuid // empty')
           if [ -z "$deployment" ]; then
             echo "::error::Coolify didn't start a deployment"
