@@ -64,6 +64,7 @@ jobs:
       COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
       APP_DOMAIN: ${{ secrets.APP_DOMAIN }}
       SHA: ${{ github.sha }}
+      TAG: ${{ github.ref_name }}
     steps:
       - name: Deploy ${{ github.ref_name }} on Coolify
         run: |
@@ -73,10 +74,21 @@ jobs:
               -H "Accept: application/json" "$@"
           }
 
-          # Coolify builds the commit set on the app, not the branch head.
+          app="$COOLIFY_URL/api/v1/applications/$COOLIFY_APP_UUID"
+
+          # Point the app at the release: its tag as the branch, so the commit
+          # is in Coolify's clone even when it isn't on main, and its commit.
           api -X PATCH -H "Content-Type: application/json" \
-            -d "{\"git_commit_sha\": \"$SHA\"}" \
-            "$COOLIFY_URL/api/v1/applications/$COOLIFY_APP_UUID" >/dev/null
+            -d "$(jq -n --arg branch "$TAG" --arg sha "$SHA" '{git_branch: $branch, git_commit_sha: $sha}')" \
+            "$app" >/dev/null
+
+          # Production switches over before the result can be checked, so make
+          # sure Coolify kept the release before deploying anything.
+          stored=$(api "$app" | jq -r '"\(.git_branch) \(.git_commit_sha)"')
+          if [ "$stored" != "$TAG $SHA" ]; then
+            echo "::error::Coolify has '$stored' set, not '$TAG $SHA'; nothing was deployed"
+            exit 1
+          fi
 
           deployment=$(api -X POST "$COOLIFY_URL/api/v1/deploy?uuid=$COOLIFY_APP_UUID" |
             jq -r '.deployments[0].deployment_uuid // empty')
@@ -92,9 +104,11 @@ jobs:
             status=$(jq -r '.status' <<<"$info")
             case "$status" in
               finished)
+                # Anything but the release's commit, "HEAD" (the branch head)
+                # included, means production isn't running this release.
                 commit=$(jq -r '.commit // empty' <<<"$info")
-                if [ -n "$commit" ] && [ "$commit" != "HEAD" ] && [ "$commit" != "$SHA" ]; then
-                  echo "::error::Coolify built $commit, not $SHA"
+                if [ "$commit" != "$SHA" ]; then
+                  echo "::error::Coolify built '${commit:-nothing}', not $SHA; production may be running a different commit"
                   exit 1
                 fi
                 echo "Deployed $SHA"
