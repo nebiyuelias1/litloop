@@ -1,15 +1,17 @@
 name: Deploy production
 
-# Production runs on Coolify. Pushing a backend-v* tag tests that commit on the
-# Mac mini, then has Coolify build and deploy exactly that commit:
+# Production runs on Coolify. Publishing a GitHub release tagged backend-v*
+# tests that commit on the Mac mini, then has Coolify build and deploy exactly
+# that commit:
 #
-#   git tag backend-v2026.12.22 && git push origin backend-v2026.12.22
+#   gh release create backend-v2026.12.23 --target main --generate-notes
 #
-# To redeploy a release, run this workflow from the Actions tab and pick the
-# tag under "Use workflow from". Staging (deploy-staging.yml) still follows main.
+# Draft and pre-releases don't deploy. To redeploy a release, run this workflow
+# from the Actions tab and pick its tag under "Use workflow from". Staging
+# (deploy-staging.yml) still follows main.
 on:
-  push:
-    tags: ["backend-v*"]
+  release:
+    types: [published]
   workflow_dispatch:
 
 # One production deploy at a time, and never cancel one halfway.
@@ -47,16 +49,19 @@ jobs:
 
   deploy:
     needs: [test, system-tests]
-    # A run started from a branch tests it but never deploys it.
-    if: startsWith(github.ref, 'refs/tags/backend-v')
+    # Only backend-v* releases deploy; a run started from a branch tests it but
+    # never deploys it.
+    if: >-
+      startsWith(github.ref, 'refs/tags/backend-v') &&
+      !(github.event_name == 'release' && github.event.release.prerelease)
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 30
     env:
-      COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+      COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
       COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
       COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-      APP_DOMAIN: ${{ vars.APP_DOMAIN }}
+      APP_DOMAIN: ${{ secrets.APP_DOMAIN }}
       SHA: ${{ github.sha }}
     steps:
       - name: Deploy ${{ github.ref_name }} on Coolify
