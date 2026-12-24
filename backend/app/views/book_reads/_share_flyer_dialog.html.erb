@@ -104,11 +104,15 @@
       <div class="absolute bottom-[18%] left-1/2 -translate-x-1/2 w-64 h-64 bg-[#8c3130]/25 rounded-full blur-3xl pointer-events-none"></div>
 
       <!-- Header: Club info -->
-      <div class="flex justify-between items-center border-b border-white/10 pb-3 shrink-0">
+      <div class="flex justify-between items-center gap-3 border-b border-white/10 pb-3 shrink-0">
         <div class="min-w-0">
           <p class="text-[10px] uppercase tracking-widest text-[#e6dcc3] font-bold"><%= t("book_club_meetup") %></p>
           <h4 class="text-base font-bold tracking-tight text-[#f6f1e7] truncate"><%= book_club.name %></h4>
         </div>
+        <!-- LitLoop wordmark; the canvas reads its path to brand the shared image -->
+        <span data-share-flyer-target="logo" aria-hidden="true" class="shrink-0">
+          <%= render "shared/logo", class: "h-5 w-auto text-[#f6f1e7]" %>
+        </span>
       </div>
 
       <!-- Main Body: Vertical Stacking for Story Mode -->
