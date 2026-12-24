@@ -4,18 +4,18 @@ one:
   book: one
   book_club: one
   host: one
-  meetup_time: 2026-12-24
+  meetup_time: <%= 1.month.from_now.to_fs(:db) %>
   meetup_location: Vino Vino Cafe
 
 two:
   book: two
   book_club: two
   host: two
-  meetup_time: 2026-12-24
+  meetup_time: <%= 1.month.from_now.to_fs(:db) %>
   meetup_location: Dreamers cafe
 
 swap:
   book_club: one
   host: one
-  meetup_time: 2026-12-30
+  meetup_time: <%= (1.month + 6.days).from_now.to_fs(:db) %>
   meetup_location: Tomoca Coffee
