@@ -16,7 +16,12 @@ const BOOK_SWAP_ICON_PATHS = [
   "M17.25 17v.75a2.5 2.5 0 0 1-2.5 2.5h-2M14.25 21.75l-1.5-1.5 1.5-1.5",
 ];
 
+// viewBox of the LitLoop wordmark in app/views/shared/_logo.html.erb.
+const LOGO_VIEWBOX = { width: 1646, height: 598 };
+
 export default class extends Controller {
+  static targets = ["logo"];
+
   static values = {
     clubName: String,
     title: String,
@@ -185,6 +190,12 @@ export default class extends Controller {
       this.shareTextValue ||
       `Join us at ${this.clubNameValue} for a discussion on "${this.titleValue}"!`
     );
+  }
+
+  // The wordmark rendered in the preview, reused so the shared image carries the brand.
+  get logoPath() {
+    const d = this.hasLogoTarget && this.logoTarget.querySelector("path")?.getAttribute("d");
+    return d ? new Path2D(d) : null;
   }
 
   async shareLink() {
@@ -369,14 +380,38 @@ export default class extends Controller {
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
 
+    // LitLoop wordmark, top right and centred on the header text (matches the preview)
+    const logoPath = this.logoPath;
+    const logoHeight = 60;
+    const logoWidth = (logoHeight * LOGO_VIEWBOX.width) / LOGO_VIEWBOX.height;
+    if (logoPath) {
+      ctx.save();
+      ctx.translate(W - padding - logoWidth, 92);
+      ctx.scale(logoHeight / LOGO_VIEWBOX.height, logoHeight / LOGO_VIEWBOX.height);
+      ctx.fillStyle = "#f6f1e7";
+      ctx.fill(logoPath, "evenodd");
+      ctx.restore();
+    }
+
+    // Header text stops short of the wordmark; long names end in an ellipsis
+    const headerTextWidth = W - padding * 2 - (logoPath ? logoWidth + 40 : 0);
+    const truncate = (text) => {
+      if (ctx.measureText(text).width <= headerTextWidth) return text;
+      let chars = Array.from(text);
+      while (chars.length > 1 && ctx.measureText(`${chars.join("").trimEnd()}…`).width > headerTextWidth) {
+        chars.pop();
+      }
+      return `${chars.join("").trimEnd()}…`;
+    };
+
     // Subtitle & Club Name (Enlarged and positioned higher)
     ctx.fillStyle = "#e6dcc3";
     ctx.font = "bold 30px sans-serif";
-    ctx.fillText(this.labelBookClubMeetupValue || "BOOK CLUB MEETUP", padding, 70);
+    ctx.fillText(truncate(this.labelBookClubMeetupValue || "BOOK CLUB MEETUP"), padding, 70);
 
-      ctx.fillStyle = "#f6f1e7";
-      ctx.font = "bold 58px Georgia, serif";
-    ctx.fillText(this.clubNameValue, padding, 115);
+    ctx.fillStyle = "#f6f1e7";
+    ctx.font = "bold 58px Georgia, serif";
+    ctx.fillText(truncate(this.clubNameValue), padding, 115);
 
     // Separator line below header (tightened gap)
     ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
