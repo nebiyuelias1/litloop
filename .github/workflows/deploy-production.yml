@@ -81,8 +81,19 @@ jobs:
 
           # Point the app at the release: its tag as the branch, so the commit
           # is in Coolify's clone even when it isn't on main, and its commit.
+          # Coolify health-checks /up inside the container, so it only
+          # switches traffic to a release once Rails answers. The start period
+          # covers a first boot restoring the database from R2.
           api -X PATCH -H "Content-Type: application/json" \
-            -d "$(jq -n --arg branch "$TAG" --arg sha "$SHA" '{git_branch: $branch, git_commit_sha: $sha}')" \
+            -d "$(jq -n --arg branch "$TAG" --arg sha "$SHA" '{
+              git_branch: $branch, git_commit_sha: $sha,
+              health_check_enabled: true, health_check_path: "/up",
+              health_check_port: "80", health_check_host: "localhost",
+              health_check_scheme: "http", health_check_method: "GET",
+              health_check_return_code: 200, health_check_interval: 10,
+              health_check_timeout: 5, health_check_retries: 10,
+              health_check_start_period: 120
+            }')" \
             "$app" >/dev/null
 
           # Production switches over before the result can be checked, so make
@@ -128,5 +139,19 @@ jobs:
           echo "::error::Coolify deployment $deployment didn't finish in 25 minutes"
           exit 1
 
-      - name: Check the app is up
-        run: curl -fsS --retry 5 --retry-delay 10 --retry-all-errors "https://$APP_DOMAIN/up" >/dev/null
+      # Cloudflare challenges requests from GitHub's runners (403
+      # cf-mitigated: challenge), so https://$APP_DOMAIN/up can't be checked
+      # from here. Coolify's own health check on /up reports instead.
+      - name: Check the app is healthy
+        run: |
+          set -euo pipefail
+          for _ in $(seq 30); do
+            status=$(curl -fsS --retry 3 --retry-all-errors \
+              -H "Authorization: Bearer $COOLIFY_TOKEN" -H "Accept: application/json" \
+              "$COOLIFY_URL/api/v1/applications/$COOLIFY_APP_UUID" | jq -r '.status')
+            echo "Coolify reports $status"
+            if [ "$status" = "running:healthy" ]; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::$APP_DOMAIN isn't healthy in Coolify after 5 minutes (last: $status)"
+          exit 1
