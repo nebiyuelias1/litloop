@@ -89,4 +89,16 @@ class PollVotesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_response :unprocessable_entity
   end
+
+  test "a refused Turbo vote says why and doesn't reveal a private club's results" do
+    @book_club.update!(is_private: true, application_form_url: "https://forms.example.com/join")
+    sign_in User.create!(name: "Outsider", email: "outsider-#{SecureRandom.hex(3)}@example.com", password: "password123", confirmed_at: Time.current)
+
+    post book_club_book_read_poll_votes_url(@book_club, @book_read), params: { poll_option_ids: [ @options.first.id ] }, as: :turbo_stream
+
+    assert_response :unprocessable_content
+    assert_match "toast_triggers", @response.body
+    assert_match ERB::Util.html_escape(I18n.t("private_club_join_vote")), @response.body
+    assert_no_match(/target="poll_voting"/, @response.body)
+  end
 end

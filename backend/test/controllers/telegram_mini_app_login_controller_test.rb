@@ -29,6 +29,10 @@ class TelegramMiniAppLoginControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "used initData is remembered for longer than it is accepted" do
+    assert_operator TelegramMiniAppLoginController::MAX_AGE, :<, TelegramSignInNonce::VALIDITY_PERIOD - 1.hour
+  end
+
   test "refuses stale initData" do
     get telegram_mini_app_login_path(init_data(auth_date: 2.days.ago.to_i))
     assert_response :unauthorized

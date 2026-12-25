@@ -7,8 +7,10 @@ class TelegramMiniAppLoginController < ApplicationController
   rate_limit_auth to: 10, within: 3.minutes, with: -> { authentication_failed }
 
   # Telegram signs initData when the Mini App opens; an older copy (from a
-  # log, browser history or a shared link) must not sign anyone in.
-  MAX_AGE = 1.day
+  # log, browser history or a shared link) must not sign anyone in. Well
+  # inside the time used hashes are kept (TelegramSignInNonce), so one can't
+  # be forgotten while it's still accepted.
+  MAX_AGE = 12.hours
   # The fields Telegram's initData carries, apart from the hash itself.
   INIT_DATA_KEYS = %w[query_id user receiver chat chat_type chat_instance start_param can_send_after auth_date signature].freeze
 

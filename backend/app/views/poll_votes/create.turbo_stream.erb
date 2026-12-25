@@ -1,3 +1,11 @@
-<%= turbo_stream.replace "poll_voting" do %>
-  <%= render "polls/vote_results", poll: @poll %>
+<%# A refused vote keeps the form as it was and says why; only a counted vote
+    shows the results (a private club's results aren't for outsiders). %>
+<% if @error_message.present? %>
+  <%= turbo_stream.append "toast_triggers" do %>
+    <div data-controller="flash-toast" data-flash-toast-message-value="<%= @error_message %>" data-flash-toast-type-value="error"></div>
+  <% end %>
+<% else %>
+  <%= turbo_stream.replace "poll_voting" do %>
+    <%= render "polls/vote_results", poll: @poll %>
+  <% end %>
 <% end %>
