@@ -305,6 +305,7 @@ zh-TW:
   spots_reserved_html: '<span class="font-bold text-content">已預留 %{going} / %{max} 個名額</span>'
   private_club_join_meetup: "這是私密俱樂部。加入以查看聚會詳情。"
   private_club_join_rsvp: "這是私密俱樂部。加入後即可報名參加此閱讀會。"
+  private_club_join_vote: "這是私密俱樂部。加入後即可參與此投票。"
   not_set: "未設置"
   view_club: "查看俱樂部"
   no_discussions_yet: "暫無討論"
