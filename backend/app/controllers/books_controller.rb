@@ -92,24 +92,35 @@ class BooksController < ApplicationController
     end
   end
 
-  def cover
-    if @book.cover_image.present?
-      begin
-        cache_key = [ "book_cover", @book.id, Digest::SHA1.hexdigest(@book.cover_image) ]
-        # Never URI.open: covers are URLs anyone can save (see RemoteImage).
-        data, content_type = Rails.cache.fetch(cache_key, expires_in: 24.hours) do
-          RemoteImage.fetch(@book.cover_image)
-        end
+  # A cover that couldn't be fetched isn't tried again for this long, so
+  # crawlers walking every book's cover don't refetch dead links.
+  MISSING_COVER_TTL = 6.hours
 
-        response.headers["Content-Security-Policy"] = "default-src 'none'; sandbox"
-        send_data data, type: content_type, disposition: "inline"
-      rescue => e
-        Rails.logger.error "Failed to proxy book cover: #{e.message}"
-        head :not_found
+  def cover
+    return head(:not_found) if @book.cover_image.blank?
+
+    cache_key = [ "book_cover", @book.id, Digest::SHA1.hexdigest(@book.cover_image) ]
+    missing_key = [ *cache_key, "missing" ]
+    return head(:not_found) if Rails.cache.exist?(missing_key)
+
+    begin
+      # Never URI.open: covers are URLs anyone can save (see RemoteImage).
+      data, content_type = Rails.cache.fetch(cache_key, expires_in: 24.hours) do
+        RemoteImage.fetch(@book.cover_image)
       end
-    else
-      head :not_found
+    rescue RemoteImage::Error => e
+      # The cover's site no longer has it, or it isn't an image: the page
+      # shows no cover. Expected for old links, so not an error.
+      Rails.cache.write(missing_key, true, expires_in: MISSING_COVER_TTL)
+      Rails.logger.warn "Book #{@book.id} cover unavailable: #{e.message}"
+      return head(:not_found)
+    rescue => e
+      Rails.logger.error "Failed to proxy book cover for book #{@book.id}: #{e.class}: #{e.message}"
+      return head(:not_found)
     end
+
+    response.headers["Content-Security-Policy"] = "default-src 'none'; sandbox"
+    send_data data, type: content_type, disposition: "inline"
   end
 
   private
