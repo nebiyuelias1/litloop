@@ -47,6 +47,25 @@ class RemoteImageTest < ActiveSupport::TestCase
     end
   end
 
+  test "a lasting failure is Unavailable; a passing one (5xx, rate limit) is only an Error" do
+    with_server(
+      "/gone.jpg" => "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n",
+      "/busy.jpg" => "HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\n\r\n",
+      "/slow-down.jpg" => "HTTP/1.1 429 Too Many Requests\r\nContent-Length: 0\r\n\r\n",
+      "/page.html" => "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: 2\r\n\r\nhi"
+    ) do |base|
+      RemoteImage.stub(:public_address, "127.0.0.1") do
+        assert_raises(RemoteImage::Unavailable) { RemoteImage.fetch("#{base}/gone.jpg") }
+        assert_raises(RemoteImage::Unavailable) { RemoteImage.fetch("#{base}/page.html") }
+        %w[/busy.jpg /slow-down.jpg].each do |path|
+          error = assert_raises(RemoteImage::Error) { RemoteImage.fetch("#{base}#{path}") }
+          assert_not_kind_of RemoteImage::Unavailable, error, path
+        end
+      end
+    end
+    assert_raises(RemoteImage::Unavailable) { RemoteImage.fetch("|id") }
+  end
+
   private
 
   def with_server(routes)
