@@ -343,6 +343,7 @@ en:
   spots_reserved_html: '<span class="font-bold text-content">%{going} of %{max}</span> spots reserved'
   private_club_join_meetup: "This is a private club. Join to see meetup details."
   private_club_join_rsvp: "This is a private club. Join to RSVP for this session."
+  private_club_join_vote: "This is a private club. Join to vote in this poll."
   not_set: "Not set"
   view_club: "View Book Club"
   no_discussions_yet: "No discussion so far"

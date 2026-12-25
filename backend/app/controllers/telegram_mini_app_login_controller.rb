@@ -1,49 +1,64 @@
 # frozen_string_literal: true
 
 class TelegramMiniAppLoginController < ApplicationController
-  skip_before_action :verify_authenticity_token, only: [ :create ]
+  include AuthRateLimited
 
-  # This action will be hit by a redirect from the frontend JS
-  # It expects the Telegram initData as query parameters
+  skip_before_action :verify_authenticity_token, only: [ :create ]
+  rate_limit_auth to: 10, within: 3.minutes, with: -> { authentication_failed }
+
+  # Telegram signs initData when the Mini App opens; an older copy (from a
+  # log, browser history or a shared link) must not sign anyone in. Well
+  # inside the time used hashes are kept (TelegramSignInNonce), so one can't
+  # be forgotten while it's still accepted.
+  MAX_AGE = 12.hours
+  # The fields Telegram's initData carries, apart from the hash itself.
+  INIT_DATA_KEYS = %w[query_id user receiver chat chat_type chat_instance start_param can_send_after auth_date signature].freeze
+
+  # The layout redirects here with the Telegram initData as query parameters.
+  # The request isn't logged (config/initializers/logtail.rb).
   def create
-    if telegram_data_is_valid?
-      user_data = JSON.parse(params[:user])
-      user = User.from_telegram_auth(user_data)
-      sign_in(user)
-      redirect_to root_path, notice: "Successfully logged in."
-    else
-      # We can't redirect to a login page, as it's inside the mini app.
-      # Render an error message.
-      render plain: "Authentication failed. Invalid data from Telegram.", status: :unauthorized
-    end
+    user_data = verified_user_data
+    return authentication_failed unless user_data
+
+    user = User.from_telegram_auth(user_data)
+    sign_in(user)
+    redirect_to root_path, notice: "Successfully logged in."
   end
 
   private
 
-  def telegram_data_is_valid?
-    received_hash = params[:hash]
-    return false unless received_hash
+  # We can't redirect to a login page, as it's inside the mini app.
+  def authentication_failed
+    render plain: "Authentication failed. Invalid data from Telegram.", status: :unauthorized
+  end
 
-    # These are the expected fields in Telegram Mini App's initData (excluding 'hash' itself)
-    valid_init_data_keys = %w[query_id user auth_date signature chat_instance chat_type]
+  # The signed user, once per initData: the hash is recorded as used, so the
+  # same initData can't sign in again.
+  def verified_user_data
+    received_hash = params[:hash].to_s
+    # Without the bot token the key would be public: anyone could sign.
+    return if ENV["TELEGRAM_BOT_TOKEN"].blank? || received_hash.blank? || !fresh?
+    return unless ActiveSupport::SecurityUtils.secure_compare(expected_hash, received_hash)
 
-    # Extract only the fields that are part of the original initData for validation
-    # This correctly handles cases where other parameters (like 'signature', 'controller', 'action')
-    # are present in the URL but should not be part of the hash calculation.
-    data_to_check = params.slice(*valid_init_data_keys).to_unsafe_h
+    user_data = JSON.parse(params[:user].to_s)
+    return unless user_data.is_a?(Hash) && user_data["id"].present?
 
-    # Build data_check_string from these fields, sorted alphabetically, as per Telegram's spec.
-    data_check_string = data_to_check.map { |k, v| "#{k}=#{v}" }.sort.join("\n")
+    TelegramSignInNonce.consume!("telegram-mini-app:#{received_hash}")
+    user_data
+  rescue JSON::ParserError, TelegramSignInNonce::AlreadyUsed
+    nil
+  end
 
-    # The secret key is derived from the bot's token for Mini App WebData validation.
-    secret_key = OpenSSL::HMAC.digest("sha256", "WebAppData", ENV["TELEGRAM_BOT_TOKEN"])
+  def fresh?
+    auth_date = Integer(params[:auth_date].to_s, exception: false)
+    auth_date.present? && Time.zone.at(auth_date).between?(MAX_AGE.ago, 1.minute.from_now)
+  end
 
-    # Calculate the HMAC-SHA256 hash of the data-check-string with the derived secret_key.
-    hash = OpenSSL::HMAC.hexdigest("sha256", secret_key, data_check_string)
-
-    Rails.logger.info "Calculated hash: #{hash}"
-    Rails.logger.info "Received hash: #{received_hash}"
-
-    hash == received_hash
+  # Telegram's spec: HMAC-SHA256 of the sorted "key=value" lines, keyed with
+  # HMAC-SHA256("WebAppData", bot token).
+  def expected_hash
+    data_check_string = params.slice(*INIT_DATA_KEYS).to_unsafe_h.map { |k, v| "#{k}=#{v}" }.sort.join("\n")
+    secret_key = OpenSSL::HMAC.digest("sha256", "WebAppData", ENV["TELEGRAM_BOT_TOKEN"].to_s)
+    OpenSSL::HMAC.hexdigest("sha256", secret_key, data_check_string)
   end
 end

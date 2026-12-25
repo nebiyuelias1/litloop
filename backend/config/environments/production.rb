@@ -29,11 +29,15 @@ Rails.application.configure do
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
   config.assume_ssl = true
 
-  # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  config.force_ssl = false
-
-  # Skip http-to-https redirect for the default health check endpoint.
-  # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+  # Strict-Transport-Security and secure cookies. With assume_ssl every request
+  # already counts as HTTPS (TLS ends at Cloudflare), so this never redirects,
+  # not even the proxies' plain-HTTP health checks on /up. HSTS leaves other
+  # subdomains alone.
+  config.force_ssl = true
+  config.ssl_options = {
+    hsts: { expires: 1.year, subdomains: false },
+    redirect: { exclude: ->(request) { request.path == "/up" } }
+  }
 
   config.log_tags = [ :request_id ]
 

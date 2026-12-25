@@ -4,6 +4,7 @@ class PollVotesController < ApplicationController
   before_action :set_book_club
   before_action :set_book_read
   before_action :set_poll
+  before_action :ensure_private_club_membership
 
   def create
     poll_option_ids = Array(params[:poll_option_ids]).reject(&:blank?)
@@ -19,7 +20,7 @@ class PollVotesController < ApplicationController
 
     if options.size != selected_ids.size
       @error_message = "One or more selected options are invalid."
-      respond_with_error
+      return respond_with_error
     end
 
     begin
@@ -52,6 +53,16 @@ class PollVotesController < ApplicationController
   def set_poll
     @poll = @book_read.poll
     raise ActiveRecord::RecordNotFound, "Poll not found for this book read" if @poll.nil?
+  end
+
+  # As with RSVPs: anyone signed in can vote in a public club's poll, but a
+  # private club's polls are for its members.
+  def ensure_private_club_membership
+    return unless @book_club.is_private && !@book_club.has_member?(current_user)
+
+    @poll_options = @poll.poll_options.includes(:poll_votes)
+    @error_message = t("private_club_join_vote")
+    respond_with_error
   end
 
   def respond_with_error

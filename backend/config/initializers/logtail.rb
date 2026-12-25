@@ -12,6 +12,7 @@ if defined?(Logtail::Integrations::Rack::HTTPEvents)
   # appears, with the token filtered (filter_parameter_logging.rb).
   TOKEN_IN_QUERY_PATHS = %w[
     /google_login/oidc /telegram_login/oidc /line_login/native /line_login/callback
+    /telegram_mini_app/login
   ].freeze
   Logtail::Integrations::Rack::HTTPEvents.silence_request = lambda do |_env, request|
     TOKEN_IN_QUERY_PATHS.include?(request.path)
