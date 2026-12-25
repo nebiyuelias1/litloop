@@ -80,7 +80,7 @@ class GoogleOidcValidatorTest < ActiveSupport::TestCase
       email_verified: true,
       name: "Test Reader",
       iat: now,
-      exp: now + 1.hour,
+      exp: now + 1.hour.to_i,
       nonce: NONCE
     }
   end
