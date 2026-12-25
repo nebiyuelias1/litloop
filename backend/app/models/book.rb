@@ -5,6 +5,8 @@ class Book < ApplicationRecord
 
   validates :title, presence: true
   validates :author, presence: true
+  # The cover proxy (BooksController#cover) fetches this, so only web URLs.
+  validate :cover_image_is_a_web_url, if: -> { cover_image.present? && will_save_change_to_cover_image? }
   # Per-book author's country (ISO code), used only when none of the linked
   # authors has one (see #country_codes).
   validates :country_of_origin, inclusion: { in: CountryCodes::CODES }, allow_nil: true
@@ -239,6 +241,10 @@ class Book < ApplicationRecord
 
   def execute_sql_with_binds(*statement)
     self.class.connection.execute self.class.sanitize_sql(statement)
+  end
+
+  def cover_image_is_a_web_url
+    errors.add(:cover_image, :invalid) unless RemoteImage.http_url?(cover_image)
   end
 
   def create_telegram_discussion

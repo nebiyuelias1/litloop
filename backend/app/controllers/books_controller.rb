@@ -96,13 +96,12 @@ class BooksController < ApplicationController
     if @book.cover_image.present?
       begin
         cache_key = [ "book_cover", @book.id, Digest::SHA1.hexdigest(@book.cover_image) ]
+        # Never URI.open: covers are URLs anyone can save (see RemoteImage).
         data, content_type = Rails.cache.fetch(cache_key, expires_in: 24.hours) do
-          require "open-uri"
-          URI.open(@book.cover_image, open_timeout: 5, read_timeout: 5) do |f|
-            [ f.read, f.content_type || "image/jpeg" ]
-          end
+          RemoteImage.fetch(@book.cover_image)
         end
 
+        response.headers["Content-Security-Policy"] = "default-src 'none'; sandbox"
         send_data data, type: content_type, disposition: "inline"
       rescue => e
         Rails.logger.error "Failed to proxy book cover: #{e.message}"
