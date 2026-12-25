@@ -75,7 +75,7 @@ class TelegramOidcValidatorTest < ActiveSupport::TestCase
       name: "Test User",
       preferred_username: "testuser",
       iat: now,
-      exp: now + 1.hour,
+      exp: now + 1.hour.to_i,
       nonce: NONCE
     }
   end
