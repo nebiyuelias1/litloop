@@ -92,27 +92,47 @@ class BooksController < ApplicationController
     end
   end
 
-  def cover
-    if @book.cover_image.present?
-      begin
-        cache_key = [ "book_cover", @book.id, Digest::SHA1.hexdigest(@book.cover_image) ]
-        # Never URI.open: covers are URLs anyone can save (see RemoteImage).
-        data, content_type = Rails.cache.fetch(cache_key, expires_in: 24.hours) do
-          RemoteImage.fetch(@book.cover_image)
-        end
+  # A cover whose image is gone isn't tried again for this long, so crawlers
+  # walking every book's cover don't refetch dead links.
+  MISSING_COVER_TTL = 6.hours
 
-        response.headers["Content-Security-Policy"] = "default-src 'none'; sandbox"
-        send_data data, type: content_type, disposition: "inline"
-      rescue => e
-        Rails.logger.error "Failed to proxy book cover: #{e.message}"
-        head :not_found
+  def cover
+    return head(:not_found) if @book.cover_image.blank?
+
+    cache_key = [ "book_cover", @book.id, Digest::SHA1.hexdigest(@book.cover_image) ]
+    missing_key = [ *cache_key, "missing" ]
+
+    begin
+      return head(:not_found) if Rails.cache.exist?(missing_key)
+
+      # Never URI.open: covers are URLs anyone can save (see RemoteImage).
+      data, content_type = Rails.cache.fetch(cache_key, expires_in: 24.hours) do
+        RemoteImage.fetch(@book.cover_image)
       end
-    else
-      head :not_found
+    rescue RemoteImage::Error => e
+      # Old links whose site dropped the image, or a site that's down: the
+      # page shows no cover. Expected, so a warning, not an error. Only a
+      # lasting failure is remembered; the next request retries the others.
+      remember_missing_cover(missing_key) if e.is_a?(RemoteImage::Unavailable)
+      Rails.logger.warn "Book #{@book.id} cover unavailable: #{e.message}"
+      return head(:not_found)
+    rescue => e
+      Rails.logger.error "Failed to proxy book cover for book #{@book.id}: #{e.class}: #{e.message}"
+      return head(:not_found)
     end
+
+    response.headers["Content-Security-Policy"] = "default-src 'none'; sandbox"
+    send_data data, type: content_type, disposition: "inline"
   end
 
   private
+
+  # Only saves a fetch later: a cache failure mustn't turn the 404 into a 500.
+  def remember_missing_cover(key)
+    Rails.cache.write(key, true, expires_in: MISSING_COVER_TTL)
+  rescue => e
+    Rails.logger.error "Couldn't remember a missing book cover: #{e.class}: #{e.message}"
+  end
 
   # Catalogue matches first, then books from the lookup providers. External
   # results that are already in the catalogue are shown as the catalogue book,

@@ -12,6 +12,9 @@ require "resolv"
 # our origin could run script), and caps the size.
 class RemoteImage
   class Error < StandardError; end
+  # The image isn't there and won't be on a retry (gone, not an image, not a
+  # usable URL). Other errors (5xx, rate limits, timeouts, DNS) may pass.
+  class Unavailable < Error; end
 
   MAX_BYTES = 5.megabytes
   MAX_REDIRECTS = 3
@@ -37,26 +40,26 @@ class RemoteImage
     uri = parse(url)
 
     (MAX_REDIRECTS + 1).times do
-      raise Error, "not an http(s) URL" unless uri.is_a?(URI::HTTP) && uri.hostname.present?
+      raise Unavailable, "not an http(s) URL" unless uri.is_a?(URI::HTTP) && uri.hostname.present?
 
       response, body = get(uri, public_address(uri.hostname))
       case response
       when Net::HTTPRedirection
-        location = response["location"].presence or raise Error, "redirect without a location"
+        location = response["location"].presence or raise Unavailable, "redirect without a location"
         uri = parse(URI.join(uri.to_s, escape(location)).to_s)
       when Net::HTTPSuccess
         return [ body, response.content_type ]
       else
-        raise Error, "HTTP #{response.code}"
+        raise (lasting_status?(response.code) ? Unavailable : Error), "HTTP #{response.code}"
       end
     end
-    raise Error, "too many redirects"
+    raise Unavailable, "too many redirects"
   end
 
   def self.parse(url)
     URI.parse(escape(url.to_s.strip))
   rescue URI::InvalidURIError => e
-    raise Error, e.message
+    raise Unavailable, e.message
   end
 
   # Stored covers can contain spaces and non-ASCII (e.g. Amharic file names),
@@ -68,11 +71,14 @@ class RemoteImage
     raise Error, "#{host} doesn't resolve" if addresses.empty?
 
     ips = addresses.map { |address| IPAddr.new(address) }
-    raise Error, "#{host} resolves to a private address" if ips.any? { |ip| blocked?(ip) }
+    raise Unavailable, "#{host} resolves to a private address" if ips.any? { |ip| blocked?(ip) }
 
     # IPv4 first: containers often have no IPv6 route.
     (ips.find(&:ipv4?) || ips.first).to_s
   end
+
+  # 4xx means this URL is wrong for good, except "slow down" and "try again".
+  def self.lasting_status?(code) = code.to_i.between?(400, 499) && ![ 408, 425, 429 ].include?(code.to_i)
 
   def self.blocked?(ip) = BLOCKED_RANGES.any? { |range| range.family == ip.family && range.include?(ip) }
 
@@ -87,13 +93,13 @@ class RemoteImage
       response = http.request_get(uri.request_uri, "Accept" => CONTENT_TYPES.join(", ")) do |res|
         next unless res.is_a?(Net::HTTPSuccess)
 
-        raise Error, "not an image (#{res.content_type})" unless CONTENT_TYPES.include?(res.content_type)
-        raise Error, "too large" if res.content_length.to_i > MAX_BYTES
+        raise Unavailable, "not an image (#{res.content_type})" unless CONTENT_TYPES.include?(res.content_type)
+        raise Unavailable, "too large" if res.content_length.to_i > MAX_BYTES
 
         body = +""
         res.read_body do |chunk|
           body << chunk
-          raise Error, "too large" if body.bytesize > MAX_BYTES
+          raise Unavailable, "too large" if body.bytesize > MAX_BYTES
         end
       end
       [ response, body ]
@@ -104,5 +110,5 @@ class RemoteImage
     raise Error, "#{e.class}: #{e.message}"
   end
 
-  private_class_method :parse, :escape, :public_address, :blocked?, :get
+  private_class_method :parse, :escape, :public_address, :lasting_status?, :blocked?, :get
 end
